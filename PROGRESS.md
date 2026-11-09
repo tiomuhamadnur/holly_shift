@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 9 Nov 2026 |
-| Phase aktif | **P2 — Master Data** (Phase 1 selesai, tag `phase-1-done`) |
-| Task aktif | P2-T01 (belum mulai — baca BRD §7 di sesi baru) |
-| Selesai terakhir | Phase 1 lengkap: P1-T01..T16 + P0-T07/T10 |
-| Langkah berikutnya | Mulai P2-T01 master data sesuai BRD §7 |
-| Blocker | OI-06 (model gratis opencode); Docker daemon off → dev sementara pakai venv + SQLite |
+| Terakhir diperbarui | 10 Nov 2026 00:58 |
+| Phase aktif | **P0 — Fondasi & Tooling** (dikerjakan berurutan; P1 sudah selesai lebih awal) |
+| Task aktif | P0-T08 (Tailwind + DaisyUI + base layout, self-hosted) |
+| Selesai terakhir | P1-T01..T16 + P0-T04..T07, P0-T10 |
+| Langkah berikutnya | P0-T08: `templates/base.html`, `static/css/input.css`, `static/fonts/`, `static/icons/`, target `make css` |
+| Blocker | OI-06 (model gratis opencode); Docker daemon off → build/up P0-T04..T06 belum terverifikasi (OI-17) |
 | Model AI aktif | big-pickle (opencode) |
-| Branch | `main` (repo di-init, tag `phase-1-done`) |
-| `make check` terakhir | ruff ✅ · pytest 96 ✅ · makemigrations --check ✅ · i18n check ✅ · coverage 95% · pip-audit bersih (make belum bisa dijalankan — OI-17) |
-| Kesehatan timeline | Hijau: Phase 1 selesai. Kuning: P0 sisa Docker/design system/ekstraksi i18n |
+| Branch | `development` (tracking `origin/development`; `main` = rilis, tag `phase-1-done`) |
+| `make check` terakhir | ruff ✅ · pytest 96 ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ · coverage 95% (make belum bisa dijalankan — OI-17) |
+| Kesehatan timeline | Hijau: Phase 1 selesai. Kuning: Docker belum terverifikasi, design system & ekstraksi i18n belum |
 
 ---
 
@@ -44,9 +44,9 @@ Tujuan: repo, Docker dev/prod, tooling kualitas, design system dasar, opencode &
 - [ ] P0-T01 · S · Init git repo, `.gitignore`, `README.md`, salin kit (AGENTS, PROGRESS, opencode.json, .opencode, docs/BRD.md) · AC: commit awal, struktur sesuai BRD §13
 - [ ] P0-T02 · S · Setup opencode: jalankan, pilih model gratis, catat model & limit di CURRENT STATE · AC: opencode membaca AGENTS.md; `/resume` berfungsi · Ref: OI-06
 - [x] P0-T03 · M · Scaffold Django: `config/settings/{base,dev,prod}`, apps kosong (accounts, master, roster, jobs, importer, dashboard, audit, core) · AC: `runserver` jalan, halaman health `200` (dibangun pakai venv + SQLite karena Docker daemon off)
-- [ ] P0-T04 · M · `docker/Dockerfile` multi-stage (target `dev`, `prod`), `entrypoint.sh` (tunggu DB, migrate, collectstatic) · AC: image dev & prod ter-build
-- [ ] P0-T05 · M · `docker-compose.yml` + `docker-compose.dev.yml` (hot reload, Postgres, port DB lokal) · AC: `make dev` menampilkan halaman awal
-- [ ] P0-T06 · M · `docker-compose.prod.yml` (gunicorn, nginx, scheduler, restart always, volume DB) + `.env.*.example` · AC: stack prod naik di mesin lokal
+- [x] P0-T04 · M · `docker/Dockerfile` multi-stage (target `dev`, `prod`), `entrypoint.sh` (tunggu DB, migrate, collectstatic) · AC: image dev & prod ter-build (ditulis + `wait_for_db.py`; build menunggu Docker — OI-17)
+- [x] P0-T05 · M · `docker-compose.yml` + `docker-compose.dev.yml` (hot reload, Postgres, port DB lokal) · AC: `make dev` menampilkan halaman awal (file ditulis, `compose config` valid; `make dev` menunggu Docker — OI-17)
+- [x] P0-T06 · M · `docker-compose.prod.yml` (gunicorn, nginx, scheduler, restart always, volume DB) + `.env.*.example` · AC: stack prod naik di mesin lokal (file ditulis: nginx, cron scheduler, `.env.prod.example`; `compose config` valid, up menunggu Docker — OI-17)
 - [x] P0-T07 · M · pytest, pytest-django, coverage, factory_boy, ruff, pre-commit, `Makefile` (`dev test check migrate seed css prod backup`) · AC: `make check` hijau (Makefile ditulis; eksekusi menunggu Docker/make — OI-17; pre-commit belum)
 - [ ] P0-T08 · M · Tailwind standalone CLI + DaisyUI + font Inter/JetBrains Mono + ikon Lucide **self-hosted**; base layout · AC: tanpa request eksternal (cek tab Network)
 - [ ] P0-T09 · M · Design tokens (terang/gelap), komponen dasar: button, card, input, table, badge status, modal, toast, empty state · AC: halaman katalog komponen di `/dev/ui` · Ref: BRD §12
@@ -184,7 +184,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-17 | Host dev tidak punya `make` & gettext (`msgfmt`); Docker daemon off | pip-audit sudah dipasang di venv; Makefile/gettext menunggu tooling | **Blocker P0-T07 verifikasi & P0-T10 ekstraksi .po** |
 
 ## Decision Log (ringkas; lengkap di BRD §22)
-Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase.
+Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY`.
 
 ## Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutnya`
@@ -201,3 +201,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-09 | big-pickle | P0-T07/P0-T10 | Makefile + `check_i18n` + skeleton .po id/en; 96 tes | ruff ✅ · pytest 96 ✅ · check_i18n ✅ · makemigrations --check ✅ | P1-T15 pip-audit → P1-T16 tag
 - 2026-11-09 | big-pickle | P1-T15 | pip-audit 2.10.1 (bersih) + checklist keamanan `docs/security-checklist.md`; 96 tes | ruff ✅ · pytest 96 ✅ · pip-audit ✅ · coverage 95% ✅ | P1-T16 butuh git init + commit (izin manusia)
 - 2026-11-09 | big-pickle | P1-T16 | `git init -b main`, commit awal, tag `phase-1-done` | pytest 96 ✅ · ruff ✅ · i18n ✅ · pip-audit ✅ | mulai P2-T01 master data
+- 2026-11-10 00:58 | big-pickle | P0-T04..T06 | Dockerfile multi-stage + compose dev/prod + nginx + scheduler cron + `.env.prod.example` | ruff ✅ · pytest 96 ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · compose config ✅ (build/up menunggu Docker — OI-17) | P0-T08 design system

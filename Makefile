@@ -1,21 +1,22 @@
 COMPOSE ?= docker compose
+COMPOSE_DEV = $(COMPOSE) -f docker-compose.yml -f docker-compose.dev.yml
 WEB ?= web
-MANAGE = $(COMPOSE) exec $(WEB) python manage.py
+MANAGE = $(COMPOSE_DEV) exec $(WEB) python manage.py
 TAILWIND ?= tailwindcss
 
 .PHONY: dev prod test lint check migrate migrations-check seed css backup messages shell audit
 
 dev:
-	$(COMPOSE) up
+	$(COMPOSE_DEV) up --build
 
 prod:
-	$(COMPOSE) -f docker-compose.prod.yml up -d
+	$(COMPOSE) -f docker-compose.prod.yml up -d --build
 
 test:
-	$(COMPOSE) exec $(WEB) pytest --cov=apps --cov-report=term-missing
+	$(COMPOSE_DEV) exec $(WEB) pytest --cov=apps --cov-report=term-missing
 
 lint:
-	$(COMPOSE) exec $(WEB) ruff check .
+	$(COMPOSE_DEV) exec $(WEB) ruff check .
 
 migrations-check:
 	$(MANAGE) makemigrations --check --dry-run
@@ -36,7 +37,7 @@ css:
 	$(TAILWIND) -i static/css/input.css -o static/css/app.css --minify
 
 backup:
-	$(COMPOSE) exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" "$$POSTGRES_DB"' > backup.sql
+	$(COMPOSE_DEV) exec -T db sh -c 'pg_dump -U "$$POSTGRES_USER" "$$POSTGRES_DB"' > backup.sql
 
 messages:
 	$(MANAGE) makemessages -l id -l en --ignore=.venv --ignore=staticfiles

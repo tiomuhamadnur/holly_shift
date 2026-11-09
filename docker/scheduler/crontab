@@ -1,0 +1,11 @@
+SHELL=/bin/bash
+BASH_ENV=/app/.env.cron
+CRON_TZ=Asia/Jakarta
+PATH=/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Carry-over at the end of each shift (S1 15:00, S2 23:00, S3 07:00 WIB).
+0 7,15,23 * * * root cd /app && python manage.py carry_over >> /proc/1/fd/1 2>&1
+
+# Retention cleanup and database backup (times from SystemSetting where applicable).
+30 0 * * * root cd /app && python manage.py apply_retention >> /proc/1/fd/1 2>&1
+0 1 * * * root cd /app && python manage.py backup >> /proc/1/fd/1 2>&1
