@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Design system" %} · Holly Shift{% endblock %}
+
+{% block content %}
+  <div class="space-y-10">
+    <header class="space-y-2">
+      <p class="mono-num text-xs uppercase tracking-widest text-primary">{% trans "Development only" %}</p>
+      <h1 class="text-3xl font-semibold tracking-tight">{% trans "Design system catalog" %}</h1>
+      <p class="max-w-2xl text-base-content/70">
+        {% trans "Tokens and base components for the Holly Shift interface. Toggle the theme from your profile to check both modes." %}
+      </p>
+    </header>
+
+    <section class="space-y-3" id="tokens">
+      <h2 class="text-xl font-semibold">{% trans "Colors" %}</h2>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        <div class="rounded-xl bg-primary p-3 text-primary-content"><p class="text-xs">primary</p><p class="mono-num text-xs">#22D3EE</p></div>
+        <div class="rounded-xl bg-secondary p-3 text-secondary-content"><p class="text-xs">secondary</p><p class="mono-num text-xs">#8B5CF6</p></div>
+        <div class="rounded-xl bg-accent p-3 text-accent-content"><p class="text-xs">accent</p><p class="mono-num text-xs">#FB923C</p></div>
+        <div class="rounded-xl bg-success p-3 text-success-content"><p class="text-xs">success</p><p class="mono-num text-xs">#34D399</p></div>
+        <div class="rounded-xl bg-warning p-3 text-warning-content"><p class="text-xs">warning</p><p class="mono-num text-xs">#FBBF24</p></div>
+        <div class="rounded-xl bg-error p-3 text-error-content"><p class="text-xs">error</p><p class="mono-num text-xs">#F87171</p></div>
+        <div class="rounded-xl bg-info p-3 text-info-content"><p class="text-xs">info</p><p class="mono-num text-xs">#60A5FA</p></div>
+        <div class="rounded-xl bg-neutral p-3 text-neutral-content"><p class="text-xs">neutral</p><p class="mono-num text-xs">#172046</p></div>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="typography">
+      <h2 class="text-xl font-semibold">{% trans "Typography" %}</h2>
+      <div class="glass-card space-y-2 p-5">
+        <p class="text-3xl font-semibold">{% trans "Shift handover at a glance" %}</p>
+        <p class="text-base">Inter 16 · {% trans "Body text keeps a comfortable reading rhythm on every screen." %}</p>
+        <p class="text-sm text-base-content/70">Inter 14 · {% trans "Secondary text for hints and metadata." %}</p>
+        <p class="mono-num text-2xl">06:00 → 15:00 · 92%</p>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="buttons">
+      <h2 class="text-xl font-semibold">{% trans "Buttons" %}</h2>
+      <div class="glass-card flex flex-wrap items-center gap-3 p-5">
+        <button class="btn btn-primary"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>{% trans "Primary" %}</button>
+        <button class="btn btn-secondary">{% trans "Secondary" %}</button>
+        <button class="btn btn-outline">{% trans "Outline" %}</button>
+        <button class="btn btn-ghost">{% trans "Ghost" %}</button>
+        <button class="btn btn-error">{% trans "Danger" %}</button>
+        <button class="btn btn-primary" disabled>{% trans "Disabled" %}</button>
+        <button class="btn btn-square btn-ghost" aria-label="{% trans 'Search' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#search"></use></svg></button>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="forms">
+      <h2 class="text-xl font-semibold">{% trans "Form fields" %}</h2>
+      <div class="glass-card grid gap-4 p-5 sm:grid-cols-2">
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{% trans "Personnel name" %}</legend>
+          <input class="input w-full" placeholder="{% trans 'Type a name' %}">
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{% trans "Shift" %}</legend>
+          <select class="select w-full">
+            <option>{% trans "Shift 1" %}</option>
+            <option>{% trans "Shift 2" %}</option>
+            <option>{% trans "Shift 3" %}</option>
+          </select>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{% trans "Notes" %}</legend>
+          <textarea class="textarea w-full" rows="2" placeholder="{% trans 'Optional note' %}"></textarea>
+        </fieldset>
+        <fieldset class="fieldset">
+          <legend class="fieldset-legend">{% trans "Email" %}</legend>
+          <input class="input input-error w-full" value="not-an-email">
+          <p class="fieldset-label text-error" role="alert">{% trans "Enter a valid email address." %}</p>
+        </fieldset>
+        <label class="flex items-center gap-2"><input type="checkbox" class="checkbox checkbox-primary">{% trans "Checklist ready" %}</label>
+        <label class="flex items-center gap-2"><input type="checkbox" class="toggle toggle-primary" checked>{% trans "Notifications" %}</label>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="cards">
+      <h2 class="text-xl font-semibold">{% trans "Cards and stats" %}</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="glass-card p-5">
+          <p class="text-sm text-base-content/60">{% trans "Completed" %}</p>
+          <p class="mono-num mt-1 text-3xl font-semibold">92%</p>
+          <progress class="progress progress-success mt-3" value="92" max="100"></progress>
+        </div>
+        <div class="glass-card p-5">
+          <p class="text-sm text-base-content/60">{% trans "In progress" %}</p>
+          <p class="mono-num mt-1 text-3xl font-semibold">7</p>
+          <p class="mt-3 text-xs text-base-content/60">{% trans "Across three shifts" %}</p>
+        </div>
+        <div class="glass-card p-5">
+          <p class="text-sm text-base-content/60">{% trans "Pending" %}</p>
+          <p class="mono-num mt-1 text-3xl font-semibold">2</p>
+          <p class="mt-3 text-xs text-warning">{% trans "Needs a reason" %}</p>
+        </div>
+        <div class="glass-card flex items-center justify-between p-5">
+          <div>
+            <p class="text-sm text-base-content/60">{% trans "Carry-over" %}</p>
+            <p class="mono-num mt-1 text-3xl font-semibold">3</p>
+          </div>
+          <div class="progress-ring grid size-16 place-items-center rounded-full" style="--value: 68">
+            <span class="mono-num grid size-12 place-items-center rounded-full bg-base-100 text-xs">68%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="status">
+      <h2 class="text-xl font-semibold">{% trans "Status badges" %}</h2>
+      <div class="glass-card flex flex-wrap gap-2 p-5">
+        <span class="status-belum"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#circle"></use></svg>{% trans "Belum" %}</span>
+        <span class="status-sedang"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#loader-circle"></use></svg>{% trans "Sedang" %}</span>
+        <span class="status-selesai"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#check"></use></svg>{% trans "Selesai" %}</span>
+        <span class="status-pending"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "Pending" %}</span>
+        <span class="status-batal"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>{% trans "Batal" %}</span>
+        <span class="status-terbawa"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>{% trans "Terbawa" %}</span>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="table">
+      <h2 class="text-xl font-semibold">{% trans "Table" %}</h2>
+      <div class="glass-card overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>{% trans "Personnel" %}</th>
+              <th>{% trans "Shift" %}</th>
+              <th>{% trans "Status" %}</th>
+              <th class="text-right">{% trans "Actions" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{% trans "Example operator" %}</td>
+              <td class="mono-num">S1 · 06:00–15:00</td>
+              <td><span class="status-sedang">{% trans "Sedang" %}</span></td>
+              <td class="text-right">
+                <button class="btn btn-ghost btn-xs"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#pencil"></use></svg>{% trans "Edit" %}</button>
+                <button class="btn btn-ghost btn-xs text-error"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#trash"></use></svg>{% trans "Delete" %}</button>
+              </td>
+            </tr>
+            <tr>
+              <td>{% trans "Example supervisor" %}</td>
+              <td class="mono-num">S2 · 14:00–23:00</td>
+              <td><span class="status-selesai">{% trans "Selesai" %}</span></td>
+              <td class="text-right"><button class="btn btn-ghost btn-xs">{% trans "Edit" %}</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="feedback">
+      <h2 class="text-xl font-semibold">{% trans "Feedback and states" %}</h2>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="glass-card flex flex-col items-center gap-3 p-8 text-center">
+          <span class="grid size-12 place-items-center rounded-xl bg-base-300/60 text-base-content/60">
+            <svg class="size-6" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#inbox"></use></svg>
+          </span>
+          <h3 class="font-semibold">{% trans "No jobs for this shift" %}</h3>
+          <p class="text-sm text-base-content/70">{% trans "Create the first job to start tracking readiness." %}</p>
+          <button class="btn btn-primary btn-sm">{% trans "Create job" %}</button>
+        </div>
+        <div class="space-y-3">
+          <div role="status" class="alert alert-info"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#info"></use></svg><span>{% trans "Roster imported successfully." %}</span></div>
+          <div role="alert" class="alert alert-error"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg><span>{% trans "Import rejected: row 4 has an unknown shift." %}</span></div>
+          <div class="space-y-2">
+            <div class="skeleton h-4 w-3/4"></div>
+            <div class="skeleton h-4 w-1/2"></div>
+            <div class="skeleton h-4 w-2/3"></div>
+          </div>
+          <div class="tabs tabs-box">
+            <button class="tab tab-active">{% trans "Today" %}</button>
+            <button class="tab">{% trans "This week" %}</button>
+          </div>
+          <div class="join">
+            <button class="btn join-item btn-sm" disabled>«</button>
+            <button class="btn join-item btn-sm btn-active">1</button>
+            <button class="btn join-item btn-sm">2</button>
+            <button class="btn join-item btn-sm">»</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-3" id="overlays">
+      <h2 class="text-xl font-semibold">{% trans "Overlays" %}</h2>
+      <div class="glass-card flex flex-wrap items-center gap-3 p-5">
+        <button class="btn btn-outline" data-open-modal="demo-modal">{% trans "Open modal" %}</button>
+        <button class="btn btn-outline" data-toggle-toast>{% trans "Show toast" %}</button>
+      </div>
+
+      <dialog id="demo-modal" class="modal">
+        <div class="modal-box">
+          <h3 class="text-lg font-semibold">{% trans "Confirm handover" %}</h3>
+          <p class="py-3 text-sm text-base-content/70">{% trans "Unfinished jobs will move to the next shift." %}</p>
+          <div class="modal-action">
+            <form method="dialog"><button class="btn btn-ghost">{% trans "Cancel" %}</button></form>
+            <form method="dialog"><button class="btn btn-primary">{% trans "Confirm" %}</button></form>
+          </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+      </dialog>
+
+      <div id="demo-toast" class="toast toast-end hidden">
+        <div class="alert alert-success"><span>{% trans "Settings saved." %}</span></div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/dev-ui.js' %}" defer></script>
+{% endblock %}

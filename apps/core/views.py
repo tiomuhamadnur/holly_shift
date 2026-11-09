@@ -1,5 +1,7 @@
-"""Health and landing endpoints."""
-from django.http import HttpRequest, HttpResponse, JsonResponse
+"""Health, landing, and development-only design catalog endpoints."""
+from django.conf import settings
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import render
 
 
 def health(request: HttpRequest) -> JsonResponse:
@@ -8,5 +10,12 @@ def health(request: HttpRequest) -> JsonResponse:
 
 
 def home(request: HttpRequest) -> HttpResponse:
-    """Temporary landing page until the design system layout lands in P0."""
-    return HttpResponse("Holly Shift - OK")
+    """Landing page after sign-in; modules arrive in later phases."""
+    return render(request, "core/home.html")
+
+
+def ui_catalog(request: HttpRequest) -> HttpResponse:
+    """Render the component catalog. Available only while DEBUG is on."""
+    if not settings.DEBUG:
+        raise Http404
+    return render(request, "dev/ui.html")

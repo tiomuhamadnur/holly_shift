@@ -5,10 +5,10 @@
 
   const apply = () => {
     if (preference === "light" || preference === "dark") {
-      root.dataset.theme = preference;
+      root.dataset.theme = preference === "light" ? "holly-light" : "holly";
       return;
     }
-    root.dataset.theme = lightQuery.matches ? "light" : "dark";
+    root.dataset.theme = lightQuery.matches ? "holly-light" : "holly";
   };
 
   apply();

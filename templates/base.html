@@ -1,6 +1,6 @@
 {% load static i18n %}
 <!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{% if user.is_authenticated and user.theme == 'light' %}light{% else %}dark{% endif %}" data-theme-preference="{% if user.is_authenticated %}{{ user.theme }}{% else %}system{% endif %}">
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{% if user.is_authenticated and user.theme == 'light' %}holly-light{% else %}holly{% endif %}" data-theme-preference="{% if user.is_authenticated %}{{ user.theme }}{% else %}system{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -70,6 +70,12 @@
 
     {% block content %}{% endblock %}
   </main>
+
+  {% if debug %}
+    <footer class="mx-auto w-full max-w-7xl px-4 pb-6 text-xs text-base-content/50 sm:px-6">
+      <a class="link link-hover" href="{% url 'dev_ui' %}">{% trans "Design system catalog" %}</a>
+    </footer>
+  {% endif %}
 
   {% block scripts %}{% endblock %}
 </body>

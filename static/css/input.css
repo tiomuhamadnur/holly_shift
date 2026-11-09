@@ -5,6 +5,74 @@
 
 @plugin "../../tools/daisyui.mjs";
 
+@plugin "../../tools/daisyui-theme.mjs" {
+  name: "holly";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #111936;
+  --color-base-200: #0b1020;
+  --color-base-300: #24305e;
+  --color-base-content: #e6eaf7;
+  --color-primary: #22d3ee;
+  --color-primary-content: #062a33;
+  --color-secondary: #8b5cf6;
+  --color-secondary-content: #f5f3ff;
+  --color-accent: #fb923c;
+  --color-accent-content: #3b1d05;
+  --color-neutral: #172046;
+  --color-neutral-content: #e6eaf7;
+  --color-info: #60a5fa;
+  --color-info-content: #0b1020;
+  --color-success: #34d399;
+  --color-success-content: #052e22;
+  --color-warning: #fbbf24;
+  --color-warning-content: #3b2503;
+  --color-error: #f87171;
+  --color-error-content: #3b0a0a;
+  --radius-selector: 9999px;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "../../tools/daisyui-theme.mjs" {
+  name: "holly-light";
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f5f7fb;
+  --color-base-300: #e2e8f4;
+  --color-base-content: #0f172a;
+  --color-primary: #0891b2;
+  --color-primary-content: #ffffff;
+  --color-secondary: #7c3aed;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ea580c;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1e293b;
+  --color-neutral-content: #f8fafc;
+  --color-info: #2563eb;
+  --color-info-content: #ffffff;
+  --color-success: #059669;
+  --color-success-content: #ffffff;
+  --color-warning: #d97706;
+  --color-warning-content: #ffffff;
+  --color-error: #dc2626;
+  --color-error-content: #ffffff;
+  --radius-selector: 9999px;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
 @font-face {
   font-family: "Inter";
   src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
@@ -65,5 +133,56 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-2xl border border-base-300/70 bg-base-100/70 backdrop-blur;
+  }
+
+  .mono-num {
+    @apply font-mono tabular-nums;
+  }
+
+  .status-belum {
+    @apply badge gap-1 font-medium badge-neutral;
+  }
+
+  .status-sedang {
+    @apply badge gap-1 font-medium badge-primary;
+  }
+
+  .status-selesai {
+    @apply badge gap-1 font-medium badge-success;
+  }
+
+  .status-pending {
+    @apply badge gap-1 font-medium badge-warning;
+  }
+
+  .status-batal {
+    @apply badge gap-1 font-medium badge-error;
+  }
+
+  .status-terbawa {
+    @apply badge gap-1 font-medium badge-accent;
+  }
+
+  .progress-ring {
+    background: conic-gradient(
+      var(--color-primary) calc(var(--value, 0) * 1%),
+      var(--color-base-300) 0
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

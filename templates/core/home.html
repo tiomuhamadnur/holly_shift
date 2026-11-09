@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Home" %} · Holly Shift{% endblock %}
+
+{% block content %}
+  <div class="space-y-6">
+    <header class="space-y-1">
+      {% if user.is_authenticated %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Welcome" %}, {{ user.username }}</h1>
+      {% else %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Welcome to Holly Shift" %}</h1>
+      {% endif %}
+      <p class="text-base-content/70">{% trans "Roster and job modules arrive in the next phases." %}</p>
+    </header>
+
+    <div class="glass-card">
+      <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <span class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <svg class="size-7" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layout-dashboard"></use></svg>
+        </span>
+        <h2 class="text-lg font-semibold">{% trans "Nothing scheduled yet" %}</h2>
+        <p class="max-w-md text-sm text-base-content/70">
+          {% trans "Master data, roster, and daily jobs will appear here once their phases are complete." %}
+        </p>
+        {% if user.is_authenticated %}
+          {% if user.is_superuser or 'settings.manage' in user_permission_codes %}
+            <a href="{% url 'settings' %}" class="btn btn-primary btn-sm">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#settings"></use></svg>
+              {% trans "Open settings" %}
+            </a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-primary btn-sm">{% trans "Sign in" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
