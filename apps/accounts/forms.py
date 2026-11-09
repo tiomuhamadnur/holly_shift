@@ -17,7 +17,22 @@ class EmailOrUsernameAuthenticationForm(AuthenticationForm):
     username = forms.CharField(
         label=_("Email or username"),
         widget=forms.TextInput(
-            attrs={"autofocus": True, "autocomplete": "username", "autocapitalize": "none"}
+            attrs={
+                "autofocus": True,
+                "autocomplete": "username",
+                "autocapitalize": "none",
+                "class": "input input-bordered w-full",
+            }
+        ),
+    )
+    password = forms.CharField(
+        label=_("Password"),
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "autocomplete": "current-password",
+                "class": "input input-bordered w-full",
+            }
         ),
     )
 

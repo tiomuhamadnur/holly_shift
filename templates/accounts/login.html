@@ -1,41 +1,46 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% trans "Sign in" %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% trans "Sign in" %}</h1>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    {% if form.non_field_errors %}
-      <div role="alert">
-        {% for error in form.non_field_errors %}
-          <p>{{ error }}</p>
-        {% endfor %}
+{% block title %}{% trans "Sign in" %} · Holly Shift{% endblock %}
+
+{% block content %}
+  <div class="flex min-h-[80vh] items-center justify-center">
+    <div class="card w-full max-w-md bg-base-100 shadow-xl">
+      <div class="card-body gap-4">
+        <div class="space-y-1">
+          <h1 class="card-title text-2xl">{% trans "Sign in" %}</h1>
+          <p class="text-sm text-base-content/70">{% trans "Use your username or email to continue." %}</p>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div role="alert" class="alert alert-error">
+            {% for error in form.non_field_errors %}<span>{{ error }}</span>{% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}" class="space-y-4">
+          {% csrf_token %}
+
+          <label class="form-control w-full" for="{{ form.username.id_for_label }}">
+            <span class="label-text mb-1">{{ form.username.label }}</span>
+            {{ form.username }}
+            {% for error in form.username.errors %}<span class="mt-1 text-sm text-error" role="alert">{{ error }}</span>{% endfor %}
+          </label>
+
+          <label class="form-control w-full" for="{{ form.password.id_for_label }}">
+            <span class="label-text mb-1">{{ form.password.label }}</span>
+            {{ form.password }}
+            {% for error in form.password.errors %}<span class="mt-1 text-sm text-error" role="alert">{{ error }}</span>{% endfor %}
+          </label>
+
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+          <button type="submit" class="btn btn-primary w-full">
+            <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-in"></use></svg>
+            {% trans "Sign in" %}
+          </button>
+        </form>
       </div>
-    {% endif %}
-
-    <form method="post" action="{% url 'login' %}">
-      {% csrf_token %}
-
-      <p>
-        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-        {{ form.username }}
-        {% for error in form.username.errors %}<span role="alert">{{ error }}</span>{% endfor %}
-      </p>
-
-      <p>
-        <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-        {{ form.password }}
-        {% for error in form.password.errors %}<span role="alert">{{ error }}</span>{% endfor %}
-      </p>
-
-      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <button type="submit">{% trans "Sign in" %}</button>
-    </form>
-  </main>
-</body>
-</html>
+    </div>
+  </div>
+{% endblock %}

@@ -11,9 +11,9 @@
 |---|---|
 | Terakhir diperbarui | 10 Nov 2026 00:58 |
 | Phase aktif | **P0 — Fondasi & Tooling** (dikerjakan berurutan; P1 sudah selesai lebih awal) |
-| Task aktif | P0-T08 (Tailwind + DaisyUI + base layout, self-hosted) |
-| Selesai terakhir | P1-T01..T16 + P0-T04..T07, P0-T10 |
-| Langkah berikutnya | P0-T08: `templates/base.html`, `static/css/input.css`, `static/fonts/`, `static/icons/`, target `make css` |
+| Task aktif | P0-T09 (design tokens + komponen dasar + `/dev/ui`) |
+| Selesai terakhir | P1-T01..T16 + P0-T04..T08, P0-T10 |
+| Langkah berikutnya | P0-T09: `static/css/input.css` (tokens holly), `templates/dev/ui.html`, view `/dev/ui`, komponen button/card/input/table/badge/modal/toast/empty |
 | Blocker | OI-06 (model gratis opencode); Docker daemon off → build/up P0-T04..T06 belum terverifikasi (OI-17) |
 | Model AI aktif | big-pickle (opencode) |
 | Branch | `development` (tracking `origin/development`; `main` = rilis, tag `phase-1-done`) |
@@ -48,7 +48,7 @@ Tujuan: repo, Docker dev/prod, tooling kualitas, design system dasar, opencode &
 - [x] P0-T05 · M · `docker-compose.yml` + `docker-compose.dev.yml` (hot reload, Postgres, port DB lokal) · AC: `make dev` menampilkan halaman awal (file ditulis, `compose config` valid; `make dev` menunggu Docker — OI-17)
 - [x] P0-T06 · M · `docker-compose.prod.yml` (gunicorn, nginx, scheduler, restart always, volume DB) + `.env.*.example` · AC: stack prod naik di mesin lokal (file ditulis: nginx, cron scheduler, `.env.prod.example`; `compose config` valid, up menunggu Docker — OI-17)
 - [x] P0-T07 · M · pytest, pytest-django, coverage, factory_boy, ruff, pre-commit, `Makefile` (`dev test check migrate seed css prod backup`) · AC: `make check` hijau (Makefile ditulis; eksekusi menunggu Docker/make — OI-17; pre-commit belum)
-- [ ] P0-T08 · M · Tailwind standalone CLI + DaisyUI + font Inter/JetBrains Mono + ikon Lucide **self-hosted**; base layout · AC: tanpa request eksternal (cek tab Network)
+- [x] P0-T08 · M · Tailwind standalone CLI + DaisyUI + font Inter/JetBrains Mono + ikon Lucide **self-hosted**; base layout · AC: tanpa request eksternal (cek tab Network) (Tailwind 4.3.5 + daisyUI 5.7.50 via `tools/daisyui.mjs`; font @fontsource; Lucide sprite; `base.html` + login; `app.css` 53 KB)
 - [ ] P0-T09 · M · Design tokens (terang/gelap), komponen dasar: button, card, input, table, badge status, modal, toast, empty state · AC: halaman katalog komponen di `/dev/ui` · Ref: BRD §12
 - [x] P0-T10 · S · i18n: locale id/en, language switch skeleton, skrip cek sinkron `.po` di `make check` · Ref: FR-I18N-01 (command `check_i18n` + skeleton `.po`; ekstraksi/terjemahan menunggu gettext — OI-17)
 - [x] P0-T11 · S · Health endpoint + logging terstruktur · Ref: FR-OPS-03
@@ -184,7 +184,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-17 | Host dev tidak punya `make` & gettext (`msgfmt`); Docker daemon off | pip-audit sudah dipasang di venv; Makefile/gettext menunggu tooling | **Blocker P0-T07 verifikasi & P0-T10 ekstraksi .po** |
 
 ## Decision Log (ringkas; lengkap di BRD §22)
-Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY`.
+Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline.
 
 ## Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutnya`
@@ -202,3 +202,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-09 | big-pickle | P1-T15 | pip-audit 2.10.1 (bersih) + checklist keamanan `docs/security-checklist.md`; 96 tes | ruff ✅ · pytest 96 ✅ · pip-audit ✅ · coverage 95% ✅ | P1-T16 butuh git init + commit (izin manusia)
 - 2026-11-09 | big-pickle | P1-T16 | `git init -b main`, commit awal, tag `phase-1-done` | pytest 96 ✅ · ruff ✅ · i18n ✅ · pip-audit ✅ | mulai P2-T01 master data
 - 2026-11-10 00:58 | big-pickle | P0-T04..T06 | Dockerfile multi-stage + compose dev/prod + nginx + scheduler cron + `.env.prod.example` | ruff ✅ · pytest 96 ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · compose config ✅ (build/up menunggu Docker — OI-17) | P0-T08 design system
+- 2026-11-10 01:25 | big-pickle | P0-T08 | Tailwind 4 + DaisyUI 5 self-hosted, font Inter/JetBrains Mono, Lucide sprite, `base.html` + login ber-CSS, context processor permission | ruff ✅ · pytest 96 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ | P0-T09 tokens + `/dev/ui`

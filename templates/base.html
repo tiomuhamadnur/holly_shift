@@ -1,0 +1,76 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{% if user.is_authenticated and user.theme == 'light' %}light{% else %}dark{% endif %}" data-theme-preference="{% if user.is_authenticated %}{{ user.theme }}{% else %}system{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% trans "Holly Shift" %}{% endblock %}</title>
+  <link rel="preload" href="{% static 'fonts/inter-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-content">
+    {% trans "Skip to content" %}
+  </a>
+
+  {% if user.is_authenticated %}
+    <header class="navbar sticky top-0 z-40 border-b border-base-300 bg-base-100/90 backdrop-blur">
+      <div class="navbar-start gap-2">
+        <a href="{% url 'home' %}" class="btn btn-ghost gap-2 text-base font-semibold">
+          <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">HS</span>
+          Holly Shift
+        </a>
+      </div>
+
+      <nav class="navbar-center hidden lg:flex" aria-label="{% trans 'Main navigation' %}">
+        <ul class="menu menu-horizontal gap-1">
+          {% if user.is_superuser or 'user.view' in user_permission_codes %}
+            <li><a href="{% url 'user_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>{% trans "Users" %}</a></li>
+          {% endif %}
+          {% if user.is_superuser or 'role.manage' in user_permission_codes %}
+            <li><a href="{% url 'role_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield"></use></svg>{% trans "Roles" %}</a></li>
+          {% endif %}
+          {% if user.is_superuser or 'audit.view' in user_permission_codes %}
+            <li><a href="{% url 'auditlog_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#activity"></use></svg>{% trans "Activity log" %}</a></li>
+          {% endif %}
+          {% if user.is_superuser or 'settings.manage' in user_permission_codes %}
+            <li><a href="{% url 'settings' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#settings"></use></svg>{% trans "Settings" %}</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      <div class="navbar-end gap-2">
+        <a href="{% url 'profile' %}" class="btn btn-ghost btn-sm gap-2">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#user"></use></svg>
+          <span class="hidden sm:inline">{{ user.username }}</span>
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm gap-2">
+            <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-out"></use></svg>
+            <span class="hidden sm:inline">{% trans "Sign out" %}</span>
+          </button>
+        </form>
+      </div>
+    </header>
+  {% endif %}
+
+  <main id="main" class="mx-auto w-full max-w-7xl p-4 sm:p-6">
+    {% if messages %}
+      <div class="mb-4 space-y-2">
+        {% for message in messages %}
+          <div role="alert" class="alert alert-{{ message.tags|default:'info' }}">
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -2,7 +2,7 @@ COMPOSE ?= docker compose
 COMPOSE_DEV = $(COMPOSE) -f docker-compose.yml -f docker-compose.dev.yml
 WEB ?= web
 MANAGE = $(COMPOSE_DEV) exec $(WEB) python manage.py
-TAILWIND ?= tailwindcss
+TAILWIND ?= tools/tailwindcss.exe
 
 .PHONY: dev prod test lint check migrate migrations-check seed css backup messages shell audit
 
