@@ -4,248 +4,6 @@
   "graph": {},
   "nodes": [
     {
-      "label": "graphify.js",
-      "file_type": "code",
-      "source_file": ".opencode/plugins/graphify.js",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "opencode_plugins_graphify",
-      "community": 35,
-      "community_name": "graphify.js",
-      "norm_label": "graphify.js"
-    },
-    {
-      "label": "GraphifyPlugin()",
-      "file_type": "code",
-      "source_file": ".opencode/plugins/graphify.js",
-      "source_location": "L12",
-      "_origin": "ast",
-      "id": "opencode_plugins_graphify_graphifyplugin",
-      "community": 35,
-      "community_name": "graphify.js",
-      "norm_label": "graphifyplugin()"
-    },
-    {
-      "label": "IMPORTANT: keep the reminder string free of backticks and $(...) constructs.",
-      "file_type": "rationale",
-      "source_file": ".opencode/plugins/graphify.js",
-      "source_location": "L4",
-      "_origin": "ast",
-      "id": "opencode_plugins_graphify_rationale_4",
-      "community": 35,
-      "community_name": "graphify.js",
-      "norm_label": "important: keep the reminder string free of backticks and $(...) constructs."
-    },
-    {
-      "label": "AGENTS.md",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "agents",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "agents.md"
-    },
-    {
-      "label": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "agents_agents_md_shift_management_system_read_first_every_session",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "agents.md \u2014 shift management system (read first, every session)"
-    },
-    {
-      "label": "0. Project in one paragraph",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L3",
-      "_origin": "ast",
-      "id": "agents_0_project_in_one_paragraph",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "0. project in one paragraph"
-    },
-    {
-      "label": "1. SESSION START (mandatory, in this order)",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L9",
-      "_origin": "ast",
-      "id": "agents_1_session_start_mandatory_in_this_order",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "1. session start (mandatory, in this order)"
-    },
-    {
-      "label": "2. SESSION END (mandatory)",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L19",
-      "_origin": "ast",
-      "id": "agents_2_session_end_mandatory",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "2. session end (mandatory)"
-    },
-    {
-      "label": "3. Which file to read before doing what",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L25",
-      "_origin": "ast",
-      "id": "agents_3_which_file_to_read_before_doing_what",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "3. which file to read before doing what"
-    },
-    {
-      "label": "4. Stack & commands",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L37",
-      "_origin": "ast",
-      "id": "agents_4_stack_commands",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "4. stack & commands"
-    },
-    {
-      "label": "5. DO",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L52",
-      "_origin": "ast",
-      "id": "agents_5_do",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "5. do"
-    },
-    {
-      "label": "6. DON'T",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L70",
-      "_origin": "ast",
-      "id": "agents_6_don_t",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "6. don't"
-    },
-    {
-      "label": "7. Architecture rules",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L88",
-      "_origin": "ast",
-      "id": "agents_7_architecture_rules",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "7. architecture rules"
-    },
-    {
-      "label": "8. Security rules",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L96",
-      "_origin": "ast",
-      "id": "agents_8_security_rules",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "8. security rules"
-    },
-    {
-      "label": "9. Token economy (graphify + habits)",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L99",
-      "_origin": "ast",
-      "id": "agents_9_token_economy_graphify_habits",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "9. token economy (graphify + habits)"
-    },
-    {
-      "label": "10. Vibe-coding best practices",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L109",
-      "_origin": "ast",
-      "id": "agents_10_vibe_coding_best_practices",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "10. vibe-coding best practices"
-    },
-    {
-      "label": "11. UI/UX (summary; details in `ui-design-system` skill)",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L121",
-      "_origin": "ast",
-      "id": "agents_11_ui_ux_summary_details_in_ui_design_system_skill",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "11. ui/ux (summary; details in `ui-design-system` skill)"
-    },
-    {
-      "label": "12. Data & domain invariants (summary; details in `shift-domain-rules` skill)",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L124",
-      "_origin": "ast",
-      "id": "agents_12_data_domain_invariants_summary_details_in_shift_domain_rules_skill",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "12. data & domain invariants (summary; details in `shift-domain-rules` skill)"
-    },
-    {
-      "label": "13. Definition of Done",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L132",
-      "_origin": "ast",
-      "id": "agents_13_definition_of_done",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "13. definition of done"
-    },
-    {
-      "label": "14. Git conventions",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L135",
-      "_origin": "ast",
-      "id": "agents_14_git_conventions",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "14. git conventions"
-    },
-    {
-      "label": "15. When blocked or unsure",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L138",
-      "_origin": "ast",
-      "id": "agents_15_when_blocked_or_unsure",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "15. when blocked or unsure"
-    },
-    {
-      "label": "graphify",
-      "file_type": "document",
-      "source_file": "AGENTS.md",
-      "source_location": "L141",
-      "_origin": "ast",
-      "id": "agents_graphify",
-      "community": 11,
-      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
-      "norm_label": "graphify"
-    },
-    {
       "label": "PROGRESS.md",
       "file_type": "document",
       "source_file": "PROGRESS.md",
@@ -411,6 +169,336 @@
       "norm_label": "session log (append-only; simpan 20 terakhir, ringkas yang lebih lama)"
     },
     {
+      "label": "README.md",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "readme",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "readme.md"
+    },
+    {
+      "label": "Holly Shift",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "readme_holly_shift",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "holly shift"
+    },
+    {
+      "label": "Stack",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L8",
+      "_origin": "ast",
+      "id": "readme_stack",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "stack"
+    },
+    {
+      "label": "Quick start",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "readme_quick_start",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "quick start"
+    },
+    {
+      "label": "Commands",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L37",
+      "_origin": "ast",
+      "id": "readme_commands",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "commands"
+    },
+    {
+      "label": "Layout",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L52",
+      "_origin": "ast",
+      "id": "readme_layout",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "layout"
+    },
+    {
+      "label": "Documentation",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L64",
+      "_origin": "ast",
+      "id": "readme_documentation",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "documentation"
+    },
+    {
+      "label": "Status",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": "L72",
+      "_origin": "ast",
+      "id": "readme_status",
+      "community": 73,
+      "community_name": "Holly Shift",
+      "norm_label": "status"
+    },
+    {
+      "label": "graphify.js",
+      "file_type": "code",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "graphify.js",
+      "norm_label": "graphify.js",
+      "id": "opencode_plugins_graphify"
+    },
+    {
+      "label": "GraphifyPlugin()",
+      "file_type": "code",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L12",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "graphify.js",
+      "norm_label": "graphifyplugin()",
+      "id": "opencode_plugins_graphify_graphifyplugin"
+    },
+    {
+      "label": "IMPORTANT: keep the reminder string free of backticks and $(...) constructs.",
+      "file_type": "rationale",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L4",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "graphify.js",
+      "norm_label": "important: keep the reminder string free of backticks and $(...) constructs.",
+      "id": "opencode_plugins_graphify_rationale_4"
+    },
+    {
+      "label": "AGENTS.md",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "agents.md",
+      "id": "agents"
+    },
+    {
+      "label": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L1",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "agents.md \u2014 shift management system (read first, every session)",
+      "id": "agents_agents_md_shift_management_system_read_first_every_session"
+    },
+    {
+      "label": "0. Project in one paragraph",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L3",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "0. project in one paragraph",
+      "id": "agents_0_project_in_one_paragraph"
+    },
+    {
+      "label": "1. SESSION START (mandatory, in this order)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L9",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "1. session start (mandatory, in this order)",
+      "id": "agents_1_session_start_mandatory_in_this_order"
+    },
+    {
+      "label": "2. SESSION END (mandatory)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L19",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "2. session end (mandatory)",
+      "id": "agents_2_session_end_mandatory"
+    },
+    {
+      "label": "3. Which file to read before doing what",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L25",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "3. which file to read before doing what",
+      "id": "agents_3_which_file_to_read_before_doing_what"
+    },
+    {
+      "label": "4. Stack & commands",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L37",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "4. stack & commands",
+      "id": "agents_4_stack_commands"
+    },
+    {
+      "label": "5. DO",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L52",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "5. do",
+      "id": "agents_5_do"
+    },
+    {
+      "label": "6. DON'T",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L70",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "6. don't",
+      "id": "agents_6_don_t"
+    },
+    {
+      "label": "7. Architecture rules",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L88",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "7. architecture rules",
+      "id": "agents_7_architecture_rules"
+    },
+    {
+      "label": "8. Security rules",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L96",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "8. security rules",
+      "id": "agents_8_security_rules"
+    },
+    {
+      "label": "9. Token economy (graphify + habits)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L99",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "9. token economy (graphify + habits)",
+      "id": "agents_9_token_economy_graphify_habits"
+    },
+    {
+      "label": "10. Vibe-coding best practices",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L109",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "10. vibe-coding best practices",
+      "id": "agents_10_vibe_coding_best_practices"
+    },
+    {
+      "label": "11. UI/UX (summary; details in `ui-design-system` skill)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L121",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "11. ui/ux (summary; details in `ui-design-system` skill)",
+      "id": "agents_11_ui_ux_summary_details_in_ui_design_system_skill"
+    },
+    {
+      "label": "12. Data & domain invariants (summary; details in `shift-domain-rules` skill)",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L124",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "12. data & domain invariants (summary; details in `shift-domain-rules` skill)",
+      "id": "agents_12_data_domain_invariants_summary_details_in_shift_domain_rules_skill"
+    },
+    {
+      "label": "13. Definition of Done",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L132",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "13. definition of done",
+      "id": "agents_13_definition_of_done"
+    },
+    {
+      "label": "14. Git conventions",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L135",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "14. git conventions",
+      "id": "agents_14_git_conventions"
+    },
+    {
+      "label": "15. When blocked or unsure",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L138",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "15. when blocked or unsure",
+      "id": "agents_15_when_blocked_or_unsure"
+    },
+    {
+      "label": "graphify",
+      "file_type": "document",
+      "source_file": "AGENTS.md",
+      "source_location": "L141",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "AGENTS.md \u2014 Shift Management System (READ FIRST, EVERY SESSION)",
+      "norm_label": "graphify",
+      "id": "agents_graphify"
+    },
+    {
       "label": "apps/__init__.py",
       "file_type": "code",
       "source_file": "apps/__init__.py",
@@ -427,9 +515,9 @@
       "source_file": "apps/accounts/__init__.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 4,
+      "community": 2,
       "norm_label": "accounts/__init__.py",
-      "community_name": "User",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_init"
     },
     {
@@ -660,7 +748,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "accounts/forms.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms"
     },
     {
@@ -671,7 +759,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "emailorusernameauthenticationform",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_forms_emailorusernameauthenticationform"
     },
     {
@@ -682,7 +770,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "authenticationform",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "authenticationform"
     },
     {
@@ -693,7 +781,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "profileform",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_forms_profileform"
     },
     {
@@ -702,9 +790,9 @@
       "source_file": "apps/accounts/forms.py",
       "source_location": "L43",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "meta",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_forms_meta"
     },
     {
@@ -724,9 +812,9 @@
       "source_file": "apps/accounts/forms.py",
       "source_location": "L62",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "roleform",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_forms_roleform"
     },
     {
@@ -737,7 +825,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "userform",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_userform"
     },
     {
@@ -748,7 +836,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".__init__()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_userform_init"
     },
     {
@@ -759,7 +847,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "usercreateform",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_usercreateform"
     },
     {
@@ -770,7 +858,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "resetpasswordform",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_resetpasswordform"
     },
     {
@@ -781,7 +869,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".__init__()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_resetpasswordform_init"
     },
     {
@@ -792,7 +880,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".clean_new_password()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_resetpasswordform_clean_new_password"
     },
     {
@@ -803,7 +891,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "authentication, profile and management forms.",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_rationale_1"
     },
     {
@@ -814,7 +902,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "let a user edit their photo, language and theme (fr-auth-07).",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_forms_rationale_41"
     },
     {
@@ -823,9 +911,9 @@
       "source_file": "apps/accounts/forms.py",
       "source_location": "L63",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "role name, description and permission assignment (fr-rbac-02).",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_forms_rationale_63"
     },
     {
@@ -836,7 +924,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "create/edit a user account; one role per user (fr-auth-08).",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_forms_rationale_78"
     },
     {
@@ -1153,7 +1241,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L52",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "user",
       "community_name": "User",
       "id": "apps_accounts_models_user"
@@ -1164,7 +1252,7 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "abstractuser",
       "community_name": "User",
       "id": "abstractuser"
@@ -1175,7 +1263,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L55",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "theme",
       "community_name": "User",
       "id": "apps_accounts_models_theme"
@@ -1186,7 +1274,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L93",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": ".__str__()",
       "community_name": "User",
       "id": "apps_accounts_models_user_str"
@@ -1197,7 +1285,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L97",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": ".permission_codes()",
       "community_name": "User",
       "id": "apps_accounts_models_user_permission_codes"
@@ -1208,7 +1296,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L102",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": ".has_perm_code()",
       "community_name": "User",
       "id": "apps_accounts_models_user_has_perm_code"
@@ -1252,7 +1340,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L53",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "application user. login accepts username or email.",
       "community_name": "User",
       "id": "apps_accounts_models_rationale_53"
@@ -1263,7 +1351,7 @@
       "source_file": "apps/accounts/models.py",
       "source_location": "L103",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "return true when the user's role grants the given permission code.",
       "community_name": "User",
       "id": "apps_accounts_models_rationale_103"
@@ -1274,7 +1362,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": "permissions.py",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions"
@@ -1285,7 +1373,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L8",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": "_required_codes()",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions_required_codes"
@@ -1307,7 +1395,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L31",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": "permissionrequiredmixin",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions_permissionrequiredmixin"
@@ -1318,7 +1406,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L36",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": ".get_permission_required()",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions_permissionrequiredmixin_get_permission_required"
@@ -1329,7 +1417,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L39",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": ".dispatch()",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions_permissionrequiredmixin_dispatch"
@@ -1340,7 +1428,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": "server-side permission enforcement (fr-rbac, never role-name checks).",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions_rationale_1"
@@ -1362,7 +1450,7 @@
       "source_file": "apps/accounts/permissions.py",
       "source_location": "L32",
       "_origin": "ast",
-      "community": 2,
+      "community": 19,
       "norm_label": "class-based view mixin requiring every code in ``permission_required``.",
       "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_permissions_rationale_32"
@@ -1373,9 +1461,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "role_views.py",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views"
     },
     {
@@ -1384,9 +1472,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L17",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "permission_groups()",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_permission_groups"
     },
     {
@@ -1395,9 +1483,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L24",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "roleformcontextmixin",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_roleformcontextmixin"
     },
     {
@@ -1406,9 +1494,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L25",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": ".get_context_data()",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_roleformcontextmixin_get_context_data"
     },
     {
@@ -1417,9 +1505,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L42",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "rolelistview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_rolelistview"
     },
     {
@@ -1428,9 +1516,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "listview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_py_listview"
     },
     {
@@ -1439,9 +1527,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L48",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": ".get_queryset()",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_rolelistview_get_queryset"
     },
     {
@@ -1450,9 +1538,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L55",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "rolecreateview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_rolecreateview"
     },
     {
@@ -1461,9 +1549,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "createview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_py_createview"
     },
     {
@@ -1472,9 +1560,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L62",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": ".form_valid()",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_rolecreateview_form_valid"
     },
     {
@@ -1483,9 +1571,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L73",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "roleupdateview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_roleupdateview"
     },
     {
@@ -1494,9 +1582,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "updateview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_py_updateview"
     },
     {
@@ -1505,9 +1593,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L80",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": ".form_valid()",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_role_views_roleupdateview_form_valid"
     },
     {
@@ -1516,9 +1604,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L92",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "roledeleteview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_roledeleteview"
     },
     {
@@ -1527,9 +1615,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "deleteview",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "deleteview"
     },
     {
@@ -1538,9 +1626,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L98",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": ".form_valid()",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_roledeleteview_form_valid"
     },
     {
@@ -1549,9 +1637,9 @@
       "source_file": "apps/accounts/role_views.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 0,
+      "community": 19,
       "norm_label": "role management ui for super admins (p1-t09, fr-rbac-01..03).",
-      "community_name": "Role",
+      "community_name": "PermissionRequiredMixin",
       "id": "apps_accounts_role_views_rationale_1"
     },
     {
@@ -1560,9 +1648,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "accounts/services.py",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services"
     },
     {
@@ -1582,9 +1670,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L26",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "_role_snapshot()",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_role_snapshot"
     },
     {
@@ -1593,9 +1681,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L34",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "_unique_code()",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_unique_code"
     },
     {
@@ -1604,9 +1692,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "atomic",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_py_atomic"
     },
     {
@@ -1615,9 +1703,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L45",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "create_role()",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_create_role"
     },
     {
@@ -1626,9 +1714,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L61",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "update_role()",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_update_role"
     },
     {
@@ -1637,9 +1725,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L83",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "delete_role()",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_delete_role"
     },
     {
@@ -1648,7 +1736,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L100",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "_user_snapshot()",
       "community_name": "User",
       "id": "apps_accounts_services_user_snapshot"
@@ -1659,7 +1747,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L114",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "_is_active_super_admin()",
       "community_name": "User",
       "id": "apps_accounts_services_is_active_super_admin"
@@ -1670,7 +1758,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L118",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "ensure_super_admin_floor()",
       "community_name": "User",
       "id": "apps_accounts_services_ensure_super_admin_floor"
@@ -1681,7 +1769,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L133",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "create_user()",
       "community_name": "User",
       "id": "apps_accounts_services_create_user"
@@ -1692,7 +1780,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L176",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "update_user()",
       "community_name": "User",
       "id": "apps_accounts_services_update_user"
@@ -1703,9 +1791,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L218",
       "_origin": "ast",
-      "community": 2,
+      "community": 12,
       "norm_label": "reset_user_password()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "User",
       "id": "apps_accounts_services_reset_user_password"
     },
     {
@@ -1714,9 +1802,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "account services: password lifecycle and role management.",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_rationale_1"
     },
     {
@@ -1736,9 +1824,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L46",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "create a custom role and audit it (fr-rbac-01, fr-rbac-06).",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_rationale_46"
     },
     {
@@ -1747,9 +1835,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L64",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "update a role's name/description/permissions and audit the change.",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_rationale_64"
     },
     {
@@ -1758,9 +1846,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L84",
       "_origin": "ast",
-      "community": 0,
+      "community": 12,
       "norm_label": "delete a custom role; built-in roles are protected (fr-rbac-04).",
-      "community_name": "Role",
+      "community_name": "User",
       "id": "apps_accounts_services_rationale_84"
     },
     {
@@ -1769,7 +1857,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L119",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "raise if the change would leave zero active super admins (br-13).",
       "community_name": "User",
       "id": "apps_accounts_services_rationale_119"
@@ -1780,7 +1868,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L148",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "create a user with a temporary password and audit it (fr-auth-08).",
       "community_name": "User",
       "id": "apps_accounts_services_rationale_148"
@@ -1791,7 +1879,7 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L191",
       "_origin": "ast",
-      "community": 4,
+      "community": 12,
       "norm_label": "update a user; refuses to remove the last active super admin (br-13).",
       "community_name": "User",
       "id": "apps_accounts_services_rationale_191"
@@ -1802,9 +1890,9 @@
       "source_file": "apps/accounts/services.py",
       "source_location": "L219",
       "_origin": "ast",
-      "community": 2,
+      "community": 12,
       "norm_label": "admin reset: set a temporary password and force a change (fr-auth-05).",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "User",
       "id": "apps_accounts_services_rationale_219"
     },
     {
@@ -1912,9 +2000,9 @@
       "source_file": "apps/accounts/urls.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 4,
+      "community": 2,
       "norm_label": "accounts/urls.py",
-      "community_name": "User",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_urls"
     },
     {
@@ -1925,7 +2013,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "user_views.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views"
     },
     {
@@ -1936,7 +2024,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "userlistview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_userlistview"
     },
     {
@@ -1947,7 +2035,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "listview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_py_listview"
     },
     {
@@ -1958,7 +2046,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": ".get_queryset()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_userlistview_get_queryset"
     },
     {
@@ -1969,7 +2057,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "usercreateview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_usercreateview"
     },
     {
@@ -1980,7 +2068,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "createview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_py_createview"
     },
     {
@@ -1989,9 +2077,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L33",
       "_origin": "ast",
-      "community": 4,
+      "community": 2,
       "norm_label": ".form_valid()",
-      "community_name": "User",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_usercreateview_form_valid"
     },
     {
@@ -2002,7 +2090,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "userupdateview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_userupdateview"
     },
     {
@@ -2013,7 +2101,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "updateview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_py_updateview"
     },
     {
@@ -2022,9 +2110,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L63",
       "_origin": "ast",
-      "community": 4,
+      "community": 2,
       "norm_label": ".form_valid()",
-      "community_name": "User",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_userupdateview_form_valid"
     },
     {
@@ -2033,9 +2121,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L86",
       "_origin": "ast",
-      "community": 2,
+      "community": 75,
       "norm_label": "userpasswordresetview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "UserPasswordResetView",
       "id": "apps_accounts_user_views_userpasswordresetview"
     },
     {
@@ -2044,9 +2132,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 2,
+      "community": 75,
       "norm_label": "formview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "UserPasswordResetView",
       "id": "formview"
     },
     {
@@ -2055,9 +2143,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L92",
       "_origin": "ast",
-      "community": 2,
+      "community": 75,
       "norm_label": ".get_target()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "UserPasswordResetView",
       "id": "apps_accounts_user_views_userpasswordresetview_get_target"
     },
     {
@@ -2066,9 +2154,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L95",
       "_origin": "ast",
-      "community": 2,
+      "community": 75,
       "norm_label": ".get_form_kwargs()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "UserPasswordResetView",
       "id": "apps_accounts_user_views_userpasswordresetview_get_form_kwargs"
     },
     {
@@ -2077,9 +2165,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L100",
       "_origin": "ast",
-      "community": 2,
+      "community": 75,
       "norm_label": ".get_context_data()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "UserPasswordResetView",
       "id": "apps_accounts_user_views_userpasswordresetview_get_context_data"
     },
     {
@@ -2088,9 +2176,9 @@
       "source_file": "apps/accounts/user_views.py",
       "source_location": "L105",
       "_origin": "ast",
-      "community": 2,
+      "community": 75,
       "norm_label": ".form_valid()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "UserPasswordResetView",
       "id": "apps_accounts_user_views_userpasswordresetview_form_valid"
     },
     {
@@ -2101,7 +2189,7 @@
       "_origin": "ast",
       "community": 2,
       "norm_label": "user management ui for administrators (p1-t10, p1-t11).",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "accounts/forms.py",
       "id": "apps_accounts_user_views_rationale_1"
     },
     {
@@ -2112,7 +2200,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "accounts/views.py",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views"
     },
     {
@@ -2123,7 +2211,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "loginview",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_loginview"
     },
     {
@@ -2134,7 +2222,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "logoutview",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_logoutview"
     },
     {
@@ -2145,7 +2233,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "passwordchangeview",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_passwordchangeview"
     },
     {
@@ -2156,7 +2244,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": ".form_valid()",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_passwordchangeview_form_valid"
     },
     {
@@ -2167,7 +2255,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "profileview",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_profileview"
     },
     {
@@ -2178,7 +2266,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "loginrequiredmixin",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "loginrequiredmixin"
     },
     {
@@ -2189,7 +2277,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "updateview",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_py_updateview"
     },
     {
@@ -2200,7 +2288,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": ".get_object()",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_profileview_get_object"
     },
     {
@@ -2211,7 +2299,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": ".form_valid()",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_profileview_form_valid"
     },
     {
@@ -2222,7 +2310,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "._snapshot()",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_profileview_snapshot"
     },
     {
@@ -2233,7 +2321,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "authentication views. thin wrappers around django's built-in auth views.",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_rationale_1"
     },
     {
@@ -2244,7 +2332,7 @@
       "_origin": "ast",
       "community": 4,
       "norm_label": "edit the signed-in user's photo, language and theme (p1-t05).",
-      "community_name": "User",
+      "community_name": "accounts/views.py",
       "id": "apps_accounts_views_rationale_43"
     },
     {
@@ -2253,9 +2341,9 @@
       "source_file": "apps/audit/__init__.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "audit/__init__.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_init"
     },
     {
@@ -2264,9 +2352,9 @@
       "source_file": "apps/audit/admin.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "audit/admin.py",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_admin"
     },
     {
@@ -2275,9 +2363,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "register",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_admin_py_register"
     },
     {
@@ -2286,9 +2374,9 @@
       "source_file": "apps/audit/admin.py",
       "source_location": "L7",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "auditlogadmin",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_admin_auditlogadmin"
     },
     {
@@ -2297,9 +2385,9 @@
       "source_file": "apps/audit/admin.py",
       "source_location": "L14",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": ".has_add_permission()",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_admin_auditlogadmin_has_add_permission"
     },
     {
@@ -2308,9 +2396,9 @@
       "source_file": "apps/audit/admin.py",
       "source_location": "L17",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": ".has_change_permission()",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_admin_auditlogadmin_has_change_permission"
     },
     {
@@ -2319,9 +2407,9 @@
       "source_file": "apps/audit/admin.py",
       "source_location": "L20",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": ".has_delete_permission()",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_admin_auditlogadmin_has_delete_permission"
     },
     {
@@ -2330,9 +2418,9 @@
       "source_file": "apps/audit/apps.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 15,
+      "community": 77,
       "norm_label": "audit/apps.py",
-      "community_name": "record",
+      "community_name": "AuditConfig",
       "id": "apps_audit_apps"
     },
     {
@@ -2341,9 +2429,9 @@
       "source_file": "apps/audit/apps.py",
       "source_location": "L4",
       "_origin": "ast",
-      "community": 15,
+      "community": 77,
       "norm_label": "auditconfig",
-      "community_name": "record",
+      "community_name": "AuditConfig",
       "id": "apps_audit_apps_auditconfig"
     },
     {
@@ -2352,9 +2440,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 15,
+      "community": 77,
       "norm_label": "appconfig",
-      "community_name": "record",
+      "community_name": "AuditConfig",
       "id": "apps_audit_apps_py_appconfig"
     },
     {
@@ -2363,9 +2451,9 @@
       "source_file": "apps/audit/apps.py",
       "source_location": "L8",
       "_origin": "ast",
-      "community": 15,
+      "community": 77,
       "norm_label": ".ready()",
-      "community_name": "record",
+      "community_name": "AuditConfig",
       "id": "apps_audit_apps_auditconfig_ready"
     },
     {
@@ -2374,9 +2462,9 @@
       "source_file": "apps/audit/export.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 76,
       "norm_label": "export.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit_csv_response",
       "id": "apps_audit_export"
     },
     {
@@ -2385,9 +2473,9 @@
       "source_file": "apps/audit/export.py",
       "source_location": "L11",
       "_origin": "ast",
-      "community": 2,
+      "community": 76,
       "norm_label": "safe_cell()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit_csv_response",
       "id": "apps_audit_export_safe_cell"
     },
     {
@@ -2396,9 +2484,9 @@
       "source_file": "apps/audit/export.py",
       "source_location": "L19",
       "_origin": "ast",
-      "community": 2,
+      "community": 76,
       "norm_label": "audit_csv_response()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit_csv_response",
       "id": "apps_audit_export_audit_csv_response"
     },
     {
@@ -2407,9 +2495,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 2,
+      "community": 76,
       "norm_label": "httpresponse",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit_csv_response",
       "id": "apps_audit_export_py_httpresponse"
     },
     {
@@ -2418,9 +2506,9 @@
       "source_file": "apps/audit/export.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 76,
       "norm_label": "csv export helpers with formula-injection protection (fr-aud-03).",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit_csv_response",
       "id": "apps_audit_export_rationale_1"
     },
     {
@@ -2429,9 +2517,9 @@
       "source_file": "apps/audit/export.py",
       "source_location": "L12",
       "_origin": "ast",
-      "community": 2,
+      "community": 76,
       "norm_label": "neutralise spreadsheet formula injection in exported text.",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit_csv_response",
       "id": "apps_audit_export_rationale_12"
     },
     {
@@ -2473,9 +2561,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "audit/models.py",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models"
     },
     {
@@ -2484,9 +2572,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L12",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "auditlog",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_auditlog"
     },
     {
@@ -2495,9 +2583,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L13",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "action",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_action"
     },
     {
@@ -2506,9 +2594,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L40",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "meta",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_meta"
     },
     {
@@ -2517,9 +2605,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L44",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": ".__str__()",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_auditlog_str"
     },
     {
@@ -2528,9 +2616,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L48",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": ".at_local()",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_auditlog_at_local"
     },
     {
@@ -2539,9 +2627,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "immutable audit trail (fr-aud-01, fr-aud-02).",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_rationale_1"
     },
     {
@@ -2550,9 +2638,9 @@
       "source_file": "apps/audit/models.py",
       "source_location": "L49",
       "_origin": "ast",
-      "community": 15,
+      "community": 26,
       "norm_label": "timestamp in asia/jakarta for display (br-16).",
-      "community_name": "record",
+      "community_name": "AuditLog",
       "id": "apps_audit_models_rationale_49"
     },
     {
@@ -2715,9 +2803,9 @@
       "source_file": "apps/audit/urls.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "audit/urls.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_urls"
     },
     {
@@ -2726,9 +2814,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "audit/views.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views"
     },
     {
@@ -2737,9 +2825,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L13",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "_parse_date()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_parse_date"
     },
     {
@@ -2748,9 +2836,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "date",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "date"
     },
     {
@@ -2759,9 +2847,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L22",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "filtered_logs()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_filtered_logs"
     },
     {
@@ -2770,9 +2858,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L55",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "auditloglistview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_auditloglistview"
     },
     {
@@ -2781,9 +2869,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "listview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_py_listview"
     },
     {
@@ -2792,9 +2880,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L61",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": ".get_queryset()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_auditloglistview_get_queryset"
     },
     {
@@ -2803,9 +2891,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L64",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": ".get_context_data()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_auditloglistview_get_context_data"
     },
     {
@@ -2814,9 +2902,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L75",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "auditlogexportview",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_auditlogexportview"
     },
     {
@@ -2825,9 +2913,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "view",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_py_view"
     },
     {
@@ -2836,9 +2924,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L78",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": ".get()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_auditlogexportview_get"
     },
     {
@@ -2847,9 +2935,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "activity log viewer: filters, pagination and csv export (fr-aud-03).",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_rationale_1"
     },
     {
@@ -2858,9 +2946,9 @@
       "source_file": "apps/audit/views.py",
       "source_location": "L23",
       "_origin": "ast",
-      "community": 2,
+      "community": 22,
       "norm_label": "apply the viewer filters; dates are interpreted in asia/jakarta (br-16).",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "audit/views.py",
       "id": "apps_audit_views_rationale_23"
     },
     {
@@ -2957,9 +3045,9 @@
       "source_file": "apps/core/images.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "images.py",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "apps_core_images"
     },
     {
@@ -2968,9 +3056,9 @@
       "source_file": "apps/core/images.py",
       "source_location": "L18",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "_flatten_to_rgb()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "apps_core_images_flatten_to_rgb"
     },
     {
@@ -2979,9 +3067,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "image",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "image"
     },
     {
@@ -2990,9 +3078,9 @@
       "source_file": "apps/core/images.py",
       "source_location": "L29",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "_encode()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "apps_core_images_encode"
     },
     {
@@ -3001,9 +3089,9 @@
       "source_file": "apps/core/images.py",
       "source_location": "L40",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "compress_image()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "apps_core_images_compress_image"
     },
     {
@@ -3012,9 +3100,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "contentfile",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "contentfile"
     },
     {
@@ -3023,9 +3111,9 @@
       "source_file": "apps/core/images.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "image compression helper (p1-t06). used for profile photos and (later) job...",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "apps_core_images_rationale_1"
     },
     {
@@ -3034,9 +3122,9 @@
       "source_file": "apps/core/images.py",
       "source_location": "L47",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "resize and re-encode an image to a compact jpeg. raises ``validationerror``...",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "apps_core_images_rationale_47"
     },
     {
@@ -3969,9 +4057,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": "master/models.py",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models"
     },
     {
@@ -3980,9 +4068,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L6",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": "personnel",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models_personnel"
     },
     {
@@ -3991,9 +4079,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L9",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": "type",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models_type"
     },
     {
@@ -4002,9 +4090,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L22",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": "meta",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models_meta"
     },
     {
@@ -4013,9 +4101,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L26",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": ".__str__()",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models_personnel_str"
     },
     {
@@ -4024,9 +4112,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": "master data models. personnel is introduced early because user links to it.",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models_rationale_1"
     },
     {
@@ -4035,9 +4123,9 @@
       "source_file": "apps/master/models.py",
       "source_location": "L7",
       "_origin": "ast",
-      "community": 2,
+      "community": 74,
       "norm_label": "a staff member (organic or outsourced/tad). full crud arrives in p2.",
-      "community_name": "PermissionRequiredMixin",
+      "community_name": "Personnel",
       "id": "apps_master_models_rationale_7"
     },
     {
@@ -4843,9 +4931,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "test_audit.py",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit"
     },
     {
@@ -4854,9 +4942,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "fixture",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_py_fixture"
     },
     {
@@ -4865,9 +4953,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L11",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "user()",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_user"
     },
     {
@@ -4876,9 +4964,9 @@
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "django_db",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_py_django_db"
     },
     {
@@ -4887,9 +4975,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L16",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "test_record_stores_before_after_and_ip()",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_test_record_stores_before_after_and_ip"
     },
     {
@@ -4898,9 +4986,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L38",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "test_record_prefers_forwarded_ip()",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_test_record_prefers_forwarded_ip"
     },
     {
@@ -4909,9 +4997,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L48",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "test_successful_login_is_audited()",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_test_successful_login_is_audited"
     },
     {
@@ -4920,9 +5008,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L59",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "test_failed_login_is_audited()",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_test_failed_login_is_audited"
     },
     {
@@ -4931,9 +5019,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L69",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "test_logout_is_audited()",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_test_logout_is_audited"
     },
     {
@@ -4942,9 +5030,9 @@
       "source_file": "tests/test_audit.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 15,
+      "community": 72,
       "norm_label": "tests for audit recording and auth integration (p1-t12).",
-      "community_name": "record",
+      "community_name": "test_audit.py",
       "id": "tests_test_audit_rationale_1"
     },
     {
@@ -5393,9 +5481,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "test_images.py",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images"
     },
     {
@@ -5404,9 +5492,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L11",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "image_bytes()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images_image_bytes"
     },
     {
@@ -5415,9 +5503,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L17",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "test_compress_resizes_and_returns_jpeg()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images_test_compress_resizes_and_returns_jpeg"
     },
     {
@@ -5426,9 +5514,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L26",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "test_compress_respects_byte_budget()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images_test_compress_respects_byte_budget"
     },
     {
@@ -5437,9 +5525,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L32",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "test_compress_rejects_corrupt_payload()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images_test_compress_rejects_corrupt_payload"
     },
     {
@@ -5448,9 +5536,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L37",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "test_compress_rejects_unsupported_format()",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images_test_compress_rejects_unsupported_format"
     },
     {
@@ -5459,9 +5547,9 @@
       "source_file": "tests/test_images.py",
       "source_location": "L1",
       "_origin": "ast",
-      "community": 12,
+      "community": 4,
       "norm_label": "tests for image compression (p1-t06).",
-      "community_name": "compress_image",
+      "community_name": "accounts/views.py",
       "id": "tests_test_images_rationale_1"
     },
     {
@@ -6690,226 +6778,6 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": ".opencode/plugins/graphify.js",
-      "source_location": "L12",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "opencode_plugins_graphify",
-      "target": "opencode_plugins_graphify_graphifyplugin",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "rationale_for",
-      "confidence": "EXTRACTED",
-      "source_file": ".opencode/plugins/graphify.js",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "opencode_plugins_graphify_rationale_4",
-      "target": "opencode_plugins_graphify",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L1",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents",
-      "target": "agents_agents_md_shift_management_system_read_first_every_session",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L3",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_0_project_in_one_paragraph",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L109",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_10_vibe_coding_best_practices",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L121",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_11_ui_ux_summary_details_in_ui_design_system_skill",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L124",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_12_data_domain_invariants_summary_details_in_shift_domain_rules_skill",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L132",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_13_definition_of_done",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L135",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_14_git_conventions",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L138",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_15_when_blocked_or_unsure",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L9",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_1_session_start_mandatory_in_this_order",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L19",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_2_session_end_mandatory",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L25",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_3_which_file_to_read_before_doing_what",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L37",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_4_stack_commands",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L52",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_5_do",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L70",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_6_don_t",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L88",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_7_architecture_rules",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L96",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_8_security_rules",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L99",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_9_token_economy_graphify_habits",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "AGENTS.md",
-      "source_location": "L141",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "agents_agents_md_shift_management_system_read_first_every_session",
-      "target": "agents_graphify",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
       "source_file": "PROGRESS.md",
       "source_location": "L1",
       "weight": 1.0,
@@ -7060,6 +6928,303 @@
       "source": "progress_progress_md_sumber_kebenaran_progres_proyek",
       "target": "progress_timeline_change_log_po_mengubah_timeline_di_sini",
       "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme",
+      "target": "readme_holly_shift",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme_holly_shift",
+      "target": "readme_commands",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L64",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme_holly_shift",
+      "target": "readme_documentation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme_holly_shift",
+      "target": "readme_layout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme_holly_shift",
+      "target": "readme_quick_start",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme_holly_shift",
+      "target": "readme_stack",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "README.md",
+      "source_location": "L72",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "readme_holly_shift",
+      "target": "readme_status",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "opencode_plugins_graphify",
+      "target": "opencode_plugins_graphify_graphifyplugin"
+    },
+    {
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "source_file": ".opencode/plugins/graphify.js",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "opencode_plugins_graphify_rationale_4",
+      "target": "opencode_plugins_graphify"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents",
+      "target": "agents_agents_md_shift_management_system_read_first_every_session"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_0_project_in_one_paragraph"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L109",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_10_vibe_coding_best_practices"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L121",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_11_ui_ux_summary_details_in_ui_design_system_skill"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L124",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_12_data_domain_invariants_summary_details_in_shift_domain_rules_skill"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L132",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_13_definition_of_done"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L135",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_14_git_conventions"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L138",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_15_when_blocked_or_unsure"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_1_session_start_mandatory_in_this_order"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_2_session_end_mandatory"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L25",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_3_which_file_to_read_before_doing_what"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_4_stack_commands"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_5_do"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L70",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_6_don_t"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L88",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_7_architecture_rules"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L96",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_8_security_rules"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L99",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_9_token_economy_graphify_habits"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "AGENTS.md",
+      "source_location": "L141",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "agents_agents_md_shift_management_system_read_first_every_session",
+      "target": "agents_graphify"
     },
     {
       "relation": "imports_from",
@@ -17328,5 +17493,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "84cfab7e684c671028b21f03d8dbbcabe5035acf"
+  "built_at_commit": "a652253f9ed16a236e235dc0a378382c1fb80abe"
 }
