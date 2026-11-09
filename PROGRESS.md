@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 10 Nov 2026 01:55 |
+| Terakhir diperbarui | 10 Nov 2026 02:10 |
 | Phase aktif | **P0 — Fondasi & Tooling** (dikerjakan berurutan; P1 sudah selesai lebih awal) |
-| Task aktif | P0-T12 (graphify) — P0-T09 selesai |
-| Selesai terakhir | P1-T01..T16 + P0-T04..T11 |
-| Langkah berikutnya | P0-T12: install graphify, `/graphify .`, hook; catat plugin/AGENTS; lalu P0-T13/T14 dan mulai P2-T01 |
+| Task aktif | P0-T13 (verifikasi alur sesi) — P0-T09 & P0-T12 selesai |
+| Selesai terakhir | P1-T01..T16 + P0-T04..T12 |
+| Langkah berikutnya | P0-T13: verifikasi `/resume` → task kecil → `/wrapup`; lalu P0-T14 tag `phase-0-done`, kemudian P2-T01 |
 | Blocker | OI-06 (model gratis opencode); Docker daemon off → build/up P0-T04..T06 belum terverifikasi; gettext/make tidak ada di host (OI-17) |
 | Model AI aktif | big-pickle (opencode) |
 | Branch | `development` (tracking `origin/development`; `main` = rilis, tag `phase-1-done`) |
-| `make check` terakhir | ruff ✅ · pytest 99 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · CSS build ✅ · pip-audit ✅ (make belum bisa dijalankan — OI-17) |
-| Kesehatan timeline | Hijau: Phase 1 + design system selesai. Kuning: Docker belum terverifikasi, graphify & ekstraksi i18n belum |
+| `make check` terakhir | ruff ✅ · pytest 99 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · CSS build ✅ · pip-audit ✅ · graphify query ✅ (make belum bisa dijalankan — OI-17) |
+| Kesehatan timeline | Hijau: Phase 1 + design system + graphify selesai. Kuning: Docker belum terverifikasi, ekstraksi i18n belum |
 
 ---
 
@@ -52,7 +52,7 @@ Tujuan: repo, Docker dev/prod, tooling kualitas, design system dasar, opencode &
 - [x] P0-T09 · M · Design tokens (terang/gelap), komponen dasar: button, card, input, table, badge status, modal, toast, empty state · AC: halaman katalog komponen di `/dev/ui` · Ref: BRD §12 (theme `holly`/`holly-light` via `tools/daisyui-theme.mjs`, `status-*`, katalog DEBUG-only, 3 tes)
 - [x] P0-T10 · S · i18n: locale id/en, language switch skeleton, skrip cek sinkron `.po` di `make check` · Ref: FR-I18N-01 (command `check_i18n` + skeleton `.po`; ekstraksi/terjemahan menunggu gettext — OI-17)
 - [x] P0-T11 · S · Health endpoint + logging terstruktur · Ref: FR-OPS-03
-- [ ] P0-T12 · M · Install graphify (`uv tool install graphifyy`, `graphify install --platform opencode`, `graphify opencode install`, `/graphify .`, `graphify hook install`) · AC: query graf berhasil; catat apakah plugin/AGENTS section terpasang
+- [x] P0-T12 · M · Install graphify (`uv tool install graphifyy`, `graphify install --platform opencode`, `graphify opencode install`, `/graphify .`, `graphify hook install`) · AC: query graf berhasil; catat apakah plugin/AGENTS section terpasang (graphify 0.9.31 sudah ada; skill + plugin + AGENTS section + hook terpasang; `extract . --code-only` → 572 node/901 edge/72 community; `query` & `god-nodes` berhasil)
 - [ ] P0-T13 · S · Verifikasi alur sesi: `/resume` → task kecil → `/wrapup` dengan model gratis · AC: PROGRESS terisi benar
 - [ ] P0-T14 · S · Tag `phase-0-done`
 
@@ -184,7 +184,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-17 | Host dev tidak punya `make` & gettext (`msgfmt`); Docker daemon off | pip-audit sudah dipasang di venv; Makefile/gettext menunggu tooling | **Blocker P0-T07 verifikasi & P0-T10 ekstraksi .po** |
 
 ## Decision Log (ringkas; lengkap di BRD §22)
-Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline · theme DaisyUI kustom `holly` (gelap, default) + `holly-light`, accent oranye untuk status Terbawa; status: Belum=neutral, Sedang=primary, Selesai=success, Pending=warning, Batal=error, Terbawa=accent · katalog komponen hanya aktif saat `DEBUG` (404 di prod).
+Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline · theme DaisyUI kustom `holly` (gelap, default) + `holly-light`, accent oranye untuk status Terbawa; status: Belum=neutral, Sedang=primary, Selesai=success, Pending=warning, Batal=error, Terbawa=accent · katalog komponen hanya aktif saat `DEBUG` (404 di prod) · graphify 0.9.31: skill + plugin opencode + section AGENTS + post-commit/post-checkout hook; graf dibangun code-only (tanpa LLM), `graph.json` di-commit, `.graphify_root`/cache/graph.html di-ignore.
 
 ## Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutnya`
@@ -204,3 +204,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 00:58 | big-pickle | P0-T04..T06 | Dockerfile multi-stage + compose dev/prod + nginx + scheduler cron + `.env.prod.example` | ruff ✅ · pytest 96 ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · compose config ✅ (build/up menunggu Docker — OI-17) | P0-T08 design system
 - 2026-11-10 01:25 | big-pickle | P0-T08 | Tailwind 4 + DaisyUI 5 self-hosted, font Inter/JetBrains Mono, Lucide sprite, `base.html` + login ber-CSS, context processor permission | ruff ✅ · pytest 96 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ | P0-T09 tokens + `/dev/ui`
 - 2026-11-10 01:55 | big-pickle | P0-T09 | theme `holly`/`holly-light`, komponen + badge status, katalog `/dev/ui` (DEBUG-only), home ber-layout, 3 tes baru | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ · `/dev/ui` 200 | P0-T12 graphify
+- 2026-11-10 02:10 | big-pickle | P0-T12 | graphify 0.9.31: skill+plugin+AGENTS section+hook; `extract . --code-only` 572 node/901 edge/72 community; `cluster-only --no-label --no-viz`; query & god-nodes ✅ | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · graphify query ✅ | P0-T13 verifikasi alur sesi
