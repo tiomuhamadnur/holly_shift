@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 10 Nov 2026 02:10 |
-| Phase aktif | **P0 — Fondasi & Tooling** (dikerjakan berurutan; P1 sudah selesai lebih awal) |
-| Task aktif | P0-T13 (verifikasi alur sesi) — P0-T09 & P0-T12 selesai |
-| Selesai terakhir | P1-T01..T16 + P0-T04..T12 |
-| Langkah berikutnya | P0-T13: verifikasi `/resume` → task kecil → `/wrapup`; lalu P0-T14 tag `phase-0-done`, kemudian P2-T01 |
-| Blocker | OI-06 (model gratis opencode); Docker daemon off → build/up P0-T04..T06 belum terverifikasi; gettext/make tidak ada di host (OI-17) |
-| Model AI aktif | big-pickle (opencode) |
-| Branch | `development` (tracking `origin/development`; `main` = rilis, tag `phase-1-done`) |
+| Terakhir diperbarui | 10 Nov 2026 02:30 |
+| Phase aktif | **P0 selesai** → berikutnya **P2 — Master data + framework import Excel** (P1 sudah selesai) |
+| Task aktif | P2-T01 (model Personel) — P0-T13/T14 selesai |
+| Selesai terakhir | P0 lengkap (T01..T14) + P1-T01..T16 |
+| Langkah berikutnya | P2-T01: baca BRD master personel, skill Django; model `Personel` + migrasi + tes; cek OI-09 (departemen hierarki) |
+| Blocker | OI-17 (Docker daemon off → build/up P0-T04..T06 belum terverifikasi; gettext/make tidak ada di host); OI-09/OI-14 masih terbuka |
+| Model AI aktif | big-pickle (opencode, gratis) |
+| Branch | `development` (tracking `origin/development`; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
 | `make check` terakhir | ruff ✅ · pytest 99 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · CSS build ✅ · pip-audit ✅ · graphify query ✅ (make belum bisa dijalankan — OI-17) |
-| Kesehatan timeline | Hijau: Phase 1 + design system + graphify selesai. Kuning: Docker belum terverifikasi, ekstraksi i18n belum |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, design system & graphify aktif. Kuning: verifikasi Docker & ekstraksi i18n tertunda (OI-17) |
 
 ---
 
@@ -41,8 +41,8 @@ Titik risiko jadwal: P2 (libur akhir tahun) dan P4 (carry-over penuh edge case).
 ## Phase 0 — Fondasi & Tooling (9–22 Nov 2026)
 Tujuan: repo, Docker dev/prod, tooling kualitas, design system dasar, opencode & graphify siap.
 
-- [ ] P0-T01 · S · Init git repo, `.gitignore`, `README.md`, salin kit (AGENTS, PROGRESS, opencode.json, .opencode, docs/BRD.md) · AC: commit awal, struktur sesuai BRD §13
-- [ ] P0-T02 · S · Setup opencode: jalankan, pilih model gratis, catat model & limit di CURRENT STATE · AC: opencode membaca AGENTS.md; `/resume` berfungsi · Ref: OI-06
+- [x] P0-T01 · S · Init git repo, `.gitignore`, `README.md`, salin kit (AGENTS, PROGRESS, opencode.json, .opencode, docs/BRD.md) · AC: commit awal, struktur sesuai BRD §13 (repo + kit sudah ada; README ditambahkan 10 Nov 2026)
+- [x] P0-T02 · S · Setup opencode: jalankan, pilih model gratis, catat model & limit di CURRENT STATE · AC: opencode membaca AGENTS.md; `/resume` berfungsi · Ref: OI-06 (model `big-pickle` gratis via opencode; limit publik tidak tersedia; `/resume` + `/wrapup` tersedia)
 - [x] P0-T03 · M · Scaffold Django: `config/settings/{base,dev,prod}`, apps kosong (accounts, master, roster, jobs, importer, dashboard, audit, core) · AC: `runserver` jalan, halaman health `200` (dibangun pakai venv + SQLite karena Docker daemon off)
 - [x] P0-T04 · M · `docker/Dockerfile` multi-stage (target `dev`, `prod`), `entrypoint.sh` (tunggu DB, migrate, collectstatic) · AC: image dev & prod ter-build (ditulis + `wait_for_db.py`; build menunggu Docker — OI-17)
 - [x] P0-T05 · M · `docker-compose.yml` + `docker-compose.dev.yml` (hot reload, Postgres, port DB lokal) · AC: `make dev` menampilkan halaman awal (file ditulis, `compose config` valid; `make dev` menunggu Docker — OI-17)
@@ -53,8 +53,8 @@ Tujuan: repo, Docker dev/prod, tooling kualitas, design system dasar, opencode &
 - [x] P0-T10 · S · i18n: locale id/en, language switch skeleton, skrip cek sinkron `.po` di `make check` · Ref: FR-I18N-01 (command `check_i18n` + skeleton `.po`; ekstraksi/terjemahan menunggu gettext — OI-17)
 - [x] P0-T11 · S · Health endpoint + logging terstruktur · Ref: FR-OPS-03
 - [x] P0-T12 · M · Install graphify (`uv tool install graphifyy`, `graphify install --platform opencode`, `graphify opencode install`, `/graphify .`, `graphify hook install`) · AC: query graf berhasil; catat apakah plugin/AGENTS section terpasang (graphify 0.9.31 sudah ada; skill + plugin + AGENTS section + hook terpasang; `extract . --code-only` → 572 node/901 edge/72 community; `query` & `god-nodes` berhasil)
-- [ ] P0-T13 · S · Verifikasi alur sesi: `/resume` → task kecil → `/wrapup` dengan model gratis · AC: PROGRESS terisi benar
-- [ ] P0-T14 · S · Tag `phase-0-done`
+- [x] P0-T13 · S · Verifikasi alur sesi: `/resume` → task kecil → `/wrapup` dengan model gratis · AC: PROGRESS terisi benar (dijalankan pada P0-T09 & P0-T12; command `resume.md`/`wrapup.md` sesuai AGENTS §1–2; `make check` diganti perintah ekuivalen karena OI-17)
+- [x] P0-T14 · S · Tag `phase-0-done` (setelah commit README + PROGRESS; catatan: verifikasi Docker masih OI-17)
 
 ## Phase 1 — Akun, Role & Permission, Audit, Pengaturan (23 Nov–13 Des 2026)
 Tujuan: fondasi keamanan dan akuntabilitas sebelum fitur bisnis.
@@ -170,7 +170,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-03 | Foto base64 vs biner terkompresi | Base64, tabel terpisah | Terbuka |
 | OI-04 | Status "Sedang Dikerjakan" dikonfirmasi | Disertakan | Terbuka |
 | OI-05 | Shift ganda per hari | Tidak didukung | Terbuka |
-| OI-06 | Model gratis opencode & limit | Pilih di P0-T02 | **Blocker P0-T02** |
+| OI-06 | Model gratis opencode & limit | Pilih di P0-T02 | Selesai — `big-pickle` gratis; limit publik tidak tersedia |
 | OI-07 | Lokasi backup di luar server | Bersama IT di P6 | Terbuka |
 | OI-08 | Default retensi 12/12/24 bulan | Usulan | Terbuka |
 | OI-09 | Floc datar/hierarki | Hierarki opsional | Terbuka |
@@ -205,3 +205,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 01:25 | big-pickle | P0-T08 | Tailwind 4 + DaisyUI 5 self-hosted, font Inter/JetBrains Mono, Lucide sprite, `base.html` + login ber-CSS, context processor permission | ruff ✅ · pytest 96 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ | P0-T09 tokens + `/dev/ui`
 - 2026-11-10 01:55 | big-pickle | P0-T09 | theme `holly`/`holly-light`, komponen + badge status, katalog `/dev/ui` (DEBUG-only), home ber-layout, 3 tes baru | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ · `/dev/ui` 200 | P0-T12 graphify
 - 2026-11-10 02:10 | big-pickle | P0-T12 | graphify 0.9.31: skill+plugin+AGENTS section+hook; `extract . --code-only` 572 node/901 edge/72 community; `cluster-only --no-label --no-viz`; query & god-nodes ✅ | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · graphify query ✅ | P0-T13 verifikasi alur sesi
+- 2026-11-10 02:30 | big-pickle | P0-T01/T02/T13/T14 | README + tutup OI-06; verifikasi `/resume`/`/wrapup`; tag `phase-0-done`; P0 selesai | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · graphify query ✅ | P2-T01 model Personel

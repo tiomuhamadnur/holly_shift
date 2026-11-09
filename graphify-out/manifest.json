@@ -513,5 +513,175 @@
     "mtime": 1794247651.6546173,
     "ast_hash": "23f84bdf05b4b7c5a36f871852fd8f75",
     "semantic_hash": "23f84bdf05b4b7c5a36f871852fd8f75"
+  },
+  ".opencode/commands/resume.md": {
+    "mtime": 1794240682.644711,
+    "ast_hash": "06094306d9a5b965382cb3d68e373fa0",
+    "semantic_hash": ""
+  },
+  ".opencode/commands/wrapup.md": {
+    "mtime": 1794240682.6516035,
+    "ast_hash": "686403d26acf7f6b746d08a589c1740b",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/django-conventions/SKILL.md": {
+    "mtime": 1794240682.6646285,
+    "ast_hash": "67500edbc35d90eaa3da945b43c0f94c",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/excel-import/SKILL.md": {
+    "mtime": 1794240682.675656,
+    "ast_hash": "f5402800d4328c738536b2f4dc3a296c",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/session-handoff/SKILL.md": {
+    "mtime": 1794240682.6861806,
+    "ast_hash": "9ef8775ad18c164f301e820450a15beb",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/shift-domain-rules/SKILL.md": {
+    "mtime": 1794240682.701879,
+    "ast_hash": "c6c0130ece55f3d5e0a6f79678bbc2d5",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/testing-pytest/SKILL.md": {
+    "mtime": 1794240682.7158818,
+    "ast_hash": "4c3d244e9b9782546907a5097afc16b6",
+    "semantic_hash": ""
+  },
+  ".opencode/skills/ui-design-system/SKILL.md": {
+    "mtime": 1794240682.7288787,
+    "ast_hash": "692c1175adb4332bc5d31e230b785f2b",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1794250942.5415976,
+    "ast_hash": "f3e2afc74163662dcb0259906626e127",
+    "semantic_hash": ""
+  },
+  "PROGRESS.md": {
+    "mtime": 1794251048.208242,
+    "ast_hash": "5a4d9351502b93847935c64558a4dd79",
+    "semantic_hash": ""
+  },
+  "docker-compose.dev.yml": {
+    "mtime": 1794246593.5507085,
+    "ast_hash": "c3b983cccdc20ee13f7c8f1ca0a62c20",
+    "semantic_hash": ""
+  },
+  "docker-compose.prod.yml": {
+    "mtime": 1794246844.6664405,
+    "ast_hash": "4ebd34a405425efe83586a2d00118361",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1794246592.4778404,
+    "ast_hash": "965b8e1786a24acce32f13fb6d2db24a",
+    "semantic_hash": ""
+  },
+  "docs/BRD.md": {
+    "mtime": 1794242693.6603603,
+    "ast_hash": "ba98b9fe15dd104e681e2bc284a57686",
+    "semantic_hash": ""
+  },
+  "docs/security-checklist.md": {
+    "mtime": 1794245271.5179362,
+    "ast_hash": "24d708967a48b811ecc913b4ab0ae526",
+    "semantic_hash": ""
+  },
+  "requirements/base.txt": {
+    "mtime": 1794246145.1535525,
+    "ast_hash": "67598a15f29861e915a8f7a724490a2b",
+    "semantic_hash": ""
+  },
+  "requirements/dev.txt": {
+    "mtime": 1794245191.959432,
+    "ast_hash": "d75af5680dd9771ee91357e7a77b9a99",
+    "semantic_hash": ""
+  },
+  "static/fonts/LICENSE-inter.txt": {
+    "mtime": 499162500.0,
+    "ast_hash": "2eeb2b3ada55f38ae966db32bcb1f92a",
+    "semantic_hash": ""
+  },
+  "static/fonts/LICENSE-jetbrains-mono.txt": {
+    "mtime": 499162500.0,
+    "ast_hash": "85183f249e4d7a1dc1a19abe9c0e3887",
+    "semantic_hash": ""
+  },
+  "static/icons/LICENSE-lucide.txt": {
+    "mtime": 499162500.0,
+    "ast_hash": "0ac379ab65904bcb1cf0c068528e82ce",
+    "semantic_hash": ""
+  },
+  "templates/accounts/login.html": {
+    "mtime": 1794248903.2735972,
+    "ast_hash": "83887f81e516f3a8d5fed8f99e4cf4ca",
+    "semantic_hash": ""
+  },
+  "templates/accounts/profile.html": {
+    "mtime": 1794243615.9472778,
+    "ast_hash": "f582b0ba067aeb6476016b788f79770a",
+    "semantic_hash": ""
+  },
+  "templates/accounts/role_confirm_delete.html": {
+    "mtime": 1794243834.9801216,
+    "ast_hash": "3b5a04cddb9f3f2feffa70b3bebcef7b",
+    "semantic_hash": ""
+  },
+  "templates/accounts/role_form.html": {
+    "mtime": 1794243832.8733692,
+    "ast_hash": "86474cd8070598def0f31473654de884",
+    "semantic_hash": ""
+  },
+  "templates/accounts/role_list.html": {
+    "mtime": 1794243829.9470155,
+    "ast_hash": "9aa6ca5e9af35b61abfc3373c9ef7abb",
+    "semantic_hash": ""
+  },
+  "templates/accounts/user_form.html": {
+    "mtime": 1794244024.1254983,
+    "ast_hash": "c8dd56997c48fa4a724f2c999517d5e2",
+    "semantic_hash": ""
+  },
+  "templates/accounts/user_list.html": {
+    "mtime": 1794244022.4470446,
+    "ast_hash": "47c84953f2327c756ef3935492de77d2",
+    "semantic_hash": ""
+  },
+  "templates/accounts/user_password_reset.html": {
+    "mtime": 1794244025.659191,
+    "ast_hash": "dadaa96d2aedd76614502f522eaf7ab4",
+    "semantic_hash": ""
+  },
+  "templates/audit/auditlog_list.html": {
+    "mtime": 1794244221.4671948,
+    "ast_hash": "4d651cb75614439b90ba5f74ba7fc782",
+    "semantic_hash": ""
+  },
+  "templates/base.html": {
+    "mtime": 1794249766.3942378,
+    "ast_hash": "d1adaf63070a4bbd664f10d9409a0104",
+    "semantic_hash": ""
+  },
+  "templates/core/home.html": {
+    "mtime": 1794250128.8126779,
+    "ast_hash": "1f128b2cde4160dd5e76e1d48e4d171c",
+    "semantic_hash": ""
+  },
+  "templates/core/settings.html": {
+    "mtime": 1794244553.2085953,
+    "ast_hash": "5e97166ff8ca234f3351df74bb33836b",
+    "semantic_hash": ""
+  },
+  "templates/dev/ui.html": {
+    "mtime": 1794249888.7733328,
+    "ast_hash": "d3adc2226b811df70944cb7328bbecd5",
+    "semantic_hash": ""
+  },
+  "static/icons/lucide.svg": {
+    "mtime": 499162500.0,
+    "ast_hash": "1ee0020f9f30219f22ac58c4378c5bf6",
+    "semantic_hash": ""
   }
 }
