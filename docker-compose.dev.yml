@@ -10,6 +10,9 @@ services:
   web:
     volumes:
       - .:/app
+    ports:
+      - "8000:8000"
     environment:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DEBUG: "true"
+    command: ["python", "manage.py", "runserver", "0.0.0.0:8000"]

@@ -29,6 +29,8 @@ ENV DJANGO_SETTINGS_MODULE=config.settings.prod
 COPY . .
 RUN useradd --create-home --uid 1000 app \
     && chown -R app:app /app \
+    && mkdir -p /app/staticfiles /app/media \
+    && chown -R app:app /app/staticfiles /app/media \
     && chmod +x /app/docker/entrypoint.sh
 USER app
 EXPOSE 8000
