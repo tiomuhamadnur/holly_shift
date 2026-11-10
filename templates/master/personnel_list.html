@@ -1,6 +1,12 @@
 {% extends "master/master_list.html" %}
 {% load i18n %}
 
+{% block list_actions %}
+  {% if 'master.manage' in user_permission_codes %}
+    <a href="{% url 'personnel_create' %}" class="btn btn-primary">{% trans "New personnel" %}</a>
+  {% endif %}
+{% endblock %}
+
 {% block table_head %}
   <tr>
     <th>{% trans "Code" %}</th>
@@ -30,13 +36,18 @@
       </td>
       <td class="text-right">
         {% if 'master.manage' in user_permission_codes %}
-          <form method="post" action="{% url 'personnel_toggle_active' person.pk %}" class="inline">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            <button type="submit" class="btn btn-ghost btn-sm">
-              {% if person.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
-            </button>
-          </form>
+          <div class="flex flex-wrap justify-end gap-1">
+            <a href="{% url 'personnel_update' person.pk %}" class="btn btn-ghost btn-sm">
+              {% trans "Edit" %}
+            </a>
+            <form method="post" action="{% url 'personnel_toggle_active' person.pk %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-ghost btn-sm">
+                {% if person.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
+              </button>
+            </form>
+          </div>
         {% endif %}
       </td>
     </tr>

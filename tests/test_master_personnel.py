@@ -173,3 +173,94 @@ def test_toggle_rejects_get(client, manager):
     response = client.get(reverse("personnel_toggle_active", args=[person.pk]))
 
     assert response.status_code == 405
+
+@pytest.mark.django_db
+def test_create_requires_manage_permission(client, viewer):
+    client.force_login(viewer)
+
+    response = client.get(reverse("personnel_create"))
+
+    assert response.status_code == 403
+
+
+@pytest.mark.django_db
+def test_create_personnel(client, manager):
+    client.force_login(manager)
+
+    response = client.post(
+        reverse("personnel_create"),
+        {
+            "code": "P-300",
+            "name": "Dian Pratama",
+            "type": Personnel.Type.TAD,
+            "position": "Teknisi",
+            "phone": "08123456789",
+            "is_active": "on",
+        },
+    )
+
+    assert response.status_code == 302
+    person = Personnel.objects.get(code="P-300")
+    assert person.name == "Dian Pratama"
+    assert person.type == Personnel.Type.TAD
+    log = AuditLog.objects.get(
+        entity="Personnel", entity_id=str(person.pk), action=AuditLog.Action.CREATE
+    )
+    assert log.after["code"] == "P-300"
+
+
+@pytest.mark.django_db
+def test_create_rejects_duplicate_code(client, manager):
+    make_personnel(code="P-300")
+    client.force_login(manager)
+
+    response = client.post(
+        reverse("personnel_create"),
+        {
+            "code": "P-300",
+            "name": "Duplicate",
+            "type": Personnel.Type.ORGANIK,
+            "is_active": "on",
+        },
+    )
+
+    assert response.status_code == 200
+    assert Personnel.objects.filter(code="P-300").count() == 1
+    assert response.context["form"].errors["code"]
+
+
+@pytest.mark.django_db
+def test_update_personnel(client, manager):
+    person = make_personnel(code="P-400", name="Old Name")
+    client.force_login(manager)
+
+    response = client.post(
+        reverse("personnel_update", args=[person.pk]),
+        {
+            "code": "P-400",
+            "name": "New Name",
+            "type": Personnel.Type.ORGANIK,
+            "position": "Supervisor",
+            "phone": "",
+            "is_active": "on",
+        },
+    )
+
+    assert response.status_code == 302
+    person.refresh_from_db()
+    assert person.name == "New Name"
+    log = AuditLog.objects.get(
+        entity="Personnel", entity_id=str(person.pk), action=AuditLog.Action.UPDATE
+    )
+    assert log.before["name"] == "Old Name"
+    assert log.after["name"] == "New Name"
+
+
+@pytest.mark.django_db
+def test_update_requires_manage_permission(client, viewer):
+    person = make_personnel()
+    client.force_login(viewer)
+
+    response = client.get(reverse("personnel_update", args=[person.pk]))
+
+    assert response.status_code == 403

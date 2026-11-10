@@ -1,17 +1,20 @@
 """Reusable master-data list and personnel UI (FR-MD-01, FR-MD-08)."""
 from django.contrib import messages
 from django.db.models import Q
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views import View
-from django.views.generic import ListView
+from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 
+from .forms import PersonnelForm
 from .models import Personnel
-from .services import set_personnel_active
+from .services import create_personnel, set_personnel_active, update_personnel
 
 
 class MasterListMixin(PermissionRequiredMixin, ListView):
@@ -76,6 +79,39 @@ class PersonnelListView(MasterListMixin):
     filter_fields = {"type": "type"}
     filter_choices = {"type": Personnel.Type.choices}
     filter_labels = {"type": gettext_lazy("Type")}
+
+
+class PersonnelCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = "master.manage"
+    model = Personnel
+    form_class = PersonnelForm
+    template_name = "master/personnel_form.html"
+    success_url = reverse_lazy("personnel_list")
+
+    def form_valid(self, form):
+        self.object = create_personnel(
+            data=form.cleaned_data, actor=self.request.user, request=self.request
+        )
+        messages.success(self.request, _("Personnel created."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class PersonnelUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "master.manage"
+    model = Personnel
+    form_class = PersonnelForm
+    template_name = "master/personnel_form.html"
+    success_url = reverse_lazy("personnel_list")
+
+    def form_valid(self, form):
+        self.object = update_personnel(
+            self.object,
+            data=form.cleaned_data,
+            actor=self.request.user,
+            request=self.request,
+        )
+        messages.success(self.request, _("Personnel updated."))
+        return HttpResponseRedirect(self.get_success_url())
 
 
 class PersonnelToggleActiveView(PermissionRequiredMixin, View):

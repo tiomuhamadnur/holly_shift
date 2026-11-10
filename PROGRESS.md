@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 10 Nov 2026 03:05 |
+| Terakhir diperbarui | 10 Nov 2026 03:25 |
 | Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T02 (Personel CRUD) |
-| Selesai terakhir | P2-T01 komponen daftar generik + daftar Personel (cari/filter/paginasi/nonaktifkan + audit); P0 & P1 selesai |
-| Langkah berikutnya | P2-T02: baca `docs/BRD.md` FR-MD-01 + skill `django-conventions`/`ui-design-system`; tambah form create/edit Personel di atas `PersonnelListView`/`master_list.html`, permission `master.manage`, audit, tes CRUD |
+| Task aktif | P2-T03 (Shift master + seed S1/S2/S3) |
+| Selesai terakhir | P2-T01 daftar generik + Personel list; P2-T02 CRUD Personel (create/edit + audit) |
+| Langkah berikutnya | P2-T03: baca `docs/BRD.md` FR-MD-02/BR-02 + skill `shift-domain-rules`; buat model Shift (kode, nama, jam mulai/selesai, lintas hari, urutan), seed S1/S2/S3, CRUD memakai komponen daftar generik, tes |
 | Blocker | OI-17 (make/gettext tidak ada di host; Docker sudah aktif & terverifikasi); OI-09 (departemen hierarki) & OI-14 (host Zabbix) terbuka |
 | Model AI aktif | big-pickle (opencode, gratis) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 110 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 115 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01/T02 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
 
 ---
 
@@ -80,7 +80,7 @@ Tujuan: fondasi keamanan dan akuntabilitas sebelum fitur bisnis.
 Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 
 - [x] P2-T01 · M · Komponen daftar generik (cari, filter, paginasi, nonaktifkan) dipakai semua master · Ref: FR-MD-08 (`MasterListMixin` + `master_list.html`; Personel list dengan cari/filter tipe/status, paginasi 25, toggle aktif/nonaktif + audit; 11 tes)
-- [ ] P2-T02 · M · Personel (Organik/TAD) CRUD · Ref: FR-MD-01
+- [x] P2-T02 · M · Personel (Organik/TAD) CRUD · Ref: FR-MD-01 (`PersonnelForm` + create/edit views/templates; validasi kode unik, audit create/update, nonaktifkan tetap via list; 5 tes baru)
 - [ ] P2-T03 · S · Shift master + seed S1/S2/S3 · Ref: FR-MD-02, BR-02
 - [ ] P2-T04 · M · Functional Location (parent opsional) · Ref: FR-MD-04, OI-09
 - [ ] P2-T05 · M · Equipment (floc default opsional) · Ref: FR-MD-03
@@ -209,3 +209,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 02:12 | big-pickle | wrapup P0 | `make check` gagal karena `make` tidak ada (OI-17); jalankan ekuivalen: ruff, pytest, check, migrasi, i18n, pip-audit — semua hijau | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ | P2-T01 `apps/master/models.py` + migrasi + tes
 - 2026-11-10 02:45 | big-pickle | verifikasi Docker P0-T04..T06 | build dev & prod, up dev/prod, nginx :80, gunicorn+uvicorn, static 200, `/dev/ui/` 404 di prod, scheduler cron; perbaiki port/command dev + permission `staticfiles`/`media`; dev stack kembali aktif | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · Docker dev/prod ✅ | P2-T01 komponen daftar generik
 - 2026-11-10 03:05 | big-pickle | P2-T01 | `MasterListMixin` + template daftar generik; Personel list (cari/filter tipe/status, paginasi, toggle aktif/nonaktif via POST + audit); nav Personel; 11 tes baru | ruff ✅ · pytest 110 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T02 Personel CRUD
+- 2026-11-10 03:25 | big-pickle | P2-T02 | CRUD Personel: form create/edit, validasi kode unik, audit create/update, tombol edit/nonaktifkan di list; 5 tes baru | ruff ✅ · pytest 115 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T03 Shift master + seed
