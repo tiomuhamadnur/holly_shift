@@ -560,8 +560,8 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1794277859.1970956,
-    "ast_hash": "f0a58dd6181e5d10b45a3628fb403ed3",
+    "mtime": 1794278163.6011858,
+    "ast_hash": "e9ef48f2dc2f534fcc1ca7af0641c9be",
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
@@ -690,23 +690,23 @@
     "semantic_hash": ""
   },
   "apps/master/services.py": {
-    "mtime": 1794277659.2676528,
-    "ast_hash": "2858a02504dbf13165160453420d4449",
+    "mtime": 1794278076.753196,
+    "ast_hash": "0cb3354b24ff3da16099e778d47c52da",
     "semantic_hash": ""
   },
   "apps/master/urls.py": {
-    "mtime": 1794277682.904957,
-    "ast_hash": "b4cc8f69126e69300c51c92204b2a918",
+    "mtime": 1794277992.974938,
+    "ast_hash": "16ca05eb24569dacded78941b02d555e",
     "semantic_hash": ""
   },
   "apps/master/views.py": {
-    "mtime": 1794277676.4065979,
-    "ast_hash": "ff4e3a0eefdfe532501efb22be017d5e",
+    "mtime": 1794277989.0498216,
+    "ast_hash": "7f2ff5268f5c063aadbd81bd467a52b2",
     "semantic_hash": ""
   },
   "tests/test_master_personnel.py": {
-    "mtime": 1794277750.3578558,
-    "ast_hash": "5e534a6e0d03052f38dd44fc812cd59c",
+    "mtime": 1794278024.4873097,
+    "ast_hash": "6285764cdb8841b09f03ed624e30e1ce",
     "semantic_hash": ""
   },
   "templates/master/master_list.html": {
@@ -715,8 +715,18 @@
     "semantic_hash": ""
   },
   "templates/master/personnel_list.html": {
-    "mtime": 1794277720.4626122,
-    "ast_hash": "b69a3540776807907fe0f1d6f8022195",
+    "mtime": 1794278013.721725,
+    "ast_hash": "70cda21b77e9f3aed632f8336b350573",
+    "semantic_hash": ""
+  },
+  "apps/master/forms.py": {
+    "mtime": 1794277973.009688,
+    "ast_hash": "88f6db16c26723fefe0d8d7bc86aa07f",
+    "semantic_hash": ""
+  },
+  "templates/master/personnel_form.html": {
+    "mtime": 1794278074.1042101,
+    "ast_hash": "dcc47e0ea3580b9d4101c92c1da4459c",
     "semantic_hash": ""
   }
 }
