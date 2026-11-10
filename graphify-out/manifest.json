@@ -325,9 +325,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "apps/master/models.py": {
-    "mtime": 1794242322.0790768,
-    "ast_hash": "ac6a46561180e144cba11fffa7e842aa",
-    "semantic_hash": "ac6a46561180e144cba11fffa7e842aa"
+    "mtime": 1794278640.120356,
+    "ast_hash": "615466c2f31d8d0e9b05f15f61601974",
+    "semantic_hash": ""
   },
   "apps/roster/__init__.py": {
     "mtime": 1794242279.6480753,
@@ -385,9 +385,9 @@
     "semantic_hash": "b56f35a7e692acb4662e058e46de0170"
   },
   "docker/entrypoint.sh": {
-    "mtime": 1794246600.2890928,
-    "ast_hash": "9199ecd55ac80f62a6f69876794c4920",
-    "semantic_hash": "9199ecd55ac80f62a6f69876794c4920"
+    "mtime": 1794278810.9765933,
+    "ast_hash": "25ac193a86994bd778d275f3a5e5f64c",
+    "semantic_hash": ""
   },
   "docker/scheduler/entrypoint.sh": {
     "mtime": 1794246837.7834146,
@@ -560,8 +560,8 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1794278163.6011858,
-    "ast_hash": "e9ef48f2dc2f534fcc1ca7af0641c9be",
+    "mtime": 1794280011.0261824,
+    "ast_hash": "6e3564a1f60cd02b73e70b2d69f81bce",
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
@@ -660,8 +660,8 @@
     "semantic_hash": ""
   },
   "templates/base.html": {
-    "mtime": 1794277725.9217937,
-    "ast_hash": "252f2d470fbdac30fbda420225849b3f",
+    "mtime": 1794278791.882544,
+    "ast_hash": "656f01d9bb0099456d75025ef0a40bcb",
     "semantic_hash": ""
   },
   "templates/core/home.html": {
@@ -690,18 +690,18 @@
     "semantic_hash": ""
   },
   "apps/master/services.py": {
-    "mtime": 1794278076.753196,
-    "ast_hash": "0cb3354b24ff3da16099e778d47c52da",
+    "mtime": 1794278880.1819286,
+    "ast_hash": "825f50e51c2ea425361e02c47f990b9e",
     "semantic_hash": ""
   },
   "apps/master/urls.py": {
-    "mtime": 1794277992.974938,
-    "ast_hash": "16ca05eb24569dacded78941b02d555e",
+    "mtime": 1794278772.254625,
+    "ast_hash": "d7937b84c1faa2ba6780c8dc6db6fd08",
     "semantic_hash": ""
   },
   "apps/master/views.py": {
-    "mtime": 1794277989.0498216,
-    "ast_hash": "7f2ff5268f5c063aadbd81bd467a52b2",
+    "mtime": 1794278770.155317,
+    "ast_hash": "f2cca3b48c1297549a6d17fdc1ac8d16",
     "semantic_hash": ""
   },
   "tests/test_master_personnel.py": {
@@ -710,8 +710,8 @@
     "semantic_hash": ""
   },
   "templates/master/master_list.html": {
-    "mtime": 1794277716.5871222,
-    "ast_hash": "3442a5a0c30e5b91c0f23d030d4f89d4",
+    "mtime": 1794278770.6797898,
+    "ast_hash": "04fbce37a0a66945c4aef6109488c61f",
     "semantic_hash": ""
   },
   "templates/master/personnel_list.html": {
@@ -720,13 +720,48 @@
     "semantic_hash": ""
   },
   "apps/master/forms.py": {
-    "mtime": 1794277973.009688,
-    "ast_hash": "88f6db16c26723fefe0d8d7bc86aa07f",
+    "mtime": 1794278655.475993,
+    "ast_hash": "5ef7413674e578a235de5ff53d9c86ae",
     "semantic_hash": ""
   },
   "templates/master/personnel_form.html": {
     "mtime": 1794278074.1042101,
     "ast_hash": "dcc47e0ea3580b9d4101c92c1da4459c",
+    "semantic_hash": ""
+  },
+  "apps/master/management/__init__.py": {
+    "mtime": 1794278804.6246064,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "apps/master/management/commands/__init__.py": {
+    "mtime": 1794278804.63009,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "apps/master/management/commands/seed_shifts.py": {
+    "mtime": 1794278810.1087995,
+    "ast_hash": "ad1a8421bbd22087163cc709b3e453a7",
+    "semantic_hash": ""
+  },
+  "apps/master/migrations/0002_shift.py": {
+    "mtime": 1794278846.9709392,
+    "ast_hash": "c9a83911c5bae251be62e17ab1d6cd8d",
+    "semantic_hash": ""
+  },
+  "tests/test_master_shifts.py": {
+    "mtime": 1794278837.3357363,
+    "ast_hash": "fba714d901d609a3dfc5a204ad4d4333",
+    "semantic_hash": ""
+  },
+  "templates/master/shift_form.html": {
+    "mtime": 1794278790.1502583,
+    "ast_hash": "ced2d60384e0a3453eb8c54559d1b191",
+    "semantic_hash": ""
+  },
+  "templates/master/shift_list.html": {
+    "mtime": 1794278786.5439591,
+    "ast_hash": "f3c5f33787606c697536632cf03da7bd",
     "semantic_hash": ""
   }
 }
