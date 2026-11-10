@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ page_title }} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ page_title }}</h1>
+      {% if page_description %}
+        <p class="text-sm text-base-content/70">{{ page_description }}</p>
+      {% endif %}
+    </div>
+    {% block list_actions %}{% endblock %}
+  </header>
+
+  <form method="get" role="search" class="glass-card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2">
+      <label for="q" class="mb-1 block text-sm font-medium">{% trans "Search" %}</label>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        value="{{ search_query }}"
+        class="input input-bordered w-full"
+        placeholder="{% trans 'Code, name, position or phone' %}"
+      >
+    </div>
+
+    {% for filter in filters %}
+      <div>
+        <label for="filter-{{ filter.name }}" class="mb-1 block text-sm font-medium">{{ filter.label }}</label>
+        <select id="filter-{{ filter.name }}" name="{{ filter.name }}" class="select select-bordered w-full">
+          <option value="">{% trans "All" %}</option>
+          {% for value, label in filter.choices %}
+            <option value="{{ value }}"{% if filter.value == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endfor %}
+
+    <div>
+      <label for="active" class="mb-1 block text-sm font-medium">{% trans "Status" %}</label>
+      <select id="active" name="active" class="select select-bordered w-full">
+        {% for value, label in active_choices %}
+          <option value="{{ value }}"{% if active_filter == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
+      <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+      <a href="{{ request.path }}" class="btn btn-ghost">{% trans "Reset" %}</a>
+    </div>
+  </form>
+
+  <div class="glass-card overflow-x-auto">
+    <table class="table">
+      <thead>
+        {% block table_head %}{% endblock %}
+      </thead>
+      <tbody>
+        {% block table_body %}{% endblock %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <nav class="flex flex-wrap items-center justify-between gap-3" aria-label="{% trans 'Pagination' %}">
+      <span class="text-sm text-base-content/60">
+        {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}Showing {{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
+      </span>
+      <div class="join">
+        {% if page_obj.has_previous %}
+          <a class="btn join-item" href="{% querystring page=page_obj.previous_page_number %}">{% trans "Previous" %}</a>
+        {% endif %}
+        <span class="btn join-item btn-disabled">
+          {% blocktrans with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}
+        </span>
+        {% if page_obj.has_next %}
+          <a class="btn join-item" href="{% querystring page=page_obj.next_page_number %}">{% trans "Next" %}</a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

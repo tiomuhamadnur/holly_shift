@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 10 Nov 2026 02:45 |
+| Terakhir diperbarui | 10 Nov 2026 03:05 |
 | Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T01 (komponen daftar generik) |
-| Selesai terakhir | P0 lengkap (T01..T14) + P1-T01..T16; tag `phase-0-done`; verifikasi Docker dev & prod (build, up, nginx, gunicorn, scheduler) |
-| Langkah berikutnya | P2-T01: baca `docs/BRD.md` FR-MD-01/FR-MD-08 + `.opencode/skills/django-conventions`; buat komponen daftar generik (cari/filter/paginasi/nonaktifkan), lalu P2-T02 Personel CRUD di atasnya (model `Personnel` sudah ada) |
+| Task aktif | P2-T02 (Personel CRUD) |
+| Selesai terakhir | P2-T01 komponen daftar generik + daftar Personel (cari/filter/paginasi/nonaktifkan + audit); P0 & P1 selesai |
+| Langkah berikutnya | P2-T02: baca `docs/BRD.md` FR-MD-01 + skill `django-conventions`/`ui-design-system`; tambah form create/edit Personel di atas `PersonnelListView`/`master_list.html`, permission `master.manage`, audit, tes CRUD |
 | Blocker | OI-17 (make/gettext tidak ada di host; Docker sudah aktif & terverifikasi); OI-09 (departemen hierarki) & OI-14 (host Zabbix) terbuka |
 | Model AI aktif | big-pickle (opencode, gratis) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 99 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 110 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
 
 ---
 
@@ -79,7 +79,7 @@ Tujuan: fondasi keamanan dan akuntabilitas sebelum fitur bisnis.
 ## Phase 2 — Master Data + Framework Import Excel (14 Des 2026–10 Jan 2027)
 Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 
-- [ ] P2-T01 · M · Komponen daftar generik (cari, filter, paginasi, nonaktifkan) dipakai semua master
+- [x] P2-T01 · M · Komponen daftar generik (cari, filter, paginasi, nonaktifkan) dipakai semua master · Ref: FR-MD-08 (`MasterListMixin` + `master_list.html`; Personel list dengan cari/filter tipe/status, paginasi 25, toggle aktif/nonaktif + audit; 11 tes)
 - [ ] P2-T02 · M · Personel (Organik/TAD) CRUD · Ref: FR-MD-01
 - [ ] P2-T03 · S · Shift master + seed S1/S2/S3 · Ref: FR-MD-02, BR-02
 - [ ] P2-T04 · M · Functional Location (parent opsional) · Ref: FR-MD-04, OI-09
@@ -208,3 +208,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 02:12 | big-pickle | P0-T01/T02/T13/T14 | README + tutup OI-06; verifikasi `/resume`/`/wrapup`; tag `phase-0-done`; P0 selesai | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · graphify query ✅ | P2-T01 model Personel
 - 2026-11-10 02:12 | big-pickle | wrapup P0 | `make check` gagal karena `make` tidak ada (OI-17); jalankan ekuivalen: ruff, pytest, check, migrasi, i18n, pip-audit — semua hijau | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ | P2-T01 `apps/master/models.py` + migrasi + tes
 - 2026-11-10 02:45 | big-pickle | verifikasi Docker P0-T04..T06 | build dev & prod, up dev/prod, nginx :80, gunicorn+uvicorn, static 200, `/dev/ui/` 404 di prod, scheduler cron; perbaiki port/command dev + permission `staticfiles`/`media`; dev stack kembali aktif | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · Docker dev/prod ✅ | P2-T01 komponen daftar generik
+- 2026-11-10 03:05 | big-pickle | P2-T01 | `MasterListMixin` + template daftar generik; Personel list (cari/filter tipe/status, paginasi, toggle aktif/nonaktif via POST + audit); nav Personel; 11 tes baru | ruff ✅ · pytest 110 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T02 Personel CRUD
