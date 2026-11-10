@@ -375,9 +375,9 @@
     "semantic_hash": "ca1ce8c3359d9c36dcdad2f5c646eeaa"
   },
   "config/urls.py": {
-    "mtime": 1794244214.4394386,
-    "ast_hash": "3b242391c7d8339d9f09c4007a178db8",
-    "semantic_hash": "3b242391c7d8339d9f09c4007a178db8"
+    "mtime": 1794277691.046463,
+    "ast_hash": "3c6f0cc01d294a076c8b806ce1fd9d6a",
+    "semantic_hash": ""
   },
   "config/wsgi.py": {
     "mtime": 1794242253.3536582,
@@ -560,8 +560,8 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1794268158.047959,
-    "ast_hash": "82d31ea76527b542d280fd06711e52bd",
+    "mtime": 1794277859.1970956,
+    "ast_hash": "f0a58dd6181e5d10b45a3628fb403ed3",
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
@@ -660,8 +660,8 @@
     "semantic_hash": ""
   },
   "templates/base.html": {
-    "mtime": 1794249766.3942378,
-    "ast_hash": "d1adaf63070a4bbd664f10d9409a0104",
+    "mtime": 1794277725.9217937,
+    "ast_hash": "252f2d470fbdac30fbda420225849b3f",
     "semantic_hash": ""
   },
   "templates/core/home.html": {
@@ -687,6 +687,36 @@
   "README.md": {
     "mtime": 1794251327.2923,
     "ast_hash": "d82d4e2ff3c29ac8871dce6adbbee3e7",
+    "semantic_hash": ""
+  },
+  "apps/master/services.py": {
+    "mtime": 1794277659.2676528,
+    "ast_hash": "2858a02504dbf13165160453420d4449",
+    "semantic_hash": ""
+  },
+  "apps/master/urls.py": {
+    "mtime": 1794277682.904957,
+    "ast_hash": "b4cc8f69126e69300c51c92204b2a918",
+    "semantic_hash": ""
+  },
+  "apps/master/views.py": {
+    "mtime": 1794277676.4065979,
+    "ast_hash": "ff4e3a0eefdfe532501efb22be017d5e",
+    "semantic_hash": ""
+  },
+  "tests/test_master_personnel.py": {
+    "mtime": 1794277750.3578558,
+    "ast_hash": "5e534a6e0d03052f38dd44fc812cd59c",
+    "semantic_hash": ""
+  },
+  "templates/master/master_list.html": {
+    "mtime": 1794277716.5871222,
+    "ast_hash": "3442a5a0c30e5b91c0f23d030d4f89d4",
+    "semantic_hash": ""
+  },
+  "templates/master/personnel_list.html": {
+    "mtime": 1794277720.4626122,
+    "ast_hash": "b69a3540776807907fe0f1d6f8022195",
     "semantic_hash": ""
   }
 }

@@ -1,25 +1,25 @@
 # Graph Report - holly_shift  (2026-11-10)
 
 ## Corpus Check
-- 116 files · ~153,604 words
+- 120 files · ~154,953 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 736 nodes · 1052 edges · 89 communities (70 shown, 19 thin omitted)
+- 779 nodes · 1124 edges · 94 communities (70 shown, 24 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 86 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b27893bc`
+- Built from commit: `1aa544d0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- accounts/models.py
+- Permission
 - test_settings.py
-- user_views.py
+- PermissionRequiredMixin
 - bash
-- accounts/forms.py
+- compress_image
 - test_throttle.py
 - test_profile.py
 - test_users_ui.py
@@ -34,7 +34,7 @@
 - PROGRESS.md — Sumber kebenaran progres proyek
 - core/views.py
 - test_auth.py
-- Permission
+- Role
 - test_accounts.py
 - base.py
 - audit/views.py
@@ -60,12 +60,13 @@
 - config/urls.py
 - docker/entrypoint.sh
 - scheduler/entrypoint.sh
+- master/views.py
 - test_audit.py
 - Holly Shift
 - Business Requirements Document (BRD)
 - UserPasswordResetView
 - audit_csv_response
-- Role
+- test_master_personnel.py
 - Django conventions
 - UI design system - "Futuristic Clean"
 - Excel import/export
@@ -73,8 +74,13 @@
 - Security Checklist — Phase 1
 - Session handoff
 - Testing standards
-- PermissionRequiredMixin
+- accounts/forms.py
 - audit/services.py
+- atomic
+- ListView
+- View
+- django_db
+- fixture
 
 ## God Nodes (most connected - your core abstractions)
 1. `User` - 41 edges
@@ -91,55 +97,55 @@
 ## Surprising Connections (you probably didn't know these)
 - `test_photo_limit_uses_setting()` --calls--> `ProfileForm`  [EXTRACTED]
   tests/test_settings.py → apps/accounts/forms.py
-- `ProtectedView` --uses--> `Permission`  [INFERRED]
-  tests/test_permissions.py → apps/accounts/models.py
 - `ProtectedView` --uses--> `Role`  [INFERRED]
   tests/test_permissions.py → apps/accounts/models.py
 - `ProtectedView` --uses--> `User`  [INFERRED]
   tests/test_permissions.py → apps/accounts/models.py
 - `ProtectedView` --uses--> `PermissionRequiredMixin`  [INFERRED]
   tests/test_permissions.py → apps/accounts/permissions.py
+- `test_profile_form_rejects_oversize_file()` --calls--> `ProfileForm`  [EXTRACTED]
+  tests/test_profile.py → apps/accounts/forms.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (89 total, 19 thin omitted)
+## Communities (94 total, 24 thin omitted)
 
-### Community 0 - "accounts/models.py"
-Cohesion: 0.15
-Nodes (9): register, UserAdmin, Initial permission catalog and built-in role seeds (BRD section 6)., Command, atomic, BaseCommand, Seed the permission catalog and built-in roles. Idempotent., Accounts models: custom user, role and permission (FR-AUTH, FR-RBAC). (+1 more)
+### Community 0 - "Permission"
+Cohesion: 0.13
+Nodes (14): register, UserAdmin, Initial permission catalog and built-in role seeds (BRD section 6)., Command, atomic, BaseCommand, Seed the permission catalog and built-in roles. Idempotent., Meta (+6 more)
 
 ### Community 1 - "test_settings.py"
 Cohesion: 0.06
-Nodes (32): Meta, System settings form for Super Admins (FR-SET-01, FR-SET-03)., SystemSettingForm, Command, BaseCommand, Seed the singleton system settings row. Idempotent., DisplayMode, Meta (+24 more)
+Nodes (37): Meta, System settings form for Super Admins (FR-SET-01, FR-SET-03)., SystemSettingForm, Command, BaseCommand, Seed the singleton system settings row. Idempotent., IdleTimeoutMiddleware, Core middleware: enforce the configured idle timeout (FR-SET-03). (+29 more)
 
-### Community 2 - "user_views.py"
-Cohesion: 0.18
-Nodes (11): Create/edit a user account; one role per user (FR-AUTH-08)., ResetPasswordForm, UserCreateForm, UserForm, CreateView, ListView, UpdateView, User management UI for administrators (P1-T10, P1-T11). (+3 more)
+### Community 2 - "PermissionRequiredMixin"
+Cohesion: 0.17
+Nodes (13): Create/edit a user account; one role per user (FR-AUTH-08)., ResetPasswordForm, UserCreateForm, UserForm, PermissionRequiredMixin, Class-based view mixin requiring every code in ``permission_required``., CreateView, ListView (+5 more)
 
 ### Community 3 - "bash"
 Cohesion: 0.07
 Nodes (29): autoupdate, docker compose*, docker system prune*, docker volume rm*, git add*, git checkout -b*, git clean*, git commit* (+21 more)
 
-### Community 4 - "accounts/forms.py"
-Cohesion: 0.08
-Nodes (31): EmailOrUsernameAuthenticationForm, ProfileForm, Authentication, profile and management forms., Let a user edit their photo, language and theme (FR-AUTH-07)., LoginView, LogoutView, PasswordChangeView, ProfileView (+23 more)
+### Community 4 - "compress_image"
+Cohesion: 0.14
+Nodes (17): ProfileView, UpdateView, Edit the signed-in user's photo, language and theme (P1-T05)., compress_image(), _encode(), _flatten_to_rgb(), Image compression helper (P1-T06). Used for profile photos and (later) job…, Resize and re-encode an image to a compact JPEG. Raises ``ValidationError``… (+9 more)
 
 ### Community 5 - "test_throttle.py"
 Cohesion: 0.15
 Nodes (21): EmailOrUsernameBackend, Authentication backend allowing login with either username or email., Authenticate against the username first, then the (unique) email., is_locked(), _key(), Login throttling: temporary lockout after repeated failures (FR-AUTH-06)., Return True when the identifier/IP pair exceeded the failure limit., Record a failed attempt and return the running count for this window. (+13 more)
 
 ### Community 6 - "test_profile.py"
-Cohesion: 0.08
-Nodes (18): ForcePasswordChangeMiddleware, Account middleware: forced password change and per-user language., Activate the signed-in user's saved language (P1-T05)., UserLanguageMiddleware, IdleTimeoutMiddleware, Core middleware: enforce the configured idle timeout (FR-SET-03)., get_settings(), Return the singleton settings row (created with defaults if needed). (+10 more)
+Cohesion: 0.11
+Nodes (14): ForcePasswordChangeMiddleware, Account middleware: forced password change and per-user language., Activate the signed-in user's saved language (P1-T05)., UserLanguageMiddleware, media_root(), django_db, fixture, Tests for the profile screen and per-user language (P1-T05). (+6 more)
 
 ### Community 7 - "test_users_ui.py"
 Cohesion: 0.15
 Nodes (13): manager(), django_db, fixture, Tests for the user management UI and Super Admin floor (P1-T10, P1-T11)., roles(), test_create_user_rejects_weak_password(), test_create_user_sets_temporary_password(), test_last_super_admin_cannot_be_deactivated() (+5 more)
 
 ### Community 8 - "test_permissions.py"
-Cohesion: 0.18
-Nodes (16): permission_required(), Function-view decorator requiring every given permission code., ProtectedView, django_db, fixture, View, Tests for permission catalog, seeding and server-side enforcement (P1-T07,…, test_decorator_allows_user_with_permission() (+8 more)
+Cohesion: 0.15
+Nodes (16): permission_required(), Server-side permission enforcement (FR-RBAC, never role-name checks)., Function-view decorator requiring every given permission code., _required_codes(), django_db, fixture, Tests for permission catalog, seeding and server-side enforcement (P1-T07,…, test_decorator_allows_user_with_permission() (+8 more)
 
 ### Community 9 - "test_i18n.py"
 Cohesion: 0.18
@@ -155,7 +161,7 @@ Nodes (18): 0. Project in one paragraph, 10. Vibe-coding best practices, 11. UI/
 
 ### Community 12 - "User"
 Cohesion: 0.14
-Nodes (13): AbstractUser, Return True when the user's role grants the given permission code., Application user. Login accepts username or email., Theme, User, create_user(), ensure_super_admin_floor(), _is_active_super_admin() (+5 more)
+Nodes (17): AbstractUser, Return True when the user's role grants the given permission code., Application user. Login accepts username or email., Theme, User, create_user(), ensure_super_admin_floor(), _is_active_super_admin() (+9 more)
 
 ### Community 13 - "test_audit_ui.py"
 Cohesion: 0.20
@@ -181,9 +187,9 @@ Nodes (10): health(), home(), HttpRequest, HttpResponse, Health, landing, and de
 Cohesion: 0.15
 Nodes (5): django_db, fixture, Tests for authentication: email/username login, logout, idle timeout (P1-T02)., test_login_page_renders(), user()
 
-### Community 19 - "Permission"
-Cohesion: 0.14
-Nodes (17): Meta, Role name, description and permission assignment (FR-RBAC-02)., RoleForm, Meta, Permission, A capability referenced by codename in the server-side checks., permission_groups(), CreateView (+9 more)
+### Community 19 - "Role"
+Cohesion: 0.12
+Nodes (24): Meta, Role name, description and permission assignment (FR-RBAC-02)., RoleForm, A named bundle of permissions. One user has exactly one role., Role, permission_groups(), CreateView, ListView (+16 more)
 
 ### Community 20 - "test_accounts.py"
 Cohesion: 0.39
@@ -210,8 +216,12 @@ Cohesion: 0.50
 Nodes (4): django_db, Health endpoint smoke test (FR-OPS-03)., test_health_returns_ok(), test_home_returns_ok()
 
 ### Community 26 - "AuditLog"
-Cohesion: 0.15
-Nodes (8): AuditLogAdmin, register, Action, AuditLog, Meta, Immutable audit trail (FR-AUD-01, FR-AUD-02)., Timestamp in Asia/Jakarta for display (BR-16)., System settings service: read singleton and audit updates (FR-SET).
+Cohesion: 0.16
+Nodes (7): AuditLogAdmin, register, Action, AuditLog, Meta, Immutable audit trail (FR-AUD-01, FR-AUD-02)., Timestamp in Asia/Jakarta for display (BR-16).
+
+### Community 60 - "master/views.py"
+Cohesion: 0.09
+Nodes (17): Meta, Personnel, Master data models. Personnel is introduced early because User links to it., A staff member (organic or outsourced/TAD). Full CRUD arrives in P2., Type, Activate or deactivate a person and write an audit entry., set_personnel_active(), MasterListMixin (+9 more)
 
 ### Community 72 - "test_audit.py"
 Cohesion: 0.22
@@ -229,9 +239,9 @@ Nodes (46): 10. Model Data (logis), 11. Kebutuhan Non-Fungsional, 12. Kebutuhan 
 Cohesion: 0.40
 Nodes (5): audit_csv_response(), HttpResponse, CSV export helpers with formula-injection protection (FR-AUD-03)., Neutralise spreadsheet formula injection in exported text., safe_cell()
 
-### Community 77 - "Role"
-Cohesion: 0.22
-Nodes (14): A named bundle of permissions. One user has exactly one role., Role, create_role(), delete_role(), atomic, Account services: password lifecycle and role management., Admin reset: set a temporary password and force a change (FR-AUTH-05)., Create a custom role and audit it (FR-RBAC-01, FR-RBAC-06). (+6 more)
+### Community 77 - "test_master_personnel.py"
+Cohesion: 0.23
+Nodes (18): django_db, fixture, make_personnel(), make_role(), manager(), Tests for the personnel master list and activation toggle (P2-T01)., test_filter_by_inactive_status(), test_filter_by_type() (+10 more)
 
 ### Community 78 - "Django conventions"
 Cohesion: 0.14
@@ -261,33 +271,33 @@ Nodes (7): CURRENT STATE must always answer, During, End, Never, Session handoff
 Cohesion: 0.25
 Nodes (7): Coverage targets, Definition of Done (tests part), Integration tests (few, valuable), Mandatory coverage areas, Rules, Testing standards, Tools
 
-### Community 85 - "PermissionRequiredMixin"
-Cohesion: 0.38
-Nodes (4): PermissionRequiredMixin, Server-side permission enforcement (FR-RBAC, never role-name checks)., Class-based view mixin requiring every code in ``permission_required``., _required_codes()
+### Community 85 - "accounts/forms.py"
+Cohesion: 0.23
+Nodes (9): EmailOrUsernameAuthenticationForm, ProfileForm, Authentication, profile and management forms., Let a user edit their photo, language and theme (FR-AUTH-07)., LoginView, LogoutView, PasswordChangeView, Authentication views. Thin wrappers around Django's built-in auth views. (+1 more)
 
 ### Community 86 - "audit/services.py"
-Cohesion: 0.50
-Nodes (3): client_ip(), Audit recording service. Every state change goes through here (skill: audit)., Resolve the caller IP, honouring the reverse proxy header.
+Cohesion: 0.33
+Nodes (4): client_ip(), Audit recording service. Every state change goes through here (skill: audit)., Resolve the caller IP, honouring the reverse proxy header., Master data services (FR-MD-01, BR-12).
 
 ## Knowledge Gaps
-- **178 isolated node(s):** `Migration`, `Migration`, `Theme`, `Migration`, `Action` (+173 more)
+- **178 isolated node(s):** `CURRENT STATE (tulis ulang setiap sesi)`, `Timeline baseline (PO boleh mengubah kapan saja → catat di Timeline Change Log)`, `Phase 0 — Fondasi & Tooling (9–22 Nov 2026)`, `Phase 1 — Akun, Role & Permission, Audit, Pengaturan (23 Nov–13 Des 2026)`, `Phase 2 — Master Data + Framework Import Excel (14 Des 2026–10 Jan 2027)` (+173 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `accounts/models.py`, `test_settings.py`, `user_views.py`, `accounts/forms.py`, `test_throttle.py`, `test_profile.py`, `test_users_ui.py`, `test_audit.py`, `test_permissions.py`, `test_password.py`, `UserPasswordResetView`, `Role`, `test_audit_ui.py`, `test_roles_ui.py`, `test_auth.py`, `Permission`, `test_accounts.py`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
-- **Why does `AuditLog` connect `AuditLog` to `test_settings.py`, `accounts/forms.py`, `test_profile.py`, `test_users_ui.py`, `test_audit.py`, `Role`, `test_audit_ui.py`, `record`, `test_roles_ui.py`, `audit/views.py`, `audit/services.py`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
-- **Why does `Role` connect `Role` to `accounts/models.py`, `test_settings.py`, `user_views.py`, `accounts/forms.py`, `test_users_ui.py`, `test_permissions.py`, `test_audit_ui.py`, `test_roles_ui.py`, `Permission`, `test_accounts.py`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `Permission`, `test_settings.py`, `PermissionRequiredMixin`, `compress_image`, `test_throttle.py`, `test_profile.py`, `test_users_ui.py`, `test_audit.py`, `test_permissions.py`, `test_password.py`, `UserPasswordResetView`, `test_audit_ui.py`, `test_roles_ui.py`, `test_auth.py`, `test_accounts.py`, `accounts/forms.py`?**
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
+- **Why does `AuditLog` connect `AuditLog` to `test_settings.py`, `test_profile.py`, `test_users_ui.py`, `test_audit.py`, `User`, `test_audit_ui.py`, `test_roles_ui.py`, `record`, `accounts/forms.py`, `audit/views.py`, `audit/services.py`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `Role` connect `Role` to `Permission`, `test_settings.py`, `PermissionRequiredMixin`, `test_users_ui.py`, `test_permissions.py`, `User`, `test_audit_ui.py`, `test_roles_ui.py`, `test_accounts.py`, `accounts/forms.py`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Are the 10 inferred relationships involving `User` (e.g. with `UserAdmin` and `UserCreateView`) actually correct?**
   _`User` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 15 inferred relationships involving `Role` (e.g. with `UserAdmin` and `EmailOrUsernameAuthenticationForm`) actually correct?**
   _`Role` has 15 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 15 inferred relationships involving `Permission` (e.g. with `UserAdmin` and `EmailOrUsernameAuthenticationForm`) actually correct?**
   _`Permission` has 15 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Migration`, `Migration`, `Theme` to the rest of the system?**
+- **What connects `CURRENT STATE (tulis ulang setiap sesi)`, `Timeline baseline (PO boleh mengubah kapan saja → catat di Timeline Change Log)`, `Phase 0 — Fondasi & Tooling (9–22 Nov 2026)` to the rest of the system?**
   _178 weakly-connected nodes found - possible documentation gaps or missing edges._
