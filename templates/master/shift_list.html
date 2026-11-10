@@ -1,0 +1,54 @@
+{% extends "master/master_list.html" %}
+{% load i18n %}
+
+{% block table_head %}
+  <tr>
+    <th>{% trans "Code" %}</th>
+    <th>{% trans "Name" %}</th>
+    <th>{% trans "Start" %}</th>
+    <th>{% trans "End" %}</th>
+    <th>{% trans "Spans midnight" %}</th>
+    <th>{% trans "Order" %}</th>
+    <th>{% trans "Status" %}</th>
+    <th class="text-right">{% trans "Actions" %}</th>
+  </tr>
+{% endblock %}
+
+{% block table_body %}
+  {% for shift in shift_list %}
+    <tr>
+      <td class="font-mono text-sm">{{ shift.code }}</td>
+      <td class="font-medium">{{ shift.name }}</td>
+      <td class="font-mono text-sm">{{ shift.start_time|time:"H:i" }}</td>
+      <td class="font-mono text-sm">{{ shift.end_time|time:"H:i" }}</td>
+      <td>
+        {% if shift.spans_midnight %}
+          <span class="badge badge-info">{% trans "Yes" %}</span>
+        {% else %}
+          <span class="badge badge-ghost">{% trans "No" %}</span>
+        {% endif %}
+      </td>
+      <td class="font-mono text-sm">{{ shift.order }}</td>
+      <td>
+        {% if shift.is_active %}
+          <span class="badge badge-success">{% trans "Active" %}</span>
+        {% else %}
+          <span class="badge badge-ghost">{% trans "Inactive" %}</span>
+        {% endif %}
+      </td>
+      <td class="text-right">
+        {% if 'master.manage' in user_permission_codes %}
+          <a href="{% url 'shift_update' shift.pk %}" class="btn btn-ghost btn-sm">
+            {% trans "Edit" %}
+          </a>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr>
+      <td colspan="8" class="py-10 text-center text-base-content/60">
+        {% trans "No shifts match the filters." %}
+      </td>
+    </tr>
+  {% endfor %}
+{% endblock %}

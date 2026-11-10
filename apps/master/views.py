@@ -12,9 +12,9 @@ from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 
-from .forms import PersonnelForm
-from .models import Personnel
-from .services import create_personnel, set_personnel_active, update_personnel
+from .forms import PersonnelForm, ShiftForm
+from .models import Personnel, Shift
+from .services import create_personnel, set_personnel_active, update_personnel, update_shift
 
 
 class MasterListMixin(PermissionRequiredMixin, ListView):
@@ -27,6 +27,7 @@ class MasterListMixin(PermissionRequiredMixin, ListView):
     filter_choices: dict[str, tuple] = {}
     filter_labels: dict[str, str] = {}
     active_field = "is_active"
+    search_placeholder = gettext_lazy("Code or name")
     active_choices = (
         ("", gettext_lazy("All")),
         ("1", gettext_lazy("Active")),
@@ -76,6 +77,7 @@ class PersonnelListView(MasterListMixin):
     page_title = gettext_lazy("Personnel")
     page_description = gettext_lazy("Organic and TAD staff available for rosters.")
     search_fields = ("code", "name", "position", "phone")
+    search_placeholder = gettext_lazy("Code, name, position or phone")
     filter_fields = {"type": "type"}
     filter_choices = {"type": Personnel.Type.choices}
     filter_labels = {"type": gettext_lazy("Type")}
@@ -111,6 +113,33 @@ class PersonnelUpdateView(PermissionRequiredMixin, UpdateView):
             request=self.request,
         )
         messages.success(self.request, _("Personnel updated."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class ShiftListView(MasterListMixin):
+    model = Shift
+    template_name = "master/shift_list.html"
+    context_object_name = "shift_list"
+    page_title = gettext_lazy("Shifts")
+    page_description = gettext_lazy("Operating shift definitions and overlap windows.")
+    search_fields = ("code", "name")
+
+
+class ShiftUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "master.manage"
+    model = Shift
+    form_class = ShiftForm
+    template_name = "master/shift_form.html"
+    success_url = reverse_lazy("shift_list")
+
+    def form_valid(self, form):
+        self.object = update_shift(
+            self.object,
+            data=form.cleaned_data,
+            actor=self.request.user,
+            request=self.request,
+        )
+        messages.success(self.request, _("Shift updated."))
         return HttpResponseRedirect(self.get_success_url())
 
 

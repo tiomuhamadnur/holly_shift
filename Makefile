@@ -32,6 +32,7 @@ migrate:
 seed:
 	$(MANAGE) seed_roles
 	$(MANAGE) seed_settings
+	$(MANAGE) seed_shifts
 
 css:
 	$(TAILWIND) -i static/css/input.css -o static/css/app.css --minify

@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 10 Nov 2026 03:25 |
+| Terakhir diperbarui | 10 Nov 2026 10:05 |
 | Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T03 (Shift master + seed S1/S2/S3) |
-| Selesai terakhir | P2-T01 daftar generik + Personel list; P2-T02 CRUD Personel (create/edit + audit) |
-| Langkah berikutnya | P2-T03: baca `docs/BRD.md` FR-MD-02/BR-02 + skill `shift-domain-rules`; buat model Shift (kode, nama, jam mulai/selesai, lintas hari, urutan), seed S1/S2/S3, CRUD memakai komponen daftar generik, tes |
+| Task aktif | P2-T04 (Functional Location) |
+| Selesai terakhir | P2-T03 Shift master + seed S1/S2/S3 (model, seed idempoten, list/edit + audit) |
+| Langkah berikutnya | P2-T04: baca `docs/BRD.md` FR-MD-04 + OI-09; konfirmasi hierarki parent opsional; model Functional Location + CRUD + tes |
 | Blocker | OI-17 (make/gettext tidak ada di host; Docker sudah aktif & terverifikasi); OI-09 (departemen hierarki) & OI-14 (host Zabbix) terbuka |
 | Model AI aktif | big-pickle (opencode, gratis) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 115 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01/T02 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 124 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01/T02/T03 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
 
 ---
 
@@ -81,7 +81,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 
 - [x] P2-T01 · M · Komponen daftar generik (cari, filter, paginasi, nonaktifkan) dipakai semua master · Ref: FR-MD-08 (`MasterListMixin` + `master_list.html`; Personel list dengan cari/filter tipe/status, paginasi 25, toggle aktif/nonaktif + audit; 11 tes)
 - [x] P2-T02 · M · Personel (Organik/TAD) CRUD · Ref: FR-MD-01 (`PersonnelForm` + create/edit views/templates; validasi kode unik, audit create/update, nonaktifkan tetap via list; 5 tes baru)
-- [ ] P2-T03 · S · Shift master + seed S1/S2/S3 · Ref: FR-MD-02, BR-02
+- [x] P2-T03 · S · Shift master + seed S1/S2/S3 · Ref: FR-MD-02, BR-02 (model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1 06-15/S2 14-23/S3 22-07; list/edit + audit, kode tetap; 9 tes)
 - [ ] P2-T04 · M · Functional Location (parent opsional) · Ref: FR-MD-04, OI-09
 - [ ] P2-T05 · M · Equipment (floc default opsional) · Ref: FR-MD-03
 - [ ] P2-T06 · S · Material master · Ref: FR-MD-05
@@ -184,7 +184,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-17 | Host dev tidak punya `make` & gettext (`msgfmt`); Docker sudah aktif & terverifikasi 10 Nov 2026 | pip-audit sudah dipasang di venv; Makefile/gettext menunggu tooling | **Blocker ekstraksi .po & `make check`; Docker tidak lagi blocker** |
 
 ## Decision Log (ringkas; lengkap di BRD §22)
-Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline · theme DaisyUI kustom `holly` (gelap, default) + `holly-light`, accent oranye untuk status Terbawa; status: Belum=neutral, Sedang=primary, Selesai=success, Pending=warning, Batal=error, Terbawa=accent · katalog komponen hanya aktif saat `DEBUG` (404 di prod) · graphify 0.9.31: skill + plugin opencode + section AGENTS + post-commit/post-checkout hook; graf dibangun code-only (tanpa LLM), `graph.json` di-commit, `.graphify_root`/cache/graph.html/snapshot tanggal di-ignore · Phase 0 ditutup dan di-tag `phase-0-done`; build/up Docker dev & prod terverifikasi 10 Nov 2026 (prod: gunicorn+uvicorn, nginx, scheduler cron; perbaikan: port/command dev dipindah ke override dev, direktori static/media dimiliki `app`).
+Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline · theme DaisyUI kustom `holly` (gelap, default) + `holly-light`, accent oranye untuk status Terbawa; status: Belum=neutral, Sedang=primary, Selesai=success, Pending=warning, Batal=error, Terbawa=accent · katalog komponen hanya aktif saat `DEBUG` (404 di prod) · graphify 0.9.31: skill + plugin opencode + section AGENTS + post-commit/post-checkout hook; graf dibangun code-only (tanpa LLM), `graph.json` di-commit, `.graphify_root`/cache/graph.html/snapshot tanggal di-ignore · Phase 0 ditutup dan di-tag `phase-0-done`; build/up Docker dev & prod terverifikasi 10 Nov 2026 (prod: gunicorn+uvicorn, nginx, scheduler cron; perbaikan: port/command dev dipindah ke override dev, direktori static/media dimiliki `app`) · kode shift tetap S1/S2/S3 (read-only di UI) agar seed idempoten dan nilai roster stabil; nama/jam/urutan/lintas hari tetap dapat diubah.
 
 ## Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutnya`
@@ -210,3 +210,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 02:45 | big-pickle | verifikasi Docker P0-T04..T06 | build dev & prod, up dev/prod, nginx :80, gunicorn+uvicorn, static 200, `/dev/ui/` 404 di prod, scheduler cron; perbaiki port/command dev + permission `staticfiles`/`media`; dev stack kembali aktif | ruff ✅ · pytest 99 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · Docker dev/prod ✅ | P2-T01 komponen daftar generik
 - 2026-11-10 03:05 | big-pickle | P2-T01 | `MasterListMixin` + template daftar generik; Personel list (cari/filter tipe/status, paginasi, toggle aktif/nonaktif via POST + audit); nav Personel; 11 tes baru | ruff ✅ · pytest 110 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T02 Personel CRUD
 - 2026-11-10 03:25 | big-pickle | P2-T02 | CRUD Personel: form create/edit, validasi kode unik, audit create/update, tombol edit/nonaktifkan di list; 5 tes baru | ruff ✅ · pytest 115 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T03 Shift master + seed
+- 2026-11-10 10:05 | big-pickle | P2-T03 | model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1/S2/S3 (editan dipertahankan); list/edit + audit, kode tetap; migrasi dev + seed diterapkan; 9 tes baru | ruff ✅ · pytest 124 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ · dev migrate/seed ✅ | P2-T04 Functional Location (OI-09)
