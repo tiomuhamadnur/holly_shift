@@ -11,8 +11,11 @@ from openpyxl import Workbook, load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from apps.audit.models import AuditLog
+from apps.audit.services import record as record_audit
 from apps.core.models import SystemSetting
 
+from .models import ImportBatch
 from .specs import (
     DEFAULT_MAX_IMPORT_ERRORS,
     DEFAULT_MAX_IMPORT_ROWS,
@@ -25,7 +28,7 @@ from .specs import (
     TemplateSpec,
 )
 
-FORMULA_PREFIXES = ("=", "+", "-", "@")
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 DROPDOWN_MAX_ROW = 5000
 
 
@@ -369,12 +372,16 @@ def run_atomic_import(
     validate_fn: Callable[[dict[str, list[dict[str, Any]]]], list[ImportErrorItem]] | None = None,
     commit_fn: Callable[[dict[str, list[dict[str, Any]]]], dict[str, int]] | None = None,
     max_mb: int | None = None,
-    max_rows: int = DEFAULT_MAX_IMPORT_ROWS,
+    max_rows: int | None = None,
     max_errors: int = DEFAULT_MAX_IMPORT_ERRORS,
 ) -> ImportResult:
     """Validate the entire file first; commit inside transaction.atomic only if zero errors."""
-    if max_mb is None:
-        max_mb = SystemSetting.load().max_import_mb
+    if max_mb is None or max_rows is None:
+        settings_obj = SystemSetting.load()
+        if max_mb is None:
+            max_mb = settings_obj.max_import_mb
+        if max_rows is None:
+            max_rows = settings_obj.max_import_rows
 
     parsed, errors = parse_and_validate_workbook(
         file_obj,
@@ -409,3 +416,42 @@ def run_atomic_import(
         errors=[],
         committed=commit_fn is not None,
     )
+
+
+@transaction.atomic
+def record_import_batch(
+    *,
+    result: ImportResult,
+    filename: str,
+    actor=None,
+    request=None,
+) -> ImportBatch:
+    """Persist an ImportBatch history record and write an audit log entry (FR-IMP-07)."""
+    status = ImportBatch.Status.SUCCESS if result.ok else ImportBatch.Status.FAILED
+    batch = ImportBatch.objects.create(
+        template_key=result.template_key,
+        template_version=result.template_version,
+        filename=filename,
+        status=status,
+        row_counts=result.counts,
+        total_rows=result.total_rows,
+        error_count=len(result.errors),
+        errors_json=[err.as_dict() for err in result.errors],
+        uploaded_by=actor if getattr(actor, "is_authenticated", False) else None,
+    )
+    record_audit(
+        actor,
+        AuditLog.Action.IMPORT,
+        "ImportBatch",
+        batch.pk,
+        after={
+            "template_key": batch.template_key,
+            "template_version": batch.template_version,
+            "filename": batch.filename,
+            "status": batch.status,
+            "total_rows": batch.total_rows,
+            "error_count": batch.error_count,
+        },
+        request=request,
+    )
+    return batch

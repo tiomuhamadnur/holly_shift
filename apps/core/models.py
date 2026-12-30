@@ -53,6 +53,9 @@ class SystemSetting(models.Model):
     max_import_mb = models.PositiveSmallIntegerField(
         default=10, validators=[MinValueValidator(1), MaxValueValidator(50)]
     )
+    max_import_rows = models.PositiveIntegerField(
+        default=5000, validators=[MinValueValidator(10), MaxValueValidator(50000)]
+    )
     idle_timeout_seconds = models.PositiveIntegerField(
         default=43200, validators=[MinValueValidator(300), MaxValueValidator(86400)]
     )
