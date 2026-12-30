@@ -101,3 +101,28 @@ class FunctionalLocation(models.Model):
                 break
             seen.add(ancestor.pk)
             ancestor = ancestor.parent
+
+
+class Equipment(models.Model):
+    """An equipment asset with optional category and default location (FR-MD-03)."""
+
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=150)
+    category = models.CharField(max_length=100, blank=True)
+    default_location = models.ForeignKey(
+        FunctionalLocation,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="equipment",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["code"]
+        verbose_name_plural = "equipment"
+
+    def __str__(self) -> str:
+        return f"{self.code} - {self.name}"

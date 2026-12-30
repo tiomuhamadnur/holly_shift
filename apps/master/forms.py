@@ -1,8 +1,8 @@
-"""Personnel, shift and functional-location forms (FR-MD-01, -02, -04)."""
+"""Master data forms (FR-MD-01..06)."""
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import FunctionalLocation, Personnel, Shift
+from .models import Equipment, FunctionalLocation, Personnel, Shift
 
 
 class PersonnelForm(forms.ModelForm):
@@ -90,5 +90,27 @@ class FunctionalLocationForm(forms.ModelForm):
             ),
             "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
             "parent": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
+        }
+
+
+class EquipmentForm(forms.ModelForm):
+    class Meta:
+        model = Equipment
+        fields = ["code", "name", "category", "default_location", "is_active"]
+        labels = {
+            "code": _("Code"),
+            "name": _("Name"),
+            "category": _("Category"),
+            "default_location": _("Default location"),
+            "is_active": _("Active"),
+        }
+        widgets = {
+            "code": forms.TextInput(
+                attrs={"class": "input input-bordered w-full", "autocomplete": "off"}
+            ),
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "category": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "default_location": forms.Select(attrs={"class": "select select-bordered w-full"}),
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
         }

@@ -4,11 +4,19 @@ from django.db import transaction
 from apps.audit.models import AuditLog
 from apps.audit.services import record
 
-from .models import FunctionalLocation, Personnel, Shift
+from .models import Equipment, FunctionalLocation, Personnel, Shift
 
 SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "is_active")
 FLOC_FIELDS = ("code", "name", "parent", "is_active")
 FLOC_SNAPSHOT_FIELDS = ("code", "name", "parent_id", "is_active")
+EQUIPMENT_FIELDS = ("code", "name", "category", "default_location", "is_active")
+EQUIPMENT_SNAPSHOT_FIELDS = (
+    "code",
+    "name",
+    "category",
+    "default_location_id",
+    "is_active",
+)
 SHIFT_SNAPSHOT_FIELDS = (
     "code",
     "name",
@@ -34,6 +42,67 @@ def _shift_snapshot(shift: Shift) -> dict:
 
 def _floc_snapshot(floc: FunctionalLocation) -> dict:
     return {field: getattr(floc, field) for field in FLOC_SNAPSHOT_FIELDS}
+
+
+def _equipment_snapshot(equipment: Equipment) -> dict:
+    return {field: getattr(equipment, field) for field in EQUIPMENT_SNAPSHOT_FIELDS}
+
+
+@transaction.atomic
+def create_equipment(*, data: dict, actor=None, request=None) -> Equipment:
+    """Create an equipment record and write an audit entry."""
+    equipment = Equipment.objects.create(**{field: data[field] for field in EQUIPMENT_FIELDS})
+    record(
+        actor,
+        AuditLog.Action.CREATE,
+        "Equipment",
+        equipment.pk,
+        after=_equipment_snapshot(equipment),
+        request=request,
+    )
+    return equipment
+
+
+@transaction.atomic
+def update_equipment(
+    equipment: Equipment, *, data: dict, actor=None, request=None
+) -> Equipment:
+    """Update an equipment record and write before/after audit values."""
+    original = Equipment.objects.get(pk=equipment.pk)
+    before = _equipment_snapshot(original)
+    for field in EQUIPMENT_FIELDS:
+        setattr(equipment, field, data[field])
+    equipment.save()
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Equipment",
+        equipment.pk,
+        before=before,
+        after=_equipment_snapshot(equipment),
+        request=request,
+    )
+    return equipment
+
+
+@transaction.atomic
+def set_equipment_active(
+    equipment: Equipment, is_active: bool, *, actor=None, request=None
+) -> Equipment:
+    """Activate or deactivate an equipment record and write an audit entry."""
+    before = {"is_active": Equipment.objects.get(pk=equipment.pk).is_active}
+    equipment.is_active = is_active
+    equipment.save(update_fields=["is_active", "updated_at"])
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Equipment",
+        equipment.pk,
+        before=before,
+        after={"is_active": equipment.is_active},
+        request=request,
+    )
+    return equipment
 
 
 @transaction.atomic

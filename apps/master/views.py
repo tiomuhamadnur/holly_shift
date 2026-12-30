@@ -12,13 +12,16 @@ from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 
-from .forms import FunctionalLocationForm, PersonnelForm, ShiftForm
-from .models import FunctionalLocation, Personnel, Shift
+from .forms import EquipmentForm, FunctionalLocationForm, PersonnelForm, ShiftForm
+from .models import Equipment, FunctionalLocation, Personnel, Shift
 from .services import (
+    create_equipment,
     create_functional_location,
     create_personnel,
+    set_equipment_active,
     set_functional_location_active,
     set_personnel_active,
+    update_equipment,
     update_functional_location,
     update_personnel,
     update_shift,
@@ -191,6 +194,75 @@ class FunctionalLocationToggleActiveView(PermissionRequiredMixin, View):
         ):
             return redirect(next_url)
         return redirect("floc_list")
+
+
+class EquipmentListView(MasterListMixin):
+    model = Equipment
+    template_name = "master/equipment_list.html"
+    context_object_name = "equipment_list"
+    page_title = gettext_lazy("Equipment")
+    page_description = gettext_lazy("Assets and machines with optional default locations.")
+    search_fields = ("code", "name", "category", "default_location__code", "default_location__name")
+
+    def get_queryset(self):
+        return super().get_queryset().select_related("default_location")
+
+
+class EquipmentCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = "master.manage"
+    model = Equipment
+    form_class = EquipmentForm
+    template_name = "master/equipment_form.html"
+    success_url = reverse_lazy("equipment_list")
+
+    def form_valid(self, form):
+        self.object = create_equipment(
+            data=form.cleaned_data, actor=self.request.user, request=self.request
+        )
+        messages.success(self.request, _("Equipment created."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class EquipmentUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "master.manage"
+    model = Equipment
+    form_class = EquipmentForm
+    template_name = "master/equipment_form.html"
+    success_url = reverse_lazy("equipment_list")
+
+    def form_valid(self, form):
+        self.object = update_equipment(
+            self.object,
+            data=form.cleaned_data,
+            actor=self.request.user,
+            request=self.request,
+        )
+        messages.success(self.request, _("Equipment updated."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class EquipmentToggleActiveView(PermissionRequiredMixin, View):
+    permission_required = "master.manage"
+
+    def post(self, request, pk):
+        equipment = get_object_or_404(Equipment, pk=pk)
+        is_active = not equipment.is_active
+        set_equipment_active(
+            equipment, is_active, actor=request.user, request=request
+        )
+        if is_active:
+            messages.success(request, _("Equipment activated."))
+        else:
+            messages.success(request, _("Equipment deactivated."))
+
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect("equipment_list")
 
 
 class ShiftListView(MasterListMixin):

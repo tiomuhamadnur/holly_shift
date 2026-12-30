@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}
+  {% if form.instance.pk %}{% trans "Edit equipment" %}{% else %}{% trans "New equipment" %}{% endif %} · Holly Shift
+{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-4">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <h1 class="text-2xl font-semibold">
+      {% if form.instance.pk %}{% trans "Edit equipment" %}{% else %}{% trans "New equipment" %}{% endif %}
+    </h1>
+    <a href="{% url 'equipment_list' %}" class="btn btn-ghost btn-sm">{% trans "Back to list" %}</a>
+  </header>
+
+  <form method="post" class="glass-card space-y-4 p-5">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert alert-error">
+        <span>{{ form.non_field_errors }}</span>
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      {% if field.field.widget.input_type == "checkbox" %}
+        <label class="label cursor-pointer justify-start gap-3">
+          {{ field }}
+          <span class="label-text">{{ field.label }}</span>
+        </label>
+        {% if field.errors %}
+          <p class="mt-1 text-sm text-error">{{ field.errors }}</p>
+        {% endif %}
+      {% else %}
+        <div>
+          <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium">
+            {{ field.label }}
+          </label>
+          {{ field }}
+          {% if field.help_text %}
+            <p class="mt-1 text-sm text-base-content/60">{{ field.help_text }}</p>
+          {% endif %}
+          {% if field.errors %}
+            <p class="mt-1 text-sm text-error">{{ field.errors }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+
+    <p class="text-sm text-base-content/60">
+      {% trans "Category and default location are optional." %}
+    </p>
+
+    <div class="flex flex-wrap gap-2 pt-2">
+      <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+      <a href="{% url 'equipment_list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

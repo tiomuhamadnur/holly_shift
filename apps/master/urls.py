@@ -37,4 +37,16 @@ urlpatterns = [
         views.FunctionalLocationToggleActiveView.as_view(),
         name="floc_toggle_active",
     ),
+    path("equipment/", views.EquipmentListView.as_view(), name="equipment_list"),
+    path("equipment/new/", views.EquipmentCreateView.as_view(), name="equipment_create"),
+    path(
+        "equipment/<int:pk>/edit/",
+        views.EquipmentUpdateView.as_view(),
+        name="equipment_update",
+    ),
+    path(
+        "equipment/<int:pk>/toggle-active/",
+        views.EquipmentToggleActiveView.as_view(),
+        name="equipment_toggle_active",
+    ),
 ]
