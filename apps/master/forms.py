@@ -1,5 +1,6 @@
 """Master data forms (FR-MD-01..07)."""
 from django import forms
+from django.db.models import Q
 from django.forms import inlineformset_factory
 from django.utils.translation import gettext_lazy as _
 
@@ -14,6 +15,17 @@ from .models import (
     Shift,
     Tool,
 )
+
+
+def _active_plus_current(model, current_pk=None, exclude_pk=None):
+    """Return active rows plus an already-linked inactive row (BR-12)."""
+    condition = Q(is_active=True)
+    if current_pk is not None:
+        condition |= Q(pk=current_pk)
+    queryset = model.objects.filter(condition)
+    if exclude_pk is not None:
+        queryset = queryset.exclude(pk=exclude_pk)
+    return queryset
 
 
 class PersonnelForm(forms.ModelForm):
@@ -104,6 +116,15 @@ class FunctionalLocationForm(forms.ModelForm):
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current_pk = self.instance.parent_id if self.instance.pk else None
+        self.fields["parent"].queryset = _active_plus_current(
+            FunctionalLocation,
+            current_pk=current_pk,
+            exclude_pk=self.instance.pk,
+        )
+
 
 class EquipmentForm(forms.ModelForm):
     class Meta:
@@ -125,6 +146,14 @@ class EquipmentForm(forms.ModelForm):
             "default_location": forms.Select(attrs={"class": "select select-bordered w-full"}),
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current_pk = self.instance.default_location_id if self.instance.pk else None
+        self.fields["default_location"].queryset = _active_plus_current(
+            FunctionalLocation,
+            current_pk=current_pk,
+        )
 
 
 class MaterialForm(forms.ModelForm):
@@ -199,6 +228,17 @@ class JobTemplateForm(forms.ModelForm):
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        eq_pk = self.instance.default_equipment_id if self.instance.pk else None
+        floc_pk = self.instance.default_location_id if self.instance.pk else None
+        self.fields["default_equipment"].queryset = _active_plus_current(
+            Equipment, current_pk=eq_pk
+        )
+        self.fields["default_location"].queryset = _active_plus_current(
+            FunctionalLocation, current_pk=floc_pk
+        )
+
 
 class JobTemplateMaterialForm(forms.ModelForm):
     class Meta:
@@ -216,6 +256,13 @@ class JobTemplateMaterialForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current_pk = self.instance.material_id if self.instance.pk else None
+        self.fields["material"].queryset = _active_plus_current(
+            Material, current_pk=current_pk
+        )
+
 
 class JobTemplateToolForm(forms.ModelForm):
     class Meta:
@@ -232,6 +279,11 @@ class JobTemplateToolForm(forms.ModelForm):
                 }
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current_pk = self.instance.tool_id if self.instance.pk else None
+        self.fields["tool"].queryset = _active_plus_current(Tool, current_pk=current_pk)
 
 
 JobTemplateMaterialFormSet = inlineformset_factory(
