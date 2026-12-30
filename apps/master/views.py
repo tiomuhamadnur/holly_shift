@@ -12,22 +12,32 @@ from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 
-from .forms import EquipmentForm, FunctionalLocationForm, MaterialForm, PersonnelForm, ShiftForm
-from .models import Equipment, FunctionalLocation, Material, Personnel, Shift
+from .forms import (
+    EquipmentForm,
+    FunctionalLocationForm,
+    MaterialForm,
+    PersonnelForm,
+    ShiftForm,
+    ToolForm,
+)
+from .models import Equipment, FunctionalLocation, Material, Personnel, Shift, Tool
 from .services import (
     create_equipment,
     create_functional_location,
     create_material,
     create_personnel,
+    create_tool,
     set_equipment_active,
     set_functional_location_active,
     set_material_active,
     set_personnel_active,
+    set_tool_active,
     update_equipment,
     update_functional_location,
     update_material,
     update_personnel,
     update_shift,
+    update_tool,
 )
 
 
@@ -332,6 +342,70 @@ class MaterialToggleActiveView(PermissionRequiredMixin, View):
         ):
             return redirect(next_url)
         return redirect("material_list")
+
+
+class ToolListView(MasterListMixin):
+    model = Tool
+    template_name = "master/tool_list.html"
+    context_object_name = "tool_list"
+    page_title = gettext_lazy("Tools")
+    page_description = gettext_lazy("Reusable tools tracked in job checklists.")
+    search_fields = ("code", "name", "unit")
+
+
+class ToolCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = "master.manage"
+    model = Tool
+    form_class = ToolForm
+    template_name = "master/tool_form.html"
+    success_url = reverse_lazy("tool_list")
+
+    def form_valid(self, form):
+        self.object = create_tool(
+            data=form.cleaned_data, actor=self.request.user, request=self.request
+        )
+        messages.success(self.request, _("Tool created."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class ToolUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "master.manage"
+    model = Tool
+    form_class = ToolForm
+    template_name = "master/tool_form.html"
+    success_url = reverse_lazy("tool_list")
+
+    def form_valid(self, form):
+        self.object = update_tool(
+            self.object,
+            data=form.cleaned_data,
+            actor=self.request.user,
+            request=self.request,
+        )
+        messages.success(self.request, _("Tool updated."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class ToolToggleActiveView(PermissionRequiredMixin, View):
+    permission_required = "master.manage"
+
+    def post(self, request, pk):
+        tool = get_object_or_404(Tool, pk=pk)
+        is_active = not tool.is_active
+        set_tool_active(tool, is_active, actor=request.user, request=request)
+        if is_active:
+            messages.success(request, _("Tool activated."))
+        else:
+            messages.success(request, _("Tool deactivated."))
+
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect("tool_list")
 
 
 class ShiftListView(MasterListMixin):

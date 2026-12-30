@@ -61,4 +61,16 @@ urlpatterns = [
         views.MaterialToggleActiveView.as_view(),
         name="material_toggle_active",
     ),
+    path("tools/", views.ToolListView.as_view(), name="tool_list"),
+    path("tools/new/", views.ToolCreateView.as_view(), name="tool_create"),
+    path(
+        "tools/<int:pk>/edit/",
+        views.ToolUpdateView.as_view(),
+        name="tool_update",
+    ),
+    path(
+        "tools/<int:pk>/toggle-active/",
+        views.ToolToggleActiveView.as_view(),
+        name="tool_toggle_active",
+    ),
 ]

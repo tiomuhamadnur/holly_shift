@@ -4,7 +4,7 @@ from django.db import transaction
 from apps.audit.models import AuditLog
 from apps.audit.services import record
 
-from .models import Equipment, FunctionalLocation, Material, Personnel, Shift
+from .models import Equipment, FunctionalLocation, Material, Personnel, Shift, Tool
 
 SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "is_active")
 FLOC_FIELDS = ("code", "name", "parent", "is_active")
@@ -18,6 +18,7 @@ EQUIPMENT_SNAPSHOT_FIELDS = (
     "is_active",
 )
 MATERIAL_FIELDS = ("code", "name", "unit", "is_active")
+TOOL_FIELDS = ("code", "name", "unit", "is_active")
 SHIFT_SNAPSHOT_FIELDS = (
     "code",
     "name",
@@ -51,6 +52,65 @@ def _equipment_snapshot(equipment: Equipment) -> dict:
 
 def _material_snapshot(material: Material) -> dict:
     return {field: getattr(material, field) for field in MATERIAL_FIELDS}
+
+
+def _tool_snapshot(tool: Tool) -> dict:
+    return {field: getattr(tool, field) for field in TOOL_FIELDS}
+
+
+@transaction.atomic
+def create_tool(*, data: dict, actor=None, request=None) -> Tool:
+    """Create a tool record and write an audit entry."""
+    tool = Tool.objects.create(**{field: data[field] for field in TOOL_FIELDS})
+    record(
+        actor,
+        AuditLog.Action.CREATE,
+        "Tool",
+        tool.pk,
+        after=_tool_snapshot(tool),
+        request=request,
+    )
+    return tool
+
+
+@transaction.atomic
+def update_tool(tool: Tool, *, data: dict, actor=None, request=None) -> Tool:
+    """Update a tool record and write before/after audit values."""
+    original = Tool.objects.get(pk=tool.pk)
+    before = _tool_snapshot(original)
+    for field in TOOL_FIELDS:
+        setattr(tool, field, data[field])
+    tool.save()
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Tool",
+        tool.pk,
+        before=before,
+        after=_tool_snapshot(tool),
+        request=request,
+    )
+    return tool
+
+
+@transaction.atomic
+def set_tool_active(
+    tool: Tool, is_active: bool, *, actor=None, request=None
+) -> Tool:
+    """Activate or deactivate a tool record and write an audit entry."""
+    before = {"is_active": Tool.objects.get(pk=tool.pk).is_active}
+    tool.is_active = is_active
+    tool.save(update_fields=["is_active", "updated_at"])
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Tool",
+        tool.pk,
+        before=before,
+        after={"is_active": tool.is_active},
+        request=request,
+    )
+    return tool
 
 
 @transaction.atomic

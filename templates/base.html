@@ -35,6 +35,7 @@
             <li><a href="{% url 'floc_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#map-pin"></use></svg>{% trans "Locations" %}</a></li>
             <li><a href="{% url 'equipment_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#cpu"></use></svg>{% trans "Equipment" %}</a></li>
             <li><a href="{% url 'material_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#package"></use></svg>{% trans "Materials" %}</a></li>
+            <li><a href="{% url 'tool_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#wrench"></use></svg>{% trans "Tools" %}</a></li>
           {% endif %}
           {% if user.is_superuser or 'role.manage' in user_permission_codes %}
             <li><a href="{% url 'role_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield"></use></svg>{% trans "Roles" %}</a></li>

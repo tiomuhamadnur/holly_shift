@@ -2,7 +2,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import Equipment, FunctionalLocation, Material, Personnel, Shift
+from .models import Equipment, FunctionalLocation, Material, Personnel, Shift, Tool
 
 
 class PersonnelForm(forms.ModelForm):
@@ -119,6 +119,26 @@ class EquipmentForm(forms.ModelForm):
 class MaterialForm(forms.ModelForm):
     class Meta:
         model = Material
+        fields = ["code", "name", "unit", "is_active"]
+        labels = {
+            "code": _("Code"),
+            "name": _("Name"),
+            "unit": _("Unit"),
+            "is_active": _("Active"),
+        }
+        widgets = {
+            "code": forms.TextInput(
+                attrs={"class": "input input-bordered w-full", "autocomplete": "off"}
+            ),
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "unit": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
+        }
+
+
+class ToolForm(forms.ModelForm):
+    class Meta:
+        model = Tool
         fields = ["code", "name", "unit", "is_active"]
         labels = {
             "code": _("Code"),
