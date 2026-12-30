@@ -126,3 +126,21 @@ class Equipment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.code} - {self.name}"
+
+
+class Material(models.Model):
+    """A consumable material used in daily jobs (FR-MD-05)."""
+
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=150)
+    unit = models.CharField(max_length=30)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["code"]
+        verbose_name_plural = "materials"
+
+    def __str__(self) -> str:
+        return f"{self.code} - {self.name}"

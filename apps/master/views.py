@@ -12,17 +12,20 @@ from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 
-from .forms import EquipmentForm, FunctionalLocationForm, PersonnelForm, ShiftForm
-from .models import Equipment, FunctionalLocation, Personnel, Shift
+from .forms import EquipmentForm, FunctionalLocationForm, MaterialForm, PersonnelForm, ShiftForm
+from .models import Equipment, FunctionalLocation, Material, Personnel, Shift
 from .services import (
     create_equipment,
     create_functional_location,
+    create_material,
     create_personnel,
     set_equipment_active,
     set_functional_location_active,
+    set_material_active,
     set_personnel_active,
     update_equipment,
     update_functional_location,
+    update_material,
     update_personnel,
     update_shift,
 )
@@ -263,6 +266,72 @@ class EquipmentToggleActiveView(PermissionRequiredMixin, View):
         ):
             return redirect(next_url)
         return redirect("equipment_list")
+
+
+class MaterialListView(MasterListMixin):
+    model = Material
+    template_name = "master/material_list.html"
+    context_object_name = "material_list"
+    page_title = gettext_lazy("Materials")
+    page_description = gettext_lazy("Consumable materials used in job checklists.")
+    search_fields = ("code", "name", "unit")
+
+
+class MaterialCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = "master.manage"
+    model = Material
+    form_class = MaterialForm
+    template_name = "master/material_form.html"
+    success_url = reverse_lazy("material_list")
+
+    def form_valid(self, form):
+        self.object = create_material(
+            data=form.cleaned_data, actor=self.request.user, request=self.request
+        )
+        messages.success(self.request, _("Material created."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class MaterialUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "master.manage"
+    model = Material
+    form_class = MaterialForm
+    template_name = "master/material_form.html"
+    success_url = reverse_lazy("material_list")
+
+    def form_valid(self, form):
+        self.object = update_material(
+            self.object,
+            data=form.cleaned_data,
+            actor=self.request.user,
+            request=self.request,
+        )
+        messages.success(self.request, _("Material updated."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class MaterialToggleActiveView(PermissionRequiredMixin, View):
+    permission_required = "master.manage"
+
+    def post(self, request, pk):
+        material = get_object_or_404(Material, pk=pk)
+        is_active = not material.is_active
+        set_material_active(
+            material, is_active, actor=request.user, request=request
+        )
+        if is_active:
+            messages.success(request, _("Material activated."))
+        else:
+            messages.success(request, _("Material deactivated."))
+
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect("material_list")
 
 
 class ShiftListView(MasterListMixin):

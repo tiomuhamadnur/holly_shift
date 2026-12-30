@@ -49,4 +49,16 @@ urlpatterns = [
         views.EquipmentToggleActiveView.as_view(),
         name="equipment_toggle_active",
     ),
+    path("materials/", views.MaterialListView.as_view(), name="material_list"),
+    path("materials/new/", views.MaterialCreateView.as_view(), name="material_create"),
+    path(
+        "materials/<int:pk>/edit/",
+        views.MaterialUpdateView.as_view(),
+        name="material_update",
+    ),
+    path(
+        "materials/<int:pk>/toggle-active/",
+        views.MaterialToggleActiveView.as_view(),
+        name="material_toggle_active",
+    ),
 ]

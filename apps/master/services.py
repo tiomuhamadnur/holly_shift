@@ -4,7 +4,7 @@ from django.db import transaction
 from apps.audit.models import AuditLog
 from apps.audit.services import record
 
-from .models import Equipment, FunctionalLocation, Personnel, Shift
+from .models import Equipment, FunctionalLocation, Material, Personnel, Shift
 
 SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "is_active")
 FLOC_FIELDS = ("code", "name", "parent", "is_active")
@@ -17,6 +17,7 @@ EQUIPMENT_SNAPSHOT_FIELDS = (
     "default_location_id",
     "is_active",
 )
+MATERIAL_FIELDS = ("code", "name", "unit", "is_active")
 SHIFT_SNAPSHOT_FIELDS = (
     "code",
     "name",
@@ -46,6 +47,67 @@ def _floc_snapshot(floc: FunctionalLocation) -> dict:
 
 def _equipment_snapshot(equipment: Equipment) -> dict:
     return {field: getattr(equipment, field) for field in EQUIPMENT_SNAPSHOT_FIELDS}
+
+
+def _material_snapshot(material: Material) -> dict:
+    return {field: getattr(material, field) for field in MATERIAL_FIELDS}
+
+
+@transaction.atomic
+def create_material(*, data: dict, actor=None, request=None) -> Material:
+    """Create a material record and write an audit entry."""
+    material = Material.objects.create(**{field: data[field] for field in MATERIAL_FIELDS})
+    record(
+        actor,
+        AuditLog.Action.CREATE,
+        "Material",
+        material.pk,
+        after=_material_snapshot(material),
+        request=request,
+    )
+    return material
+
+
+@transaction.atomic
+def update_material(
+    material: Material, *, data: dict, actor=None, request=None
+) -> Material:
+    """Update a material record and write before/after audit values."""
+    original = Material.objects.get(pk=material.pk)
+    before = _material_snapshot(original)
+    for field in MATERIAL_FIELDS:
+        setattr(material, field, data[field])
+    material.save()
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Material",
+        material.pk,
+        before=before,
+        after=_material_snapshot(material),
+        request=request,
+    )
+    return material
+
+
+@transaction.atomic
+def set_material_active(
+    material: Material, is_active: bool, *, actor=None, request=None
+) -> Material:
+    """Activate or deactivate a material record and write an audit entry."""
+    before = {"is_active": Material.objects.get(pk=material.pk).is_active}
+    material.is_active = is_active
+    material.save(update_fields=["is_active", "updated_at"])
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Material",
+        material.pk,
+        before=before,
+        after={"is_active": material.is_active},
+        request=request,
+    )
+    return material
 
 
 @transaction.atomic

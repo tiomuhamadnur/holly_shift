@@ -2,7 +2,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import Equipment, FunctionalLocation, Personnel, Shift
+from .models import Equipment, FunctionalLocation, Material, Personnel, Shift
 
 
 class PersonnelForm(forms.ModelForm):
@@ -112,5 +112,25 @@ class EquipmentForm(forms.ModelForm):
             "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
             "category": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
             "default_location": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
+        }
+
+
+class MaterialForm(forms.ModelForm):
+    class Meta:
+        model = Material
+        fields = ["code", "name", "unit", "is_active"]
+        labels = {
+            "code": _("Code"),
+            "name": _("Name"),
+            "unit": _("Unit"),
+            "is_active": _("Active"),
+        }
+        widgets = {
+            "code": forms.TextInput(
+                attrs={"class": "input input-bordered w-full", "autocomplete": "off"}
+            ),
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "unit": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
         }
