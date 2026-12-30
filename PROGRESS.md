@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 05:36 |
-| Phase aktif | **P2 — Master data + framework import Excel** (16/18 selesai; tinggal P2-T17 `ASK` PO & P2-T18 tag `phase-2-done`) |
-| Task aktif | P2-T17 (Ukur baseline waktu penyusunan roster/jadwal saat ini — **ASK PO**) |
-| Selesai terakhir | P2-T16 tes & coverage `master`/`importer` (**94%**, 216 passed; target ≥ 85%) |
-| Langkah berikutnya | Konfirmasi jawaban PO untuk P2-T17 (`OI-01`, baseline waktu susun roster/jadwal), lalu jalankan P2-T18 tag `phase-2-done` dan masuk Phase 3 (Roster) |
-| Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%`; **P2-T17 menunggu input PO (`OI-01`)** |
+| Terakhir diperbarui | 31 Des 2026 05:37 |
+| Phase aktif | **P3 — Roster** (P0, P1 & P2 selesai; tag `phase-2-done`) |
+| Task aktif | P3-T01 (Model `RosterEntry`: unik personel+tanggal, S1/S2/S3/OFF, version) |
+| Selesai terakhir | **Phase 2 ditutup** — P2-T16 (`be71122`, coverage 94%), P2-T17 baseline PO (`OI-01`: 4 jam/minggu Excel manual), P2-T18 tag `phase-2-done` |
+| Langkah berikutnya | P3-T01: baca `docs/BRD.md` FR-RO-01 & BR-11; model `RosterEntry` + constraint unik + `version` + tes |
+| Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
 | Model AI aktif | Gemini Helium (Medium) |
-| Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
+| Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done`, `phase-1-done`, `phase-2-done`) |
 | `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **216 ✅** · coverage `master`+`importer` **94%** |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T10 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
+| Kesehatan timeline | Hijau: P0 + P1 + P2 selesai, 216 tes lulus, coverage `master`+`importer` 94%. Kuning: ekstraksi i18n & rebuild image Docker tertunda |
 
 ---
 
@@ -95,8 +95,8 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P2-T14 · M · Import untuk 6 master + template pekerjaan (3 sheet) · Ref: FR-IMP-02 (`apps/importer/master_importers.py`, UI `/import/master/`, download template & upload atomik)
 - [x] P2-T15 · S · Ekspor Excel master · Ref: FR-MD-08 (`apps/importer/exporters.py`, endpoint `/import/master/<key>/export/`, sanitasi formula injection)
 - [x] P2-T16 · M · Tes fase 2 (termasuk semua jenis error import) · AC: coverage `master` & `importer` ≥ 85% (total `master`+`importer` **94%**, 216 tes lulus via Docker)
-- [ ] P2-T17 · S · Ukur baseline waktu penyusunan roster/jadwal saat ini (tanya PO) · Ref: OI-01, G1 · **ASK**
-- [ ] P2-T18 · S · Tag `phase-2-done`
+- [x] P2-T17 · S · Ukur baseline waktu penyusunan roster/jadwal saat ini (tanya PO) · Ref: OI-01, G1 · **4 jam/minggu di Excel manual** (dikonfirmasi PO 31 Des 2026)
+- [x] P2-T18 · S · Tag `phase-2-done`
 
 ## Phase 3 — Roster (11–31 Jan 2027)
 - [ ] P3-T01 · M · Model RosterEntry (unik personel+tanggal, S1/S2/S3/OFF, version) · Ref: FR-RO-01, BR-11
@@ -165,7 +165,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 ## Open Items & Blockers
 | ID | Isi | Default / usulan | Status |
 |---|---|---|---|
-| OI-01 | Baseline waktu penyusunan roster | Ukur sebelum P3 | Terbuka |
+| OI-01 | Baseline waktu penyusunan roster | Ukur sebelum P3 | Selesai — 4 jam/minggu (Excel manual, konfirmasi PO 31 Des 2026) |
 | OI-02 | HTTPS internal: CA perusahaan atau self-signed | Minta ke IT | Terbuka |
 | OI-03 | Foto base64 vs biner terkompresi | Base64, tabel terpisah | Terbuka |
 | OI-04 | Status "Sedang Dikerjakan" dikonfirmasi | Disertakan | Terbuka |
@@ -214,4 +214,5 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-12-31 05:26 | Gemini Helium (Medium) | P2-T08..T10 | JobTemplate (`20efdcf`, `0007`, 6 tes); BR-12 (`86ed4a3`, 4 tes); P2-T10 framework import Excel (`apps/importer/{specs,services}.py`, `openpyxl==3.1.5`, 11 tes via Docker) | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 185 ✅ | P2-T11 laporan error import (FR-IMP-04)
 - 2026-12-31 05:30 | Gemini Helium (Medium) | P2-T11..T13 | laporan error xlsx/csv (`reports.py`, 3 tes); batas baris `core/0002` + sanitasi `\t`/`\r` (16 tes); `ImportBatch` `importer/0001` + audit + history/detail/download views (3 tes) | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 207 ✅ | P2-T14 import 6 master + template pekerjaan (3 sheet)
 - 2026-12-31 05:34 | Gemini Helium (Medium) | P2-T14..T15 | import 6 master + template pekerjaan 3 sheet (`master_importers.py`, UI `/import/master/`); ekspor Excel master (`exporters.py`, sanitasi formula); 7 tes integrasi | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 214 ✅ | P2-T16 coverage `master`/`importer` ≥ 85%
-- 2026-12-31 05:36 | Gemini Helium (Medium) | P2-T16 | tambah tes upload view & semua exporter; coverage `master`+`importer` **94%** (exporters 100%, reports 100%, views 94%, forms 100%) | Docker: ruff ✅ · pytest 216 ✅ · coverage 94% ✅ | P2-T17 (`ASK` PO OI-01) → P2-T18 tag `phase-2-done` |
+- 2026-12-31 05:36 | Gemini Helium (Medium) | P2-T16 | tambah tes upload view & semua exporter; coverage `master`+`importer` **94%** (exporters 100%, reports 100%, views 94%, forms 100%) | Docker: ruff ✅ · pytest 216 ✅ · coverage 94% ✅ | P2-T17 (`ASK` PO OI-01) → P2-T18 tag `phase-2-done`
+- 2026-12-31 05:37 | Gemini Helium (Medium) | P2-T17/T18 | tutup OI-01 (baseline 4 jam/minggu Excel manual); tag anotasi `phase-2-done`; **Phase 2 selesai (18/18)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 216 ✅ · coverage 94% ✅ | mulai P3-T01 model `RosterEntry` |
