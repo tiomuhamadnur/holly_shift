@@ -73,4 +73,20 @@ urlpatterns = [
         views.ToolToggleActiveView.as_view(),
         name="tool_toggle_active",
     ),
+    path("job-templates/", views.JobTemplateListView.as_view(), name="job_template_list"),
+    path(
+        "job-templates/new/",
+        views.JobTemplateCreateView.as_view(),
+        name="job_template_create",
+    ),
+    path(
+        "job-templates/<int:pk>/edit/",
+        views.JobTemplateUpdateView.as_view(),
+        name="job_template_update",
+    ),
+    path(
+        "job-templates/<int:pk>/toggle-active/",
+        views.JobTemplateToggleActiveView.as_view(),
+        name="job_template_toggle_active",
+    ),
 ]

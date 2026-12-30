@@ -1,5 +1,8 @@
 """Master data models. Personnel is introduced early because User links to it."""
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -162,3 +165,99 @@ class Tool(models.Model):
 
     def __str__(self) -> str:
         return f"{self.code} - {self.name}"
+
+
+class JobTemplate(models.Model):
+    """Reusable job template with optional defaults and checklists (FR-MD-07)."""
+
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    default_equipment = models.ForeignKey(
+        Equipment,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="job_templates",
+    )
+    default_location = models.ForeignKey(
+        FunctionalLocation,
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="job_templates",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["code"]
+        verbose_name_plural = "job templates"
+
+    def __str__(self) -> str:
+        return f"{self.code} - {self.name}"
+
+
+class JobTemplateMaterial(models.Model):
+    """Default material item and quantity for a job template (FR-MD-07)."""
+
+    template = models.ForeignKey(
+        JobTemplate,
+        on_delete=models.CASCADE,
+        related_name="material_items",
+    )
+    material = models.ForeignKey(
+        Material,
+        on_delete=models.PROTECT,
+        related_name="job_template_items",
+    )
+    qty = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+
+    class Meta:
+        ordering = ["material__code"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["template", "material"],
+                name="uniq_job_template_material",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.template.code} - {self.material.code} ({self.qty})"
+
+
+class JobTemplateTool(models.Model):
+    """Default tool item and quantity for a job template (FR-MD-07)."""
+
+    template = models.ForeignKey(
+        JobTemplate,
+        on_delete=models.CASCADE,
+        related_name="tool_items",
+    )
+    tool = models.ForeignKey(
+        Tool,
+        on_delete=models.PROTECT,
+        related_name="job_template_items",
+    )
+    qty = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
+    )
+
+    class Meta:
+        ordering = ["tool__code"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["template", "tool"],
+                name="uniq_job_template_tool",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.template.code} - {self.tool.code} ({self.qty})"

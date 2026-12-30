@@ -1,0 +1,69 @@
+{% extends "master/master_list.html" %}
+{% load i18n %}
+
+{% block list_actions %}
+  {% if 'master.manage' in user_permission_codes %}
+    <a href="{% url 'job_template_create' %}" class="btn btn-primary">{% trans "New job template" %}</a>
+  {% endif %}
+{% endblock %}
+
+{% block table_head %}
+  <tr>
+    <th>{% trans "Code" %}</th>
+    <th>{% trans "Name" %}</th>
+    <th>{% trans "Default asset" %}</th>
+    <th class="text-right">{% trans "Materials" %}</th>
+    <th class="text-right">{% trans "Tools" %}</th>
+    <th>{% trans "Status" %}</th>
+    <th class="text-right">{% trans "Actions" %}</th>
+  </tr>
+{% endblock %}
+
+{% block table_body %}
+  {% for template in template_list %}
+    <tr>
+      <td class="font-mono text-sm">{{ template.code }}</td>
+      <td class="font-medium">{{ template.name }}</td>
+      <td class="text-sm">
+        {% if template.default_equipment %}
+          <span class="badge badge-ghost">{{ template.default_equipment.code }}</span>
+        {% endif %}
+        {% if template.default_location %}
+          <span class="badge badge-outline">{{ template.default_location.code }}</span>
+        {% endif %}
+        {% if not template.default_equipment and not template.default_location %}—{% endif %}
+      </td>
+      <td class="text-right font-mono text-sm">{{ template.material_count }}</td>
+      <td class="text-right font-mono text-sm">{{ template.tool_count }}</td>
+      <td>
+        {% if template.is_active %}
+          <span class="badge badge-success">{% trans "Active" %}</span>
+        {% else %}
+          <span class="badge badge-ghost">{% trans "Inactive" %}</span>
+        {% endif %}
+      </td>
+      <td class="text-right">
+        {% if 'master.manage' in user_permission_codes %}
+          <div class="flex flex-wrap justify-end gap-1">
+            <a href="{% url 'job_template_update' template.pk %}" class="btn btn-ghost btn-sm">
+              {% trans "Edit" %}
+            </a>
+            <form method="post" action="{% url 'job_template_toggle_active' template.pk %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-ghost btn-sm">
+                {% if template.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
+              </button>
+            </form>
+          </div>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr>
+      <td colspan="7" class="py-10 text-center text-base-content/60">
+        {% trans "No job templates match the filters." %}
+      </td>
+    </tr>
+  {% endfor %}
+{% endblock %}

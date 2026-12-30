@@ -1,8 +1,8 @@
 """Reusable master-data list and personnel UI (FR-MD-01, FR-MD-08)."""
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import HttpResponseRedirect
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -15,25 +15,39 @@ from apps.accounts.permissions import PermissionRequiredMixin
 from .forms import (
     EquipmentForm,
     FunctionalLocationForm,
+    JobTemplateForm,
+    JobTemplateMaterialFormSet,
+    JobTemplateToolFormSet,
     MaterialForm,
     PersonnelForm,
     ShiftForm,
     ToolForm,
 )
-from .models import Equipment, FunctionalLocation, Material, Personnel, Shift, Tool
+from .models import (
+    Equipment,
+    FunctionalLocation,
+    JobTemplate,
+    Material,
+    Personnel,
+    Shift,
+    Tool,
+)
 from .services import (
     create_equipment,
     create_functional_location,
+    create_job_template,
     create_material,
     create_personnel,
     create_tool,
     set_equipment_active,
     set_functional_location_active,
+    set_job_template_active,
     set_material_active,
     set_personnel_active,
     set_tool_active,
     update_equipment,
     update_functional_location,
+    update_job_template,
     update_material,
     update_personnel,
     update_shift,
@@ -406,6 +420,129 @@ class ToolToggleActiveView(PermissionRequiredMixin, View):
         ):
             return redirect(next_url)
         return redirect("tool_list")
+
+
+class JobTemplateListView(MasterListMixin):
+    model = JobTemplate
+    template_name = "master/job_template_list.html"
+    context_object_name = "template_list"
+    page_title = gettext_lazy("Job templates")
+    page_description = gettext_lazy(
+        "Reusable job plans with default equipment, location, materials and tools."
+    )
+    search_fields = (
+        "code",
+        "name",
+        "description",
+        "default_equipment__code",
+        "default_location__code",
+    )
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .select_related("default_equipment", "default_location")
+            .annotate(
+                material_count=Count("material_items", distinct=True),
+                tool_count=Count("tool_items", distinct=True),
+            )
+            .order_by("code")
+        )
+
+
+class JobTemplateFormMixin(PermissionRequiredMixin, View):
+    permission_required = "master.manage"
+    template_name = "master/job_template_form.html"
+
+    def _build_forms(self, request=None, instance=None):
+        data = request.POST if request is not None else None
+        form = JobTemplateForm(data=data, instance=instance)
+        material_formset = JobTemplateMaterialFormSet(
+            data=data, instance=instance, prefix="materials"
+        )
+        tool_formset = JobTemplateToolFormSet(
+            data=data, instance=instance, prefix="tools"
+        )
+        return form, material_formset, tool_formset
+
+    def _render(self, request, form, material_formset, tool_formset):
+        return render(
+            request,
+            self.template_name,
+            {
+                "form": form,
+                "material_formset": material_formset,
+                "tool_formset": tool_formset,
+            },
+        )
+
+
+class JobTemplateCreateView(JobTemplateFormMixin):
+    def get(self, request):
+        form, material_formset, tool_formset = self._build_forms()
+        return self._render(request, form, material_formset, tool_formset)
+
+    def post(self, request):
+        form, material_formset, tool_formset = self._build_forms(request=request)
+        if form.is_valid() and material_formset.is_valid() and tool_formset.is_valid():
+            create_job_template(
+                form=form,
+                material_formset=material_formset,
+                tool_formset=tool_formset,
+                actor=request.user,
+                request=request,
+            )
+            messages.success(request, _("Job template created."))
+            return redirect("job_template_list")
+        return self._render(request, form, material_formset, tool_formset)
+
+
+class JobTemplateUpdateView(JobTemplateFormMixin):
+    def get(self, request, pk):
+        template = get_object_or_404(JobTemplate, pk=pk)
+        form, material_formset, tool_formset = self._build_forms(instance=template)
+        return self._render(request, form, material_formset, tool_formset)
+
+    def post(self, request, pk):
+        template = get_object_or_404(JobTemplate, pk=pk)
+        form, material_formset, tool_formset = self._build_forms(
+            request=request, instance=template
+        )
+        if form.is_valid() and material_formset.is_valid() and tool_formset.is_valid():
+            update_job_template(
+                template,
+                form=form,
+                material_formset=material_formset,
+                tool_formset=tool_formset,
+                actor=request.user,
+                request=request,
+            )
+            messages.success(request, _("Job template updated."))
+            return redirect("job_template_list")
+        return self._render(request, form, material_formset, tool_formset)
+
+
+class JobTemplateToggleActiveView(PermissionRequiredMixin, View):
+    permission_required = "master.manage"
+
+    def post(self, request, pk):
+        template = get_object_or_404(JobTemplate, pk=pk)
+        is_active = not template.is_active
+        set_job_template_active(template, is_active, actor=request.user, request=request)
+        if is_active:
+            messages.success(request, _("Job template activated."))
+        else:
+            messages.success(request, _("Job template deactivated."))
+
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect("job_template_list")
 
 
 class ShiftListView(MasterListMixin):

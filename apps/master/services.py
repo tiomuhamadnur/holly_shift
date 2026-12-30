@@ -4,7 +4,15 @@ from django.db import transaction
 from apps.audit.models import AuditLog
 from apps.audit.services import record
 
-from .models import Equipment, FunctionalLocation, Material, Personnel, Shift, Tool
+from .models import (
+    Equipment,
+    FunctionalLocation,
+    JobTemplate,
+    Material,
+    Personnel,
+    Shift,
+    Tool,
+)
 
 SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "is_active")
 FLOC_FIELDS = ("code", "name", "parent", "is_active")
@@ -19,6 +27,14 @@ EQUIPMENT_SNAPSHOT_FIELDS = (
 )
 MATERIAL_FIELDS = ("code", "name", "unit", "is_active")
 TOOL_FIELDS = ("code", "name", "unit", "is_active")
+JOB_TEMPLATE_FIELDS = (
+    "code",
+    "name",
+    "description",
+    "default_equipment",
+    "default_location",
+    "is_active",
+)
 SHIFT_SNAPSHOT_FIELDS = (
     "code",
     "name",
@@ -56,6 +72,104 @@ def _material_snapshot(material: Material) -> dict:
 
 def _tool_snapshot(tool: Tool) -> dict:
     return {field: getattr(tool, field) for field in TOOL_FIELDS}
+
+
+def _job_template_snapshot(template: JobTemplate) -> dict:
+    materials = [
+        {"material_id": item.material_id, "qty": str(item.qty)}
+        for item in template.material_items.select_related("material").order_by("material__code")
+    ]
+    tools = [
+        {"tool_id": item.tool_id, "qty": str(item.qty)}
+        for item in template.tool_items.select_related("tool").order_by("tool__code")
+    ]
+    return {
+        "code": template.code,
+        "name": template.name,
+        "description": template.description,
+        "default_equipment_id": template.default_equipment_id,
+        "default_location_id": template.default_location_id,
+        "is_active": template.is_active,
+        "materials": materials,
+        "tools": tools,
+    }
+
+
+@transaction.atomic
+def create_job_template(
+    *,
+    form,
+    material_formset=None,
+    tool_formset=None,
+    actor=None,
+    request=None,
+) -> JobTemplate:
+    """Create a job template with optional default material/tool checklists."""
+    template = form.save()
+    if material_formset is not None:
+        material_formset.instance = template
+        material_formset.save()
+    if tool_formset is not None:
+        tool_formset.instance = template
+        tool_formset.save()
+    record(
+        actor,
+        AuditLog.Action.CREATE,
+        "JobTemplate",
+        template.pk,
+        after=_job_template_snapshot(template),
+        request=request,
+    )
+    return template
+
+
+@transaction.atomic
+def update_job_template(
+    template: JobTemplate,
+    *,
+    form,
+    material_formset=None,
+    tool_formset=None,
+    actor=None,
+    request=None,
+) -> JobTemplate:
+    """Update a job template and its default checklists with audit logging."""
+    before = _job_template_snapshot(JobTemplate.objects.get(pk=template.pk))
+    template = form.save()
+    if material_formset is not None:
+        material_formset.save()
+    if tool_formset is not None:
+        tool_formset.save()
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "JobTemplate",
+        template.pk,
+        before=before,
+        after=_job_template_snapshot(template),
+        request=request,
+    )
+    return template
+
+
+@transaction.atomic
+def set_job_template_active(
+    template: JobTemplate, is_active: bool, *, actor=None, request=None
+) -> JobTemplate:
+    """Activate or deactivate a job template and write an audit entry."""
+    before = {"is_active": JobTemplate.objects.get(pk=template.pk).is_active}
+    template.is_active = is_active
+    template.save(update_fields=["is_active", "updated_at"])
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "JobTemplate",
+        template.pk,
+        before=before,
+        after={"is_active": template.is_active},
+        request=request,
+    )
+    return template
 
 
 @transaction.atomic
