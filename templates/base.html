@@ -29,6 +29,10 @@
           {% if user.is_superuser or 'user.view' in user_permission_codes %}
             <li><a href="{% url 'user_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>{% trans "Users" %}</a></li>
           {% endif %}
+          <li><a href="{% url 'roster_my_schedule' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "My Schedule" %}</a></li>
+          {% if user.is_superuser or 'roster.view' in user_permission_codes %}
+            <li><a href="{% url 'roster_grid' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar"></use></svg>{% trans "Roster" %}</a></li>
+          {% endif %}
           {% if user.is_superuser or 'master.view' in user_permission_codes %}
             <li><a href="{% url 'personnel_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#database"></use></svg>{% trans "Personnel" %}</a></li>
             <li><a href="{% url 'shift_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "Shifts" %}</a></li>

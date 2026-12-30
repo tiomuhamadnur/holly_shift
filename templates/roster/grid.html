@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Weekly Roster" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Weekly Roster" %}</h1>
+      <p class="font-mono text-sm text-base-content/70">
+        {{ week_start|date:"d M Y" }} &ndash; {{ week_end|date:"d M Y" }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'roster_grid' %}?week={{ prev_week|date:'Y-m-d' }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if personnel_type %}&amp;type={{ personnel_type|urlencode }}{% endif %}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Previous week' %}">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+        <span class="hidden sm:inline">{% trans "Prev" %}</span>
+      </a>
+      <a href="{% url 'roster_grid' %}" class="btn btn-outline btn-sm min-h-11">{% trans "This week" %}</a>
+      <a href="{% url 'roster_grid' %}?week={{ next_week|date:'Y-m-d' }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if personnel_type %}&amp;type={{ personnel_type|urlencode }}{% endif %}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Next week' %}">
+        <span class="hidden sm:inline">{% trans "Next" %}</span>
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
+      </a>
+      <a href="{% url 'roster_shift_view' %}?date={{ week_start|date:'Y-m-d' }}" class="btn btn-secondary btn-sm min-h-11 gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>
+        {% trans "Per shift" %}
+      </a>
+    </div>
+  </div>
+
+  <div id="roster-feedback" class="hidden alert" role="status" aria-live="polite"></div>
+
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-3 p-4">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+        <form method="get" class="flex flex-wrap items-end gap-2">
+          <input type="hidden" name="week" value="{{ week_start|date:'Y-m-d' }}">
+          <label class="form-control w-full sm:w-56">
+            <span class="label-text text-xs text-base-content/70">{% trans "Search personnel" %}</span>
+            <input type="search" name="q" value="{{ query }}" placeholder="{% trans 'Code or name' %}" class="input input-bordered input-sm min-h-11 w-full">
+          </label>
+          <label class="form-control w-full sm:w-40">
+            <span class="label-text text-xs text-base-content/70">{% trans "Type" %}</span>
+            <select name="type" class="select select-bordered select-sm min-h-11 w-full">
+              <option value="">{% trans "All" %}</option>
+              {% for code, label in personnel_types %}
+                <option value="{{ code }}"{% if personnel_type == code %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <button type="submit" class="btn btn-primary btn-sm min-h-11">{% trans "Filter" %}</button>
+        </form>
+
+        <div class="flex flex-wrap gap-2">
+          <a href="{% url 'roster_export' %}?week={{ week_start|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-2">
+            <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#download"></use></svg>
+            {% trans "Export Excel" %}
+          </a>
+          {% if can_import %}
+            <a href="{% url 'roster_import' %}" class="btn btn-outline btn-sm min-h-11 gap-2">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#upload"></use></svg>
+              {% trans "Import Excel" %}
+            </a>
+          {% endif %}
+          {% if can_edit %}
+            <button type="button" class="btn btn-outline btn-sm min-h-11 gap-2" data-open-modal="bulk-fill-modal">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
+              {% trans "Bulk fill" %}
+            </button>
+            <button type="button" class="btn btn-outline btn-sm min-h-11 gap-2" data-open-modal="copy-prev-modal">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#repeat"></use></svg>
+              {% trans "Copy previous week" %}
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if rows %}
+    <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+      <table class="table table-zebra w-full" id="roster-grid-table" data-update-url="{% url 'roster_cell_update' %}">
+        <thead>
+          <tr>
+            <th class="sticky left-0 z-20 min-w-44 border-r border-base-300 bg-base-200">{% trans "Personnel" %}</th>
+            {% for day in dates %}
+              <th class="min-w-28 text-center font-mono text-xs">
+                <div>{{ day|date:"D" }}</div>
+                <div class="text-sm font-semibold">{{ day|date:"d/m" }}</div>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th class="sticky left-0 z-10 border-r border-base-300 bg-base-100 align-middle font-normal">
+                <div class="font-medium">{{ row.personnel.name }}</div>
+                <div class="font-mono text-xs text-base-content/60">{{ row.personnel.code }} &middot; {{ row.personnel.get_type_display }}</div>
+              </th>
+              {% for cell in row.cells %}
+                <td class="p-1.5 text-center align-middle">
+                  {% if can_edit %}
+                    <form method="post" action="{% url 'roster_cell_update' %}" class="roster-cell-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="personnel_id" value="{{ row.personnel.pk }}">
+                      <input type="hidden" name="date" value="{{ cell.date|date:'Y-m-d' }}">
+                      <input type="hidden" name="version" value="{{ cell.version }}" class="roster-version-input">
+                      <select
+                        name="shift"
+                        aria-label="{{ row.personnel.name }} {{ cell.date|date:'Y-m-d' }}"
+                        class="select select-bordered select-sm min-h-11 w-full font-mono text-xs font-semibold roster-shift-select roster-shift-{{ cell.shift|lower }}"
+                        data-current-shift="{{ cell.shift }}"
+                      >
+                        {% for code, label in shift_choices %}
+                          <option value="{{ code }}"{% if cell.shift == code %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                    </form>
+                  {% else %}
+                    <span class="badge badge-lg font-mono text-xs font-semibold roster-shift-{{ cell.shift|lower }}">{{ cell.shift }}</span>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs text-base-content/60">
+      {% trans "Legend:" %} <span class="font-mono font-semibold">S1</span> / <span class="font-mono font-semibold">S2</span> / <span class="font-mono font-semibold">S3</span> / <span class="font-mono font-semibold">OFF</span>.
+      {% trans "Each personnel has one assignment per day." %}
+    </p>
+  {% else %}
+    <div class="card border border-dashed border-base-300 bg-base-100">
+      <div class="card-body items-center py-12 text-center">
+        <p class="text-lg font-medium">{% trans "No active personnel found." %}</p>
+        <p class="text-sm text-base-content/60">{% trans "Try clearing filters or add active personnel in Master Data." %}</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{% if can_edit %}
+  <dialog id="bulk-fill-modal" class="modal">
+    <div class="modal-box max-w-lg">
+      <h2 class="text-lg font-semibold">{% trans "Bulk fill roster" %}</h2>
+      <form method="post" action="{% url 'roster_bulk_fill' %}" class="mt-4 space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="week_start" value="{{ week_start|date:'Y-m-d' }}">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label class="form-control">
+            <span class="label-text text-sm">{% trans "Start date" %}</span>
+            <input type="date" name="start_date" value="{{ week_start|date:'Y-m-d' }}" required class="input input-bordered min-h-11">
+          </label>
+          <label class="form-control">
+            <span class="label-text text-sm">{% trans "End date" %}</span>
+            <input type="date" name="end_date" value="{{ week_end|date:'Y-m-d' }}" required class="input input-bordered min-h-11">
+          </label>
+        </div>
+
+        <label class="form-control">
+          <span class="label-text text-sm">{% trans "Shift" %}</span>
+          <select name="shift" class="select select-bordered min-h-11 font-mono">
+            {% for code, label in shift_choices %}
+              <option value="{{ code }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-sm font-medium">{% trans "Personnel" %}</span>
+            <label class="flex cursor-pointer items-center gap-2 text-xs">
+              <input type="checkbox" class="checkbox checkbox-xs" id="bulk-select-all">
+              <span>{% trans "Select all shown" %}</span>
+            </label>
+          </div>
+          <div class="max-h-48 space-y-1 overflow-y-auto rounded-xl border border-base-300 p-2">
+            {% for row in rows %}
+              <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-base-200">
+                <input type="checkbox" name="personnel_ids" value="{{ row.personnel.pk }}" class="checkbox checkbox-sm bulk-person-checkbox">
+                <span class="text-sm">{{ row.personnel.name }}</span>
+                <span class="ml-auto font-mono text-xs text-base-content/60">{{ row.personnel.code }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost min-h-11" data-close-modal="bulk-fill-modal">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn btn-primary min-h-11">{% trans "Apply bulk fill" %}</button>
+        </div>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+  </dialog>
+
+  <dialog id="copy-prev-modal" class="modal">
+    <div class="modal-box max-w-md">
+      <h2 class="text-lg font-semibold">{% trans "Copy previous week" %}</h2>
+      <p class="mt-2 text-sm text-base-content/70">
+        {% trans "Copy assignments from" %}
+        <span class="font-mono font-semibold">{{ prev_week|date:"d M Y" }}</span>
+        {% trans "into the week starting" %}
+        <span class="font-mono font-semibold">{{ week_start|date:"d M Y" }}</span>.
+      </p>
+      <form method="post" action="{% url 'roster_copy_previous' %}" class="mt-4 space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="week_start" value="{{ week_start|date:'Y-m-d' }}">
+        <label class="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" name="overwrite" value="1" class="checkbox checkbox-sm">
+          <span class="text-sm">{% trans "Overwrite existing entries in this week" %}</span>
+        </label>
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost min-h-11" data-close-modal="copy-prev-modal">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn btn-primary min-h-11">{% trans "Copy week" %}</button>
+        </div>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+  </dialog>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/roster.js' %}" defer></script>
+{% endblock %}

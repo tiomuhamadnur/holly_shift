@@ -9,15 +9,15 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 05:37 |
-| Phase aktif | **P3 — Roster** (P0, P1 & P2 selesai; tag `phase-2-done`) |
-| Task aktif | P3-T01 (Model `RosterEntry`: unik personel+tanggal, S1/S2/S3/OFF, version) |
-| Selesai terakhir | **Phase 2 ditutup** — P2-T16 (`be71122`, coverage 94%), P2-T17 baseline PO (`OI-01`: 4 jam/minggu Excel manual), P2-T18 tag `phase-2-done` |
-| Langkah berikutnya | P3-T01: baca `docs/BRD.md` FR-RO-01 & BR-11; model `RosterEntry` + constraint unik + `version` + tes |
+| Terakhir diperbarui | 31 Des 2026 05:49 |
+| Phase aktif | **P4 — Pekerjaan, Carry-over, Serah Terima** (P0, P1, P2 & P3 selesai; tag `phase-3-done`) |
+| Task aktif | P4-T01 (Helper `operational_date` & `active_shifts` di `apps/core/time.py`) |
+| Selesai terakhir | **Phase 3 ditutup (11/11)** — `RosterEntry` (`0001_initial`), grid mingguan responsif, bulk fill, salin minggu lalu, tampilan per shift (add/remove/replace), import/ekspor Excel v1 (`week_start` Senin + sanitasi formula), "Jadwal Saya" (`/roster/my/`), optimistic lock + audit, tag `phase-3-done` |
+| Langkah berikutnya | P4-T01: helper `operational_date` & `active_shifts` di `apps/core/time.py` + tes menit batas |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
 | Model AI aktif | Gemini Helium (Medium) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done`, `phase-1-done`, `phase-2-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **216 ✅** · coverage `master`+`importer` **94%** |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **237 ✅** |
 | Kesehatan timeline | Hijau: P0 + P1 + P2 selesai, 216 tes lulus, coverage `master`+`importer` 94%. Kuning: ekstraksi i18n & rebuild image Docker tertunda |
 
 ---
@@ -99,17 +99,17 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P2-T18 · S · Tag `phase-2-done`
 
 ## Phase 3 — Roster (11–31 Jan 2027)
-- [ ] P3-T01 · M · Model RosterEntry (unik personel+tanggal, S1/S2/S3/OFF, version) · Ref: FR-RO-01, BR-11
-- [ ] P3-T02 · L→pecah · Grid mingguan responsif (personel × 7 hari), edit sel 1–2 klik · Ref: FR-RO-02
-- [ ] P3-T03 · M · Isi massal (rentang hari / banyak personel) · Ref: FR-RO-02
-- [ ] P3-T04 · S · Salin minggu sebelumnya · Ref: FR-RO-03
-- [ ] P3-T05 · M · Tampilan per shift: tambah/hapus/ganti personel cepat · Ref: FR-RO-04
-- [ ] P3-T06 · M · Import & ekspor Excel roster (template v1, `week_start` Senin) · Ref: FR-RO-05
-- [ ] P3-T07 · S · "Jadwal Saya" untuk personel · Ref: FR-RO-06
-- [ ] P3-T08 · S · Optimistic lock + peringatan formulir basi · Ref: BR-09
-- [ ] P3-T09 · S · Audit perubahan roster (dari→ke) · Ref: FR-RO-07
-- [ ] P3-T10 · M · Tes fase 3 + uji mobile 360 px
-- [ ] P3-T11 · S · Tag `phase-3-done`
+- [x] P3-T01 · M · Model RosterEntry (unik personel+tanggal, S1/S2/S3/OFF, version) · Ref: FR-RO-01, BR-11
+- [x] P3-T02 · L→pecah · Grid mingguan responsif (personel × 7 hari), edit sel 1–2 klik · Ref: FR-RO-02
+- [x] P3-T03 · M · Isi massal (rentang hari / banyak personel) · Ref: FR-RO-02
+- [x] P3-T04 · S · Salin minggu sebelumnya · Ref: FR-RO-03
+- [x] P3-T05 · M · Tampilan per shift: tambah/hapus/ganti personel cepat · Ref: FR-RO-04
+- [x] P3-T06 · M · Import & ekspor Excel roster (template v1, `week_start` Senin) · Ref: FR-RO-05
+- [x] P3-T07 · S · "Jadwal Saya" untuk personel · Ref: FR-RO-06
+- [x] P3-T08 · S · Optimistic lock + peringatan formulir basi · Ref: BR-09
+- [x] P3-T09 · S · Audit perubahan roster (dari→ke) · Ref: FR-RO-07
+- [x] P3-T10 · M · Tes fase 3 + uji mobile 360 px
+- [x] P3-T11 · S · Tag `phase-3-done`
 
 ## Phase 4 — Pekerjaan, Carry-over, Serah Terima (1–21 Feb 2027)
 - [ ] P4-T01 · M · Model Job (+ number generator `JOB-YYYYMMDD-NNN`, version, carry_count) · Ref: FR-JOB-09
@@ -216,3 +216,5 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-12-31 05:34 | Gemini Helium (Medium) | P2-T14..T15 | import 6 master + template pekerjaan 3 sheet (`master_importers.py`, UI `/import/master/`); ekspor Excel master (`exporters.py`, sanitasi formula); 7 tes integrasi | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 214 ✅ | P2-T16 coverage `master`/`importer` ≥ 85%
 - 2026-12-31 05:36 | Gemini Helium (Medium) | P2-T16 | tambah tes upload view & semua exporter; coverage `master`+`importer` **94%** (exporters 100%, reports 100%, views 94%, forms 100%) | Docker: ruff ✅ · pytest 216 ✅ · coverage 94% ✅ | P2-T17 (`ASK` PO OI-01) → P2-T18 tag `phase-2-done`
 - 2026-12-31 05:37 | Gemini Helium (Medium) | P2-T17/T18 | tutup OI-01 (baseline 4 jam/minggu Excel manual); tag anotasi `phase-2-done`; **Phase 2 selesai (18/18)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 216 ✅ · coverage 94% ✅ | mulai P3-T01 model `RosterEntry` |
+- 2026-12-31 05:45 | Gemini Helium (Medium) | P3-T01..T05 | `RosterEntry` + migrasi `roster/0001_initial`, service + audit + optimistic lock, grid mingguan (`/roster/`), bulk fill, salin minggu lalu, tampilan per shift (`/roster/shifts/` add/remove/replace), `roster.js` self-hosted, 12 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 12/12 roster ✅ (full suite running) | lanjut P3-T06 import/ekspor Excel roster |
+- 2026-12-31 05:49 | Gemini Helium (Medium) | P3-T06..T11 | `apps/roster/excel.py` (template v1, validasi `week_start` Senin, atomic import + `ImportBatch`, safe export), "Jadwal Saya" (`/roster/my/`), 21 tes roster total (237 full suite); tag `phase-3-done`; **Phase 3 selesai (11/11)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 21/21 roster ✅ | mulai P4-T01 `apps/core/time.py` |

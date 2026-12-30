@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Roster by Shift" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Roster by Shift" %}</h1>
+      <p class="font-mono text-sm text-base-content/70">{{ target_date|date:"l, d M Y" }}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'roster_shift_view' %}?date={{ prev_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Previous day' %}">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+        <span class="hidden sm:inline">{% trans "Prev" %}</span>
+      </a>
+      <form method="get" class="flex items-center gap-1">
+        <input type="date" name="date" value="{{ target_date|date:'Y-m-d' }}" class="input input-bordered input-sm min-h-11 font-mono" aria-label="{% trans 'Date' %}">
+        <button type="submit" class="btn btn-outline btn-sm min-h-11">{% trans "Go" %}</button>
+      </form>
+      <a href="{% url 'roster_shift_view' %}?date={{ next_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Next day' %}">
+        <span class="hidden sm:inline">{% trans "Next" %}</span>
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
+      </a>
+      <a href="{% url 'roster_grid' %}?week={{ week_start|date:'Y-m-d' }}" class="btn btn-secondary btn-sm min-h-11 gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar"></use></svg>
+        {% trans "Weekly grid" %}
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    {% for panel in panels %}
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-3 p-4">
+          <div class="flex items-center justify-between border-b border-base-300 pb-2">
+            <div>
+              <h2 class="text-lg font-semibold">{{ panel.shift.code }} &middot; {{ panel.shift.name }}</h2>
+              <p class="font-mono text-xs text-base-content/60">
+                {{ panel.shift.start_time|time:"H:i" }}&ndash;{{ panel.shift.end_time|time:"H:i" }}
+              </p>
+            </div>
+            <span class="badge badge-primary font-mono">{{ panel.items|length }}</span>
+          </div>
+
+          {% if panel.items %}
+            <ul class="space-y-2">
+              {% for item in panel.items %}
+                <li class="rounded-xl border border-base-300 bg-base-200/40 p-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="font-medium">{{ item.personnel.name }}</div>
+                      <div class="font-mono text-xs text-base-content/60">{{ item.personnel.code }} &middot; {{ item.personnel.get_type_display }}</div>
+                    </div>
+                    {% if can_edit %}
+                      <form method="post" action="{% url 'roster_shift_remove' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="date" value="{{ target_date|date:'Y-m-d' }}">
+                        <input type="hidden" name="personnel_id" value="{{ item.personnel.pk }}">
+                        <button type="submit" class="btn btn-ghost btn-xs min-h-11 text-error" aria-label="{% trans 'Remove' %} {{ item.personnel.name }}">
+                          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>
+                        </button>
+                      </form>
+                    {% endif %}
+                  </div>
+
+                  {% if can_edit %}
+                    <form method="post" action="{% url 'roster_shift_replace' %}" class="mt-2 flex items-center gap-2">
+                      {% csrf_token %}
+                      <input type="hidden" name="date" value="{{ target_date|date:'Y-m-d' }}">
+                      <input type="hidden" name="shift" value="{{ panel.shift.code }}">
+                      <input type="hidden" name="old_personnel_id" value="{{ item.personnel.pk }}">
+                      <select name="new_personnel_id" class="select select-bordered select-xs min-h-11 flex-1" aria-label="{% trans 'Replace' %} {{ item.personnel.name }}">
+                        <option value="">{% trans "Replace with…" %}</option>
+                        {% for candidate in all_personnel %}
+                          {% if candidate.pk != item.personnel.pk %}
+                            <option value="{{ candidate.pk }}">{{ candidate.name }} ({{ candidate.code }})</option>
+                          {% endif %}
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-outline btn-xs min-h-11">{% trans "Swap" %}</button>
+                    </form>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="py-6 text-center text-sm text-base-content/60">{% trans "No personnel assigned." %}</p>
+          {% endif %}
+
+          {% if can_edit %}
+            <form method="post" action="{% url 'roster_shift_assign' %}" class="mt-auto flex items-center gap-2 border-t border-base-300 pt-3">
+              {% csrf_token %}
+              <input type="hidden" name="date" value="{{ target_date|date:'Y-m-d' }}">
+              <input type="hidden" name="shift" value="{{ panel.shift.code }}">
+              <select name="personnel_id" required class="select select-bordered select-sm min-h-11 flex-1" aria-label="{% trans 'Add personnel to' %} {{ panel.shift.code }}">
+                <option value="">{% trans "Add personnel…" %}</option>
+                {% for candidate in all_personnel %}
+                  <option value="{{ candidate.pk }}">{{ candidate.name }} ({{ candidate.code }})</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm min-h-11 gap-1">
+                <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
+                {% trans "Add" %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+
+  <section class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-3 p-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold">{% trans "OFF / Unassigned" %}</h2>
+        <span class="badge font-mono">{{ off_people|length }}</span>
+      </div>
+      {% if off_people %}
+        <div class="flex flex-wrap gap-2">
+          {% for item in off_people %}
+            <span class="badge badge-outline gap-1 px-3 py-3 text-xs">
+              <span>{{ item.personnel.name }}</span>
+              <span class="font-mono text-base-content/50">{{ item.personnel.code }}</span>
+            </span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-sm text-base-content/60">{% trans "Everyone active is assigned to a shift." %}</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

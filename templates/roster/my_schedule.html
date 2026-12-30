@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "My Schedule" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "My Schedule" %}</h1>
+      <p class="font-mono text-sm text-base-content/70">
+        {{ week_start|date:"d M Y" }} &ndash; {{ week_end|date:"d M Y" }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'roster_my_schedule' %}?week={{ prev_week|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Previous week' %}">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+        <span class="hidden sm:inline">{% trans "Prev" %}</span>
+      </a>
+      <a href="{% url 'roster_my_schedule' %}" class="btn btn-outline btn-sm min-h-11">{% trans "This week" %}</a>
+      <a href="{% url 'roster_my_schedule' %}?week={{ next_week|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Next week' %}">
+        <span class="hidden sm:inline">{% trans "Next" %}</span>
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
+      </a>
+    </div>
+  </div>
+
+  {% if personnel %}
+    <div class="card border border-base-300 bg-base-100 shadow-sm">
+      <div class="card-body p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-semibold">{{ personnel.name }}</div>
+            <div class="font-mono text-xs text-base-content/60">{{ personnel.code }} &middot; {{ personnel.get_type_display }}</div>
+          </div>
+          {% if personnel.position %}
+            <span class="badge badge-outline">{{ personnel.position }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      {% for day in days %}
+        <div class="card border {% if day.is_today %}border-primary bg-primary/5{% else %}border-base-300 bg-base-100{% endif %} shadow-sm">
+          <div class="card-body flex-row items-center justify-between p-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold">{{ day.date|date:"l" }}</span>
+                {% if day.is_today %}
+                  <span class="badge badge-primary badge-xs">{% trans "Today" %}</span>
+                {% endif %}
+              </div>
+              <div class="font-mono text-xs text-base-content/60">{{ day.date|date:"d M Y" }}</div>
+            </div>
+
+            <div class="text-right">
+              <span class="badge badge-lg font-mono text-sm font-semibold {% if day.shift == 'OFF' %}badge-ghost{% else %}badge-primary{% endif %}">
+                {{ day.shift }}
+              </span>
+              {% if day.shift_meta %}
+                <div class="mt-1 font-mono text-xs text-base-content/70">
+                  {{ day.shift_meta.start_time|time:"H:i" }}&ndash;{{ day.shift_meta.end_time|time:"H:i" }}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border border-dashed border-base-300 bg-base-100">
+      <div class="card-body items-center py-12 text-center">
+        <p class="text-lg font-medium">{% trans "Your account is not linked to a personnel record yet." %}</p>
+        <p class="text-sm text-base-content/60">{% trans "Ask an administrator to link your user account to your personnel entry to view your shift schedule." %}</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
