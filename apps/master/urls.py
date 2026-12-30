@@ -21,4 +21,20 @@ urlpatterns = [
         views.ShiftUpdateView.as_view(),
         name="shift_update",
     ),
+    path("functional-locations/", views.FunctionalLocationListView.as_view(), name="floc_list"),
+    path(
+        "functional-locations/new/",
+        views.FunctionalLocationCreateView.as_view(),
+        name="floc_create",
+    ),
+    path(
+        "functional-locations/<int:pk>/edit/",
+        views.FunctionalLocationUpdateView.as_view(),
+        name="floc_update",
+    ),
+    path(
+        "functional-locations/<int:pk>/toggle-active/",
+        views.FunctionalLocationToggleActiveView.as_view(),
+        name="floc_toggle_active",
+    ),
 ]

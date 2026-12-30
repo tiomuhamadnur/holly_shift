@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 10 Nov 2026 10:05 |
+| Terakhir diperbarui | 25 Nov 2026 13:29 |
 | Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T04 (Functional Location) |
-| Selesai terakhir | P2-T03 Shift master + seed S1/S2/S3 (model, seed idempoten, list/edit + audit) |
-| Langkah berikutnya | P2-T04: baca `docs/BRD.md` FR-MD-04 + OI-09; konfirmasi hierarki parent opsional; model Functional Location + CRUD + tes |
-| Blocker | OI-17 (make/gettext tidak ada di host; Docker sudah aktif & terverifikasi); OI-09 (departemen hierarki) & OI-14 (host Zabbix) terbuka |
+| Task aktif | P2-T05 (Equipment, floc default opsional) |
+| Selesai terakhir | P2-T04 Functional Location: hierarki opsional via parent + validasi siklus, CRUD & toggle aktif lewat service/audit, list cari/filter/paginasi, migrasi `0003`, 13 tes baru |
+| Langkah berikutnya | P2-T05: baca `docs/BRD.md` FR-MD-03; model `Equipment` (kode, nama, kategori ops., functional location default ops., aktif) + CRUD + tes |
+| Blocker | OI-17 (`make`/gettext tidak ada, Docker daemon mati sesi ini → pakai `.venv`; `pytest-cov` belum ada di requirements meski `make test` memakai `--cov`); OI-09 (default hierarki diterapkan, konfirmasi PO pending) & OI-14 terbuka |
 | Model AI aktif | big-pickle (opencode, gratis) |
-| Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen: ruff ✅ · pytest 124 ✅ · check ✅ · makemigrations --check ✅ · i18n ✅ · pip-audit ✅ (0 vulnerabilities); Docker dev/prod ✅ |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01/T02/T03 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n tertunda (OI-17) |
+| Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`; worktree P2-T04 + `.opencode/opencode.json` belum di-commit) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen `.venv`: ruff ✅ · pytest 137 ✅ (tanpa `--cov`) · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · migrasi dev ✅ · pip-audit ✅ (0 vulnerabilities, 10 Nov 2026) |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T04 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
 
 ---
 
@@ -82,7 +82,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P2-T01 · M · Komponen daftar generik (cari, filter, paginasi, nonaktifkan) dipakai semua master · Ref: FR-MD-08 (`MasterListMixin` + `master_list.html`; Personel list dengan cari/filter tipe/status, paginasi 25, toggle aktif/nonaktif + audit; 11 tes)
 - [x] P2-T02 · M · Personel (Organik/TAD) CRUD · Ref: FR-MD-01 (`PersonnelForm` + create/edit views/templates; validasi kode unik, audit create/update, nonaktifkan tetap via list; 5 tes baru)
 - [x] P2-T03 · S · Shift master + seed S1/S2/S3 · Ref: FR-MD-02, BR-02 (model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1 06-15/S2 14-23/S3 22-07; list/edit + audit, kode tetap; 9 tes)
-- [ ] P2-T04 · M · Functional Location (parent opsional) · Ref: FR-MD-04, OI-09
+- [x] P2-T04 · M · Functional Location (parent opsional) · Ref: FR-MD-04, OI-09 (`FunctionalLocation` + validasi siklus, CRUD/toggle + audit, list cari, 13 tes)
 - [ ] P2-T05 · M · Equipment (floc default opsional) · Ref: FR-MD-03
 - [ ] P2-T06 · S · Material master · Ref: FR-MD-05
 - [ ] P2-T07 · S · Tools master · Ref: FR-MD-06
@@ -173,7 +173,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-06 | Model gratis opencode & limit | Pilih di P0-T02 | Selesai — `big-pickle` gratis; limit publik tidak tersedia |
 | OI-07 | Lokasi backup di luar server | Bersama IT di P6 | Terbuka |
 | OI-08 | Default retensi 12/12/24 bulan | Usulan | Terbuka |
-| OI-09 | Floc datar/hierarki | Hierarki opsional | Terbuka |
+| OI-09 | Floc datar/hierarki | Hierarki opsional | Default diterapkan di P2-T04 via `parent` (PROTECT + validasi siklus); menunggu konfirmasi PO |
 | OI-10 | Catatan serah terima manual wajib? | Opsional | Terbuka |
 | OI-11 | "Realtime" = polling 15 dtk | Ya | Terbuka |
 | OI-12 | Pemilik hypercare | PO | Terbuka |
@@ -189,9 +189,7 @@ Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan We
 ## Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutnya`
 
-- 2026-11-09 | perencana | perencanaan | BRD, AGENTS, PROGRESS, skill, command, opencode.json dibuat | n/a | mulai P0-T01
-- 2026-11-09 | big-pickle | scaffold + P1-T01/T07/T08 | Django 5.2 LTS scaffold, Custom User, Role/Permission, seed_roles, permission mixin; 16 tes | ruff ✅ · pytest 16 ✅ · makemigrations --check ✅ | lanjut P1-T02
-- 2026-11-09 | big-pickle | P1-T02/T03/T04/T12 | auth email/username, password lifecycle, lockout, AuditLog + integrasi auth; 44 tes | ruff ✅ · pytest 44 ✅ · makemigrations --check ✅ | lanjut P1-T05/T06
+- 2026-11-09 | perencana + big-pickle | ringkasan perencanaan & P1 awal | BRD/AGENTS/PROGRESS/skill dibuat; scaffold Django 5.2, Custom User, Role/Permission, seed_roles, auth email/username, lockout, AuditLog; 44 tes | ruff ✅ · pytest 44 ✅ · makemigrations --check ✅ | lanjut P1-T05/T06
 - 2026-11-09 | big-pickle | P1-T05/T06 | profil (foto 256px, bahasa, tema) + middleware bahasa + kompresi gambar; 55 tes | ruff ✅ · pytest 55 ✅ · makemigrations --check ✅ | lanjut P1-T09/T10
 - 2026-11-09 | big-pickle | P1-T09 | UI role CRUD + matriks permission + audit; 64 tes | ruff ✅ · pytest 64 ✅ · makemigrations --check ✅ | lanjut P1-T10/T11
 - 2026-11-09 | big-pickle | P1-T10/T11 | UI user (create/edit/reset, tanpa hard-delete) + Super Admin floor + flag role; 76 tes | ruff ✅ · pytest 76 ✅ · makemigrations --check ✅ | lanjut P1-T13
@@ -211,3 +209,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 03:05 | big-pickle | P2-T01 | `MasterListMixin` + template daftar generik; Personel list (cari/filter tipe/status, paginasi, toggle aktif/nonaktif via POST + audit); nav Personel; 11 tes baru | ruff ✅ · pytest 110 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T02 Personel CRUD
 - 2026-11-10 03:25 | big-pickle | P2-T02 | CRUD Personel: form create/edit, validasi kode unik, audit create/update, tombol edit/nonaktifkan di list; 5 tes baru | ruff ✅ · pytest 115 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T03 Shift master + seed
 - 2026-11-10 10:05 | big-pickle | P2-T03 | model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1/S2/S3 (editan dipertahankan); list/edit + audit, kode tetap; migrasi dev + seed diterapkan; 9 tes baru | ruff ✅ · pytest 124 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ · dev migrate/seed ✅ | P2-T04 Functional Location (OI-09)
+- 2026-11-25 13:29 | big-pickle | P2-T04 | Functional Location hierarki opsional: model + validasi self/cycle, CRUD & toggle aktif via service + audit, list cari/paginasi, migrasi `0003` diterapkan, nav, 13 tes baru | ruff ✅ · pytest 137 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ · graphify update ✅ | P2-T05 Equipment (floc default opsional); commit menunggu izin |

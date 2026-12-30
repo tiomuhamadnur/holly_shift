@@ -4,9 +4,11 @@ from django.db import transaction
 from apps.audit.models import AuditLog
 from apps.audit.services import record
 
-from .models import Personnel, Shift
+from .models import FunctionalLocation, Personnel, Shift
 
 SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "is_active")
+FLOC_FIELDS = ("code", "name", "parent", "is_active")
+FLOC_SNAPSHOT_FIELDS = ("code", "name", "parent_id", "is_active")
 SHIFT_SNAPSHOT_FIELDS = (
     "code",
     "name",
@@ -28,6 +30,10 @@ def _shift_snapshot(shift: Shift) -> dict:
         if data[field] is not None:
             data[field] = data[field].isoformat()
     return data
+
+
+def _floc_snapshot(floc: FunctionalLocation) -> dict:
+    return {field: getattr(floc, field) for field in FLOC_SNAPSHOT_FIELDS}
 
 
 @transaction.atomic
@@ -63,6 +69,65 @@ def update_personnel(personnel: Personnel, *, data: dict, actor=None, request=No
         request=request,
     )
     return personnel
+
+
+@transaction.atomic
+def create_functional_location(
+    *, data: dict, actor=None, request=None
+) -> FunctionalLocation:
+    """Create a functional location and write an audit entry."""
+    floc = FunctionalLocation.objects.create(**{field: data[field] for field in FLOC_FIELDS})
+    record(
+        actor,
+        AuditLog.Action.CREATE,
+        "FunctionalLocation",
+        floc.pk,
+        after=_floc_snapshot(floc),
+        request=request,
+    )
+    return floc
+
+
+@transaction.atomic
+def update_functional_location(
+    floc: FunctionalLocation, *, data: dict, actor=None, request=None
+) -> FunctionalLocation:
+    """Update a functional location and write before/after audit values."""
+    original = FunctionalLocation.objects.get(pk=floc.pk)
+    before = _floc_snapshot(original)
+    for field in FLOC_FIELDS:
+        setattr(floc, field, data[field])
+    floc.save()
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "FunctionalLocation",
+        floc.pk,
+        before=before,
+        after=_floc_snapshot(floc),
+        request=request,
+    )
+    return floc
+
+
+@transaction.atomic
+def set_functional_location_active(
+    floc: FunctionalLocation, is_active: bool, *, actor=None, request=None
+) -> FunctionalLocation:
+    """Activate or deactivate a functional location and write an audit entry."""
+    before = {"is_active": FunctionalLocation.objects.get(pk=floc.pk).is_active}
+    floc.is_active = is_active
+    floc.save(update_fields=["is_active", "updated_at"])
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "FunctionalLocation",
+        floc.pk,
+        before=before,
+        after={"is_active": floc.is_active},
+        request=request,
+    )
+    return floc
 
 
 @transaction.atomic

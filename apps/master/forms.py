@@ -1,8 +1,8 @@
-"""Personnel and shift forms (FR-MD-01, FR-MD-02)."""
+"""Personnel, shift and functional-location forms (FR-MD-01, -02, -04)."""
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import Personnel, Shift
+from .models import FunctionalLocation, Personnel, Shift
 
 
 class PersonnelForm(forms.ModelForm):
@@ -72,3 +72,23 @@ class ShiftForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.instance.pk:
             self.fields["code"].disabled = True
+
+
+class FunctionalLocationForm(forms.ModelForm):
+    class Meta:
+        model = FunctionalLocation
+        fields = ["code", "name", "parent", "is_active"]
+        labels = {
+            "code": _("Code"),
+            "name": _("Name"),
+            "parent": _("Parent"),
+            "is_active": _("Active"),
+        }
+        widgets = {
+            "code": forms.TextInput(
+                attrs={"class": "input input-bordered w-full", "autocomplete": "off"}
+            ),
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "parent": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
+        }

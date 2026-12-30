@@ -60,3 +60,44 @@ class Shift(models.Model):
             raise ValidationError(
                 {"end_time": _("A shift must end after it starts unless it spans midnight.")}
             )
+
+
+class FunctionalLocation(models.Model):
+    """A functional location, optionally nested under a parent (FR-MD-04, OI-09)."""
+
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=150)
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="children",
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["code"]
+        verbose_name_plural = "functional locations"
+
+    def __str__(self) -> str:
+        return f"{self.code} - {self.name}"
+
+    def clean(self):
+        super().clean()
+        if self.parent_id is None:
+            return
+        if self.pk and self.parent_id == self.pk:
+            raise ValidationError({"parent": _("A functional location cannot be its own parent.")})
+
+        seen = set()
+        ancestor = self.parent
+        while ancestor is not None:
+            if ancestor.pk == self.pk:
+                raise ValidationError({"parent": _("Parent would create a cycle.")})
+            if ancestor.pk in seen:
+                break
+            seen.add(ancestor.pk)
+            ancestor = ancestor.parent
