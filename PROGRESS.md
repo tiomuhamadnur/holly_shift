@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 04:42 |
+| Terakhir diperbarui | 31 Des 2026 05:06 |
 | Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T08 (Template Pekerjaan + daftar material & tools default) |
-| Selesai terakhir | P2-T04 (`c905ebf`), P2-T05 Equipment (`a59e9c7`), P2-T06 Material (`feb9587`), P2-T07 Tools (`614cb78`) — migrasi `0003..0006`, nav, audit, 27 tes baru |
-| Langkah berikutnya | P2-T08: baca `docs/BRD.md` FR-MD-07; model `JobTemplate` + daftar material & tools default (qty) + CRUD + tes |
-| Blocker | OI-17 (`make`/gettext tidak ada, Docker daemon mati sesi ini → pakai `.venv`; `pytest-cov` belum ada di requirements meski `make test` memakai `--cov`); OI-09 (default hierarki diterapkan, konfirmasi PO pending) & OI-14 terbuka |
+| Task aktif | P2-T11 (Laporan error import: sheet/baris/kolom/nilai/alasan, i18n, unduh) |
+| Selesai terakhir | P2-T08 JobTemplate (`20efdcf`, `0007`, 6 tes), P2-T09 BR-12 (`86ed4a3`, 4 tes), P2-T10 Framework import Excel (`apps/importer/{specs,services}.py`, `openpyxl==3.1.5`, 11 tes lulus via Docker) |
+| Langkah berikutnya | P2-T11: laporan error import terjemahan (layar + unduh `.xlsx`/`.csv`) |
+| Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
 | Model AI aktif | Gemini Helium (Medium) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen `.venv`: ruff ✅ · pytest 164 ✅ (tanpa `--cov`) · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · migrasi dev ✅ · pip-audit ✅ (0 vulnerabilities, 10 Nov 2026) |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T07 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **185 ✅** (tanpa `--cov`) |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T10 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
 
 ---
 
@@ -86,9 +86,9 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P2-T05 · M · Equipment (floc default opsional) · Ref: FR-MD-03 (`Equipment` + kategori/default_location ops., CRUD/toggle + audit, list cari/paginasi, migrasi `0004`, 11 tes)
 - [x] P2-T06 · S · Material master · Ref: FR-MD-05 (`Material` kode/nama/satuan/aktif, CRUD/toggle + audit, list cari/paginasi, migrasi `0005`, 8 tes)
 - [x] P2-T07 · S · Tools master · Ref: FR-MD-06 (`Tool` kode/nama/satuan/aktif, CRUD/toggle + audit, list cari/paginasi, migrasi `0006`, 8 tes)
-- [ ] P2-T08 · M · Template Pekerjaan + daftar material & tools default (qty) · Ref: FR-MD-07
-- [ ] P2-T09 · S · Aturan nonaktif vs hapus, kode unik, tampil di data lama · Ref: BR-12
-- [ ] P2-T10 · L→pecah · Framework import: generator template baku (petunjuk, dropdown, versi), parser openpyxl, validasi, commit atomik · Ref: FR-IMP-01, -03
+- [x] P2-T08 · M · Template Pekerjaan + daftar material & tools default (qty) · Ref: FR-MD-07 (`JobTemplate`, `JobTemplateMaterial`, `JobTemplateTool`, inline formset + audit, migrasi `0007`, 6 tes)
+- [x] P2-T09 · S · Aturan nonaktif vs hapus, kode unik, tampil di data lama · Ref: BR-12 (`_active_plus_current` di semua form master FK, uji `ProtectedError`, 4 tes)
+- [x] P2-T10 · L→pecah · Framework import: generator template baku (petunjuk, dropdown, versi), parser openpyxl, validasi, commit atomik · Ref: FR-IMP-01, -03 (`apps/importer/{specs,services}.py`, `openpyxl==3.1.5`, 11 tes lulus via Docker)
 - [ ] P2-T11 · M · Laporan error (sheet/baris/kolom/nilai/alasan, i18n, unduh) · Ref: FR-IMP-04
 - [ ] P2-T12 · S · Batas ukuran/baris, hanya xlsx, sanitasi formula injection · Ref: FR-IMP-05, -06
 - [ ] P2-T13 · S · Riwayat import (ImportBatch) + audit · Ref: FR-IMP-07
@@ -184,7 +184,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 | OI-17 | Host dev tidak punya `make` & gettext (`msgfmt`); Docker sudah aktif & terverifikasi 10 Nov 2026 | pip-audit sudah dipasang di venv; Makefile/gettext menunggu tooling | **Blocker ekstraksi .po & `make check`; Docker tidak lagi blocker** |
 
 ## Decision Log (ringkas; lengkap di BRD §22)
-Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline · theme DaisyUI kustom `holly` (gelap, default) + `holly-light`, accent oranye untuk status Terbawa; status: Belum=neutral, Sedang=primary, Selesai=success, Pending=warning, Batal=error, Terbawa=accent · katalog komponen hanya aktif saat `DEBUG` (404 di prod) · graphify 0.9.31: skill + plugin opencode + section AGENTS + post-commit/post-checkout hook; graf dibangun code-only (tanpa LLM), `graph.json` di-commit, `.graphify_root`/cache/graph.html/snapshot tanggal di-ignore · Phase 0 ditutup dan di-tag `phase-0-done`; build/up Docker dev & prod terverifikasi 10 Nov 2026 (prod: gunicorn+uvicorn, nginx, scheduler cron; perbaikan: port/command dev dipindah ke override dev, direktori static/media dimiliki `app`) · kode shift tetap S1/S2/S3 (read-only di UI) agar seed idempoten dan nilai roster stabil; nama/jam/urutan/lintas hari tetap dapat diubah.
+Django + PostgreSQL + HTMX + Tailwind + Docker · Redis + SSE realtime (bukan WebSocket), dashboard publik/share link + embed Zabbix (DEC-22) · role–permission many-to-many, satu user satu role · hari operasional mulai di Shift 1 · tidak ada fase 2 · opencode gratis + graphify · IT menyetujui IP statis & subdomain lokal · `pip-audit==2.10.1` ditambahkan ke dev requirements untuk audit dependensi per fase · `gunicorn==26.2.0` + `uvicorn[standard]==0.54.0` (Gunicorn + UvicornWorker, ASGI untuk SSE sesuai BRD §13) · scheduler prod memakai Debian `cron` dalam container (bukan supercronic); env container diekspor ke `/app/.env.cron` agar job punya `POSTGRES_*`/`SECRET_KEY` · frontend: Tailwind CSS 4.3.5 standalone + daisyUI 5.7.50 (`tools/daisyui.mjs`, bukan npm), font Inter/JetBrains Mono dari @fontsource 5.3.0, ikon Lucide 1.70.0 sprite — semua di-commit dan self-hosted; `static/css/app.css` ikut di-commit agar runtime offline · theme DaisyUI kustom `holly` (gelap, default) + `holly-light`, accent oranye untuk status Terbawa; status: Belum=neutral, Sedang=primary, Selesai=success, Pending=warning, Batal=error, Terbawa=accent · katalog komponen hanya aktif saat `DEBUG` (404 di prod) · graphify 0.9.31: skill + plugin opencode + section AGENTS + post-commit/post-checkout hook; graf dibangun code-only (tanpa LLM), `graph.json` di-commit, `.graphify_root`/cache/graph.html/snapshot tanggal di-ignore · Phase 0 ditutup dan di-tag `phase-0-done`; build/up Docker dev & prod terverifikasi 10 Nov 2026 (prod: gunicorn+uvicorn, nginx, scheduler cron; perbaikan: port/command dev dipindah ke override dev, direktori static/media dimiliki `app`) · kode shift tetap S1/S2/S3 (read-only di UI) agar seed idempoten dan nilai roster stabil; nama/jam/urutan/lintas hari tetap dapat diubah · `openpyxl==3.1.5` ditambahkan ke `requirements/base.txt` untuk generator/parser Excel (P2-T10).
 
 ## Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutnya`
@@ -210,4 +210,5 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 03:25 | big-pickle | P2-T02 | CRUD Personel: form create/edit, validasi kode unik, audit create/update, tombol edit/nonaktifkan di list; 5 tes baru | ruff ✅ · pytest 115 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T03 Shift master + seed
 - 2026-11-10 10:05 | big-pickle | P2-T03 | model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1/S2/S3 (editan dipertahankan); list/edit + audit, kode tetap; migrasi dev + seed diterapkan; 9 tes baru | ruff ✅ · pytest 124 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ · dev migrate/seed ✅ | P2-T04 Functional Location (OI-09)
 - 2026-11-25 13:29 | big-pickle | P2-T04 | Functional Location hierarki opsional: model + validasi self/cycle, CRUD & toggle aktif via service + audit, list cari/paginasi, migrasi `0003` diterapkan, nav, 13 tes baru | ruff ✅ · pytest 137 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ · graphify update ✅ | P2-T05 Equipment (floc default opsional); commit menunggu izin
-- 2026-12-31 04:42 | Gemini Helium (Medium) | P2-T04 commit + P2-T05..T07 | commit P2-T04 (`c905ebf`); Equipment (`a59e9c7`, `0004`, 11 tes), Material (`feb9587`, `0005`, 8 tes), Tools (`614cb78`, `0006`, 8 tes); nav & audit lengkap | ruff ✅ · pytest 164 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ | P2-T08 Template Pekerjaan (FR-MD-07) |
+- 2026-12-31 04:42 | Gemini Helium (Medium) | P2-T04 commit + P2-T05..T07 | commit P2-T04 (`c905ebf`); Equipment (`a59e9c7`, `0004`, 11 tes), Material (`feb9587`, `0005`, 8 tes), Tools (`614cb78`, `0006`, 8 tes); nav & audit lengkap | ruff ✅ · pytest 164 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ | P2-T08 Template Pekerjaan (FR-MD-07)
+- 2026-12-31 05:26 | Gemini Helium (Medium) | P2-T08..T10 | JobTemplate (`20efdcf`, `0007`, 6 tes); BR-12 (`86ed4a3`, 4 tes); P2-T10 framework import Excel (`apps/importer/{specs,services}.py`, `openpyxl==3.1.5`, 11 tes via Docker) | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 185 ✅ | P2-T11 laporan error import (FR-IMP-04) |
