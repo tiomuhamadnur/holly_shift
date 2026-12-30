@@ -1,12 +1,18 @@
 """Import history and error-report download views (FR-IMP-04, -07)."""
-from django.shortcuts import get_object_or_404
+from django.contrib import messages
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import DetailView, ListView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 
+from .exporters import MASTER_EXPORTERS, export_master_response
+from .master_importers import MASTER_IMPORTERS, import_master_workbook
 from .models import ImportBatch
 from .reports import error_report_response
+from .services import generate_template_workbook
 
 
 class ImportBatchListView(PermissionRequiredMixin, ListView):
@@ -52,3 +58,79 @@ class ImportBatchErrorDownloadView(PermissionRequiredMixin, View):
         fmt = request.GET.get("format", "xlsx")
         stem = f"import-errors-{batch.pk}"
         return error_report_response(batch.error_items(), fmt=fmt, filename_stem=stem)
+
+
+class MasterImportView(PermissionRequiredMixin, View):
+    permission_required = "master.import"
+    template_name = "importer/master_import.html"
+
+    def get(self, request):
+        items = [
+            {
+                "key": key,
+                "title": importer.spec.title,
+                "version": importer.spec.version,
+                "sheets": [s.name for s in importer.spec.sheets],
+            }
+            for key, importer in MASTER_IMPORTERS.items()
+        ]
+        return render(request, self.template_name, {"importers": items})
+
+
+class MasterTemplateDownloadView(PermissionRequiredMixin, View):
+    permission_required = "master.import"
+
+    def get(self, request, key):
+        importer = MASTER_IMPORTERS.get(key)
+        if importer is None:
+            raise Http404("Unknown import template")
+        stream = generate_template_workbook(importer.spec)
+        response = HttpResponse(
+            stream.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = (
+            f'attachment; filename="{key}-template-{importer.spec.version}.xlsx"'
+        )
+        return response
+
+
+class MasterImportUploadView(PermissionRequiredMixin, View):
+    permission_required = "master.import"
+
+    def post(self, request, key):
+        if key not in MASTER_IMPORTERS:
+            raise Http404("Unknown import template")
+        uploaded = request.FILES.get("file")
+        if uploaded is None:
+            messages.error(request, _("Please choose an .xlsx file to upload."))
+            return redirect("master_import")
+
+        result, batch = import_master_workbook(
+            key,
+            uploaded,
+            filename=uploaded.name,
+            actor=request.user,
+            request=request,
+        )
+        if result.ok:
+            messages.success(
+                request,
+                _("Imported %(count)s row(s) successfully.") % {"count": result.total_rows},
+            )
+        else:
+            messages.error(
+                request,
+                _("Import rejected with %(count)s error(s). Nothing was saved.")
+                % {"count": len(result.errors)},
+            )
+        return redirect("import_batch_detail", pk=batch.pk)
+
+
+class MasterExportView(PermissionRequiredMixin, View):
+    permission_required = "master.view"
+
+    def get(self, request, key):
+        if key not in MASTER_EXPORTERS:
+            raise Http404("Unknown master export")
+        return export_master_response(key)

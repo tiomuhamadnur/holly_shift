@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Import master data" %} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">{% trans "Import & export master data" %}</h1>
+      <p class="text-sm text-base-content/70">
+        {% trans "Download the standard Excel template first. One invalid row rejects the entire file." %}
+      </p>
+    </div>
+    <a href="{% url 'import_batch_list' %}" class="btn btn-ghost btn-sm">
+      {% trans "Import history" %}
+    </a>
+  </header>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    {% for item in importers %}
+      <section class="glass-card space-y-3 p-5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold">{{ item.title }}</h2>
+            <p class="text-xs text-base-content/60">
+              {% trans "Version" %}: <span class="font-mono">{{ item.version }}</span> ·
+              {% trans "Sheets" %}: <span class="font-mono">{{ item.sheets|join:", " }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <a href="{% url 'master_template_download' item.key %}" class="btn btn-outline btn-sm">
+            {% trans "Download template" %}
+          </a>
+          <a href="{% url 'master_export' item.key %}" class="btn btn-ghost btn-sm">
+            {% trans "Export current data" %}
+          </a>
+        </div>
+
+        <form
+          method="post"
+          action="{% url 'master_import_upload' item.key %}"
+          enctype="multipart/form-data"
+          class="flex flex-wrap items-center gap-2 border-t border-base-300 pt-3"
+        >
+          {% csrf_token %}
+          <input
+            type="file"
+            name="file"
+            accept=".xlsx"
+            required
+            class="file-input file-input-bordered file-input-sm max-w-xs flex-1"
+          >
+          <button type="submit" class="btn btn-primary btn-sm">{% trans "Upload" %}</button>
+        </form>
+      </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

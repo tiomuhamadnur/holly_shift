@@ -12,6 +12,9 @@
         {% trans "Track every Excel import attempt, row counts, and validation errors." %}
       </p>
     </div>
+    <a href="{% url 'master_import' %}" class="btn btn-primary btn-sm">
+      {% trans "Import master data" %}
+    </a>
   </header>
 
   <form method="get" class="glass-card flex flex-wrap items-end gap-3 p-4">
