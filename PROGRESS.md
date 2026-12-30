@@ -9,15 +9,15 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 05:34 |
-| Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T16 (Tes fase 2 + target coverage `master` & `importer` ≥ 85%) |
-| Selesai terakhir | P2-T14 import 6 master + template pekerjaan 3 sheet (`master_importers.py`, UI upload/download template), P2-T15 ekspor Excel master (`exporters.py`, sanitasi formula), 7 tes integrasi |
-| Langkah berikutnya | P2-T16: jalankan coverage `master` & `importer` (target ≥ 85%), tambah edge-case bila kurang; lanjut P2-T17 (`ASK` baseline PO) → P2-T18 tag `phase-2-done` |
-| Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
+| Terakhir diperbarui | 31 Des 2026 05:36 |
+| Phase aktif | **P2 — Master data + framework import Excel** (16/18 selesai; tinggal P2-T17 `ASK` PO & P2-T18 tag `phase-2-done`) |
+| Task aktif | P2-T17 (Ukur baseline waktu penyusunan roster/jadwal saat ini — **ASK PO**) |
+| Selesai terakhir | P2-T16 tes & coverage `master`/`importer` (**94%**, 216 passed; target ≥ 85%) |
+| Langkah berikutnya | Konfirmasi jawaban PO untuk P2-T17 (`OI-01`, baseline waktu susun roster/jadwal), lalu jalankan P2-T18 tag `phase-2-done` dan masuk Phase 3 (Roster) |
+| Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%`; **P2-T17 menunggu input PO (`OI-01`)** |
 | Model AI aktif | Gemini Helium (Medium) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **214 ✅** (tanpa `--cov`) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **216 ✅** · coverage `master`+`importer` **94%** |
 | Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T10 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
 
 ---
@@ -94,7 +94,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P2-T13 · S · Riwayat import (ImportBatch) + audit · Ref: FR-IMP-07 (`ImportBatch` `importer/0001`, `record_import_batch` + `AuditLog.Action.IMPORT`, list/detail/download views, nav, 3 tes)
 - [x] P2-T14 · M · Import untuk 6 master + template pekerjaan (3 sheet) · Ref: FR-IMP-02 (`apps/importer/master_importers.py`, UI `/import/master/`, download template & upload atomik)
 - [x] P2-T15 · S · Ekspor Excel master · Ref: FR-MD-08 (`apps/importer/exporters.py`, endpoint `/import/master/<key>/export/`, sanitasi formula injection)
-- [ ] P2-T16 · M · Tes fase 2 (termasuk semua jenis error import) · AC: coverage `master` & `importer` ≥ 85%
+- [x] P2-T16 · M · Tes fase 2 (termasuk semua jenis error import) · AC: coverage `master` & `importer` ≥ 85% (total `master`+`importer` **94%**, 216 tes lulus via Docker)
 - [ ] P2-T17 · S · Ukur baseline waktu penyusunan roster/jadwal saat ini (tanya PO) · Ref: OI-01, G1 · **ASK**
 - [ ] P2-T18 · S · Tag `phase-2-done`
 
@@ -213,4 +213,5 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-12-31 04:42 | Gemini Helium (Medium) | P2-T04 commit + P2-T05..T07 | commit P2-T04 (`c905ebf`); Equipment (`a59e9c7`, `0004`, 11 tes), Material (`feb9587`, `0005`, 8 tes), Tools (`614cb78`, `0006`, 8 tes); nav & audit lengkap | ruff ✅ · pytest 164 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ | P2-T08 Template Pekerjaan (FR-MD-07)
 - 2026-12-31 05:26 | Gemini Helium (Medium) | P2-T08..T10 | JobTemplate (`20efdcf`, `0007`, 6 tes); BR-12 (`86ed4a3`, 4 tes); P2-T10 framework import Excel (`apps/importer/{specs,services}.py`, `openpyxl==3.1.5`, 11 tes via Docker) | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 185 ✅ | P2-T11 laporan error import (FR-IMP-04)
 - 2026-12-31 05:30 | Gemini Helium (Medium) | P2-T11..T13 | laporan error xlsx/csv (`reports.py`, 3 tes); batas baris `core/0002` + sanitasi `\t`/`\r` (16 tes); `ImportBatch` `importer/0001` + audit + history/detail/download views (3 tes) | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 207 ✅ | P2-T14 import 6 master + template pekerjaan (3 sheet)
-- 2026-12-31 05:34 | Gemini Helium (Medium) | P2-T14..T15 | import 6 master + template pekerjaan 3 sheet (`master_importers.py`, UI `/import/master/`); ekspor Excel master (`exporters.py`, sanitasi formula); 7 tes integrasi | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 214 ✅ | P2-T16 coverage `master`/`importer` ≥ 85% |
+- 2026-12-31 05:34 | Gemini Helium (Medium) | P2-T14..T15 | import 6 master + template pekerjaan 3 sheet (`master_importers.py`, UI `/import/master/`); ekspor Excel master (`exporters.py`, sanitasi formula); 7 tes integrasi | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 214 ✅ | P2-T16 coverage `master`/`importer` ≥ 85%
+- 2026-12-31 05:36 | Gemini Helium (Medium) | P2-T16 | tambah tes upload view & semua exporter; coverage `master`+`importer` **94%** (exporters 100%, reports 100%, views 94%, forms 100%) | Docker: ruff ✅ · pytest 216 ✅ · coverage 94% ✅ | P2-T17 (`ASK` PO OI-01) → P2-T18 tag `phase-2-done` |

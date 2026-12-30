@@ -232,3 +232,58 @@ def test_master_import_and_export_views_permissions(client):
     client.force_login(importer)
     assert client.get(reverse("master_import")).status_code == 200
     assert client.get(reverse("master_template_download", args=["material"])).status_code == 200
+
+
+@pytest.mark.django_db
+def test_master_import_upload_view_success_and_failure(client):
+    importer = User.objects.create_user(
+        username="upload-importer",
+        password="S3cretPass!",
+        role=_make_role("upload-importer", "master.view", "master.import"),
+    )
+    client.force_login(importer)
+
+    # Missing file redirects back to hub.
+    empty_resp = client.post(reverse("master_import_upload", args=["material"]))
+    assert empty_resp.status_code == 302
+    assert reverse("master_import") in empty_resp["Location"]
+
+    # Valid upload commits and redirects to batch detail.
+    good_buf = _make_workbook(
+        "material",
+        {"material": [["MAT-U1", "Tape", "roll", "YES"]]},
+    )
+    good_resp = client.post(
+        reverse("master_import_upload", args=["material"]),
+        {"file": good_buf},
+    )
+    assert good_resp.status_code == 302
+    assert Material.objects.filter(code="MAT-U1").exists()
+
+    # Invalid upload redirects to batch detail and saves nothing new.
+    bad_buf = _make_workbook(
+        "material",
+        {"material": [["MAT-U1", "Dup", "roll", "YES"]]},
+    )
+    bad_resp = client.post(
+        reverse("master_import_upload", args=["material"]),
+        {"file": bad_buf},
+    )
+    assert bad_resp.status_code == 302
+    assert Material.objects.filter(code="MAT-U1").count() == 1
+
+
+@pytest.mark.django_db
+def test_export_all_remaining_master_keys():
+    Shift.objects.create(
+        code="S1", name="Shift 1", start_time=time(6, 0), end_time=time(15, 0), order=1
+    )
+    floc = FunctionalLocation.objects.create(code="FL-X", name="Area")
+    Equipment.objects.create(code="EQ-X", name="Fan", default_location=floc)
+    Material.objects.create(code="M-X", name="Cable", unit="m")
+    Tool.objects.create(code="T-X", name="Pliers", unit="pcs")
+
+    for key in ("shift", "floc", "equipment", "material", "tool"):
+        wb = load_workbook(export_master_workbook(key))
+        assert key in wb.sheetnames
+        assert wb[key].max_row >= 2
