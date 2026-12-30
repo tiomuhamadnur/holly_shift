@@ -10,11 +10,18 @@ from django.views import View
 
 from apps.accounts.permissions import PermissionRequiredMixin
 from apps.audit.services import record
-from apps.master.models import JobTemplate
+from apps.master.models import Equipment, FunctionalLocation, JobTemplate, Personnel, Shift
 from apps.roster.services import parse_date_param, today_jakarta
 
+from .carry_over import (
+    compute_completion_percent,
+    reactivate_pending_job,
+    search_jobs,
+    update_handover_note,
+)
+from .excel import generate_job_template, import_jobs_xlsx
 from .forms import JobForm, JobMaterialAddForm, JobStatusForm, JobToolAddForm
-from .models import Attachment, Job, JobMaterial, JobTool
+from .models import Attachment, Job, JobCarryOver, JobMaterial, JobTool
 from .services import (
     ALLOWED_TRANSITIONS,
     JobConflictError,
@@ -55,6 +62,7 @@ class JobPlanningView(PermissionRequiredMixin, View):
         target_date = parse_date_param(request.GET.get("date"))
         context = get_planning_data(target_date, mode=mode)
         context["can_create"] = _has_perm(request.user, "job.create")
+        context["can_import"] = _has_perm(request.user, "job.import")
         return render(request, self.template_name, context)
 
 
@@ -134,6 +142,8 @@ class JobDetailView(PermissionRequiredMixin, View):
                 "material_items__material",
                 "tool_items__tool",
                 "status_events__changed_by",
+                "carry_overs__from_shift",
+                "carry_overs__to_shift",
             ),
             pk=pk,
         )
@@ -349,4 +359,142 @@ class JobAttachmentView(PermissionRequiredMixin, View):
         raw = base64.b64decode(attachment.payload_b64)
         response = HttpResponse(raw, content_type=attachment.content_type)
         response["Cache-Control"] = "private, max-age=3600"
+        return response
+
+
+class JobHandoverNoteView(PermissionRequiredMixin, View):
+    """Update optional manual handover note on a carry-over record (BR-04)."""
+
+    permission_required = "job.edit"
+
+    def post(self, request, pk: int, carry_id: int):
+        carry = get_object_or_404(JobCarryOver, pk=carry_id, job_id=pk)
+        note = request.POST.get("manual_note", "")
+        update_handover_note(carry, note, request.user, request=request)
+        messages.success(request, _("Handover note saved."))
+        return redirect("job_detail", pk=pk)
+
+
+class PendingBacklogView(PermissionRequiredMixin, View):
+    """Pending job backlog with reactivation form (FR-JOB-08)."""
+
+    permission_required = "job.view"
+    template_name = "jobs/pending.html"
+
+    def get(self, request):
+        jobs = list(
+            Job.objects.filter(status=Job.Status.PENDING)
+            .select_related("shift", "equipment", "functional_location")
+            .prefetch_related("assignees__personnel")
+            .order_by("work_date", "number")
+        )
+        shifts = list(Shift.objects.filter(is_active=True).order_by("order"))
+        return render(
+            request,
+            self.template_name,
+            {
+                "jobs": jobs,
+                "shifts": shifts,
+                "today": today_jakarta(),
+                "can_reactivate": _has_perm(request.user, "job.status_update"),
+            },
+        )
+
+
+class JobReactivateView(PermissionRequiredMixin, View):
+    """Reactivate a Pending job onto a chosen date and shift (FR-JOB-08)."""
+
+    permission_required = "job.status_update"
+
+    def post(self, request, pk: int):
+        job = get_object_or_404(Job, pk=pk)
+        target_date = parse_date_param(request.POST.get("work_date"))
+        shift = get_object_or_404(Shift, pk=request.POST.get("shift"), is_active=True)
+        note = request.POST.get("note", "")
+        try:
+            reactivate_pending_job(
+                job, target_date, shift, request.user, note=note, request=request
+            )
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("job_pending_backlog")
+        messages.success(
+            request,
+            _("Job %(number)s reactivated to %(date)s %(shift)s.")
+            % {"number": job.number, "date": target_date.isoformat(), "shift": shift.code},
+        )
+        return redirect("job_detail", pk=job.pk)
+
+
+class JobSearchView(PermissionRequiredMixin, View):
+    """Filter and search jobs across dates, shifts, status, equipment, floc, staff."""
+
+    permission_required = "job.view"
+    template_name = "jobs/search.html"
+
+    def get(self, request):
+        jobs = search_jobs(request.GET)
+        return render(
+            request,
+            self.template_name,
+            {
+                "jobs": jobs,
+                "completion_pct": compute_completion_percent(jobs),
+                "params": request.GET,
+                "shifts": Shift.objects.filter(is_active=True).order_by("order"),
+                "statuses": Job.Status.choices,
+                "equipments": Equipment.objects.filter(is_active=True).order_by("code"),
+                "flocs": FunctionalLocation.objects.filter(is_active=True).order_by("code"),
+                "personnel_list": Personnel.objects.filter(is_active=True).order_by("name"),
+            },
+        )
+
+
+class JobImportView(PermissionRequiredMixin, View):
+    """Upload and atomically import a 3-sheet job Excel file (FR-JOB-11)."""
+
+    permission_required = "job.import"
+    template_name = "jobs/import.html"
+
+    def get(self, request):
+        return render(request, self.template_name, {"result": None, "batch": None})
+
+    def post(self, request):
+        uploaded = request.FILES.get("file")
+        if uploaded is None:
+            messages.error(request, _("Please choose an .xlsx file to upload."))
+            return render(request, self.template_name, {"result": None, "batch": None})
+
+        result, batch = import_jobs_xlsx(uploaded, request.user, request=request)
+        if result.ok:
+            messages.success(
+                request,
+                _("Imported %(jobs)d jobs, %(mats)d materials, %(tools)d tools.")
+                % {
+                    "jobs": result.counts.get("job", 0),
+                    "mats": result.counts.get("job_material", 0),
+                    "tools": result.counts.get("job_tool", 0),
+                },
+            )
+        else:
+            messages.error(
+                request,
+                _("Import rejected with %(count)d error(s). Nothing was saved.")
+                % {"count": len(result.errors)},
+            )
+        return render(request, self.template_name, {"result": result, "batch": batch})
+
+
+class JobImportTemplateView(PermissionRequiredMixin, View):
+    """Download the standard v1 3-sheet job Excel template (FR-JOB-11)."""
+
+    permission_required = "job.import"
+
+    def get(self, request):
+        stream = generate_job_template()
+        response = HttpResponse(
+            stream.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        response["Content-Disposition"] = 'attachment; filename="job-template-v1.xlsx"'
         return response

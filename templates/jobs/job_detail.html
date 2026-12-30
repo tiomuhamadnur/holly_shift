@@ -245,6 +245,33 @@
           </ol>
         </div>
       </section>
+
+      {% if job.carry_overs.all %}
+        <section class="card border border-warning/40 bg-base-100 shadow-sm">
+          <div class="card-body gap-3 p-4">
+            <h2 class="text-base font-semibold">{% trans "Carry-over & Handover Notes" %}</h2>
+            <ul class="space-y-3 text-sm">
+              {% for carry in job.carry_overs.all %}
+                <li class="rounded-lg border border-base-300 p-2.5">
+                  <div class="font-mono text-xs font-semibold">
+                    {{ carry.from_date|date:"d/m" }} {{ carry.from_shift.code }} &rarr; {{ carry.to_date|date:"d/m" }} {{ carry.to_shift.code }}
+                  </div>
+                  <p class="mt-1 text-xs text-base-content/70">{{ carry.auto_note }}</p>
+                  {% if can_edit %}
+                    <form method="post" action="{% url 'job_handover_note' job.pk carry.pk %}" class="mt-2 space-y-1.5">
+                      {% csrf_token %}
+                      <textarea name="manual_note" rows="2" placeholder="{% trans 'Optional handover note…' %}" class="textarea textarea-bordered textarea-xs w-full">{{ carry.manual_note }}</textarea>
+                      <button type="submit" class="btn btn-outline btn-xs min-h-11">{% trans "Save note" %}</button>
+                    </form>
+                  {% elif carry.manual_note %}
+                    <p class="mt-1 text-xs font-medium">{{ carry.manual_note }}</p>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </section>
+      {% endif %}
     </div>
   </div>
 </div>

@@ -243,3 +243,39 @@ class Attachment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.job.number}: {self.filename} ({self.size_bytes} B)"
+
+
+class JobCarryOver(models.Model):
+    """Immutable carry-over record with optional manual handover note (BR-03, BR-04)."""
+
+    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name="carry_overs")
+    from_date = models.DateField()
+    from_shift = models.ForeignKey(
+        Shift,
+        on_delete=models.PROTECT,
+        related_name="carry_overs_out",
+    )
+    to_date = models.DateField()
+    to_shift = models.ForeignKey(
+        Shift,
+        on_delete=models.PROTECT,
+        related_name="carry_overs_in",
+    )
+    auto_note = models.TextField()
+    manual_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["job", "from_date", "from_shift"],
+                name="unique_job_carry_over_from_slot",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return (
+            f"{self.job.number}: {self.from_date} {self.from_shift.code}"
+            f" -> {self.to_date} {self.to_shift.code}"
+        )

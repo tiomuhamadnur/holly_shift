@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Pending Backlog" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Pending Backlog" %}</h1>
+      <p class="text-sm text-base-content/70">{% trans "Pending jobs stay here until reactivated or cancelled." %}</p>
+    </div>
+    <a href="{% url 'job_list' %}" class="btn btn-outline btn-sm min-h-11">{% trans "Back to planning" %}</a>
+  </div>
+
+  {% if jobs %}
+    <div class="space-y-3">
+      {% for job in jobs %}
+        <article class="card border border-warning/40 bg-base-100 shadow-sm">
+          <div class="card-body gap-3 p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <a href="{% url 'job_detail' job.pk %}" class="font-mono text-xs text-primary hover:underline">{{ job.number }}</a>
+                <h2 class="text-lg font-semibold">{{ job.title }}</h2>
+                <p class="font-mono text-xs text-base-content/60">
+                  {{ job.work_date|date:"d M Y" }} &middot; {{ job.shift.code }}
+                  {% if job.equipment %} &middot; {{ job.equipment.code }}{% endif %}
+                </p>
+              </div>
+              <span class="badge badge-warning">{% trans "Pending" %}</span>
+            </div>
+
+            {% if can_reactivate %}
+              <form method="post" action="{% url 'job_reactivate' job.pk %}" class="flex flex-wrap items-end gap-2 border-t border-base-300 pt-3">
+                {% csrf_token %}
+                <label class="form-control">
+                  <span class="label-text text-xs">{% trans "Target date" %}</span>
+                  <input type="date" name="work_date" value="{{ today|date:'Y-m-d' }}" required class="input input-bordered input-sm min-h-11 font-mono">
+                </label>
+                <label class="form-control">
+                  <span class="label-text text-xs">{% trans "Shift" %}</span>
+                  <select name="shift" required class="select select-bordered select-sm min-h-11">
+                    {% for s in shifts %}
+                      <option value="{{ s.pk }}">{{ s.code }} &middot; {{ s.name }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label class="form-control flex-1">
+                  <span class="label-text text-xs">{% trans "Note (optional)" %}</span>
+                  <input type="text" name="note" class="input input-bordered input-sm min-h-11 w-full">
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm min-h-11">{% trans "Reactivate" %}</button>
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border border-dashed border-base-300 bg-base-100">
+      <div class="card-body items-center py-12 text-center">
+        <p class="text-lg font-medium">{% trans "No pending jobs in backlog." %}</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Import Jobs Excel" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Import Jobs Excel" %}</h1>
+      <p class="text-sm text-base-content/70">{% trans "Upload 3-sheet .xlsx (job, job_material, job_tool, template v1)." %}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'job_import_template' %}" class="btn btn-outline btn-sm min-h-11 gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#download"></use></svg>
+        {% trans "Download template v1" %}
+      </a>
+      <a href="{% url 'job_list' %}" class="btn btn-ghost btn-sm min-h-11">{% trans "Back to planning" %}</a>
+    </div>
+  </div>
+
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        <input type="file" name="file" accept=".xlsx" required class="file-input file-input-bordered min-h-11 w-full">
+        <div class="flex justify-end">
+          <button type="submit" class="btn btn-primary min-h-11">{% trans "Validate & import" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if result and result.errors %}
+    <div class="card border border-error/40 bg-base-100 shadow-sm">
+      <div class="card-body gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold text-error">{% trans "Validation errors" %} ({{ result.errors|length }})</h2>
+          {% if batch %}
+            <div class="flex gap-2">
+              <a href="{% url 'import_batch_errors_download' batch.pk %}?format=xlsx" class="btn btn-outline btn-xs min-h-11">{% trans "Download XLSX" %}</a>
+              <a href="{% url 'import_batch_errors_download' batch.pk %}?format=csv" class="btn btn-outline btn-xs min-h-11">{% trans "Download CSV" %}</a>
+            </div>
+          {% endif %}
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table table-zebra table-sm">
+            <thead><tr><th>{% trans "Sheet" %}</th><th>{% trans "Row" %}</th><th>{% trans "Column" %}</th><th>{% trans "Value" %}</th><th>{% trans "Reason" %}</th></tr></thead>
+            <tbody>
+              {% for err in result.errors %}
+                <tr>
+                  <td class="font-mono text-xs">{{ err.sheet }}</td>
+                  <td class="font-mono text-xs">{{ err.row }}</td>
+                  <td class="font-mono text-xs">{{ err.column }}</td>
+                  <td class="font-mono text-xs">{{ err.value }}</td>
+                  <td class="text-sm">{{ err.reason }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

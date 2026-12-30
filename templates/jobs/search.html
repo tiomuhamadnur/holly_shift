@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Search Jobs" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Search Jobs" %}</h1>
+      <p class="font-mono text-sm text-base-content/70">
+        {{ jobs|length }} {% trans "jobs" %}
+        {% if completion_pct is not None %} &middot; {% trans "Completion" %}: {{ completion_pct }}%{% endif %}
+      </p>
+    </div>
+    <a href="{% url 'job_list' %}" class="btn btn-outline btn-sm min-h-11">{% trans "Back to planning" %}</a>
+  </div>
+
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body p-4">
+      <form method="get" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <input type="search" name="q" value="{{ params.q|default:'' }}" placeholder="{% trans 'Number, title, description' %}" class="input input-bordered input-sm min-h-11">
+        <input type="date" name="date" value="{{ params.date|default:'' }}" class="input input-bordered input-sm min-h-11 font-mono">
+        <select name="shift" class="select select-bordered select-sm min-h-11">
+          <option value="">{% trans "All shifts" %}</option>
+          {% for s in shifts %}
+            <option value="{{ s.code }}"{% if params.shift == s.code %} selected{% endif %}>{{ s.code }} - {{ s.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="status" class="select select-bordered select-sm min-h-11">
+          <option value="">{% trans "All statuses" %}</option>
+          {% for code, label in statuses %}
+            <option value="{{ code }}"{% if params.status == code %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <select name="equipment" class="select select-bordered select-sm min-h-11">
+          <option value="">{% trans "All equipment" %}</option>
+          {% for eq in equipments %}
+            <option value="{{ eq.pk }}"{% if params.equipment == eq.pk|stringformat:"s" %} selected{% endif %}>{{ eq.code }} - {{ eq.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="floc" class="select select-bordered select-sm min-h-11">
+          <option value="">{% trans "All locations" %}</option>
+          {% for fl in flocs %}
+            <option value="{{ fl.pk }}"{% if params.floc == fl.pk|stringformat:"s" %} selected{% endif %}>{{ fl.code }} - {{ fl.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="personnel" class="select select-bordered select-sm min-h-11">
+          <option value="">{% trans "All personnel" %}</option>
+          {% for p in personnel_list %}
+            <option value="{{ p.pk }}"{% if params.personnel == p.pk|stringformat:"s" %} selected{% endif %}>{{ p.name }} ({{ p.code }})</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm min-h-11">{% trans "Apply filters" %}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+    <table class="table table-zebra w-full">
+      <thead>
+        <tr>
+          <th>{% trans "Number" %}</th>
+          <th>{% trans "Title" %}</th>
+          <th>{% trans "Date / Shift" %}</th>
+          <th>{% trans "Status" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td class="font-mono text-xs"><a href="{% url 'job_detail' job.pk %}" class="link link-primary">{{ job.number }}</a></td>
+            <td>
+              <div class="font-medium">{{ job.title }}</div>
+              {% if job.carry_count > 0 %}<span class="badge badge-warning badge-xs">{% trans "Terbawa" %} &times;{{ job.carry_count }}</span>{% endif %}
+            </td>
+            <td class="font-mono text-xs">{{ job.work_date|date:"d M Y" }} &middot; {{ job.shift.code }}</td>
+            <td><span class="badge badge-sm">{{ job.get_status_display }}</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="py-8 text-center text-sm text-base-content/60">{% trans "No jobs matched your filters." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

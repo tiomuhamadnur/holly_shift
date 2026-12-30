@@ -45,6 +45,11 @@
           {% trans "New job" %}
         </a>
       {% endif %}
+      <a href="{% url 'job_pending_backlog' %}" class="btn btn-warning btn-outline btn-sm min-h-11">{% trans "Pending" %}</a>
+      <a href="{% url 'job_search' %}" class="btn btn-outline btn-sm min-h-11">{% trans "Search" %}</a>
+      {% if can_import %}
+        <a href="{% url 'job_import' %}" class="btn btn-outline btn-sm min-h-11">{% trans "Import" %}</a>
+      {% endif %}
     </div>
   </div>
 

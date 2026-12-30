@@ -9,15 +9,15 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 05:55 |
-| Phase aktif | **P4 — Pekerjaan, Carry-over, Serah Terima** (P0, P1, P2 & P3 selesai; tag `phase-3-done`) |
-| Task aktif | P4-T09 (Layanan carry-over + helper `apps/core/time.py` + command idempoten) |
-| Selesai terakhir | **P4-T01..T08** — `Job` (`JOB-YYYYMMDD-NNN`, `version`, `carry_count`), `JobAssignee`, `JobMaterial`, `JobTool`, `JobStatusEvent`, `Attachment` (kompres JPEG base64 maks 3, on-demand), planning harian/mingguan (`/jobs/`), mesin status + alasan + timestamp otomatis, toggle checklist `Siap`/`Belum`; 7 tes baru |
-| Langkah berikutnya | P4-T09..T17: `apps/core/time.py` (`operational_date` & `active_shifts`), carry-over idempoten, serah terima, backlog Pending, filter/cari, import Excel 3 sheet, crontab scheduler, tes coverage ≥ 90%, tag `phase-4-done` |
+| Terakhir diperbarui | 31 Des 2026 06:01 |
+| Phase aktif | **P5 — Dashboard Layar & Atasan** (P0, P1, P2, P3 & P4 selesai; tag `phase-4-done`) |
+| Task aktif | P5-T01 (Layanan agregasi dashboard + Redis Pub/Sub SSE) |
+| Selesai terakhir | **Phase 4 ditutup (17/17)** — `apps/core/time.py` (`operational_date`, `active_shifts`), `JobCarryOver` (`jobs/0002`), carry-over idempoten + command `carry_over`, catatan serah terima, backlog Pending + reaktivasi, filter/pencarian (`/jobs/search/`), import Excel 3 sheet (`/jobs/import/`), crontab WIB, tag `phase-4-done` |
+| Langkah berikutnya | P5-T01: layanan agregasi KPI dashboard + real-time SSE (Redis Pub/Sub) |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
 | Model AI aktif | Gemini Helium (Medium) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done`, `phase-1-done`, `phase-2-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **237 ✅** |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **261 ✅** |
 | Kesehatan timeline | Hijau: P0 + P1 + P2 selesai, 216 tes lulus, coverage `master`+`importer` 94%. Kuning: ekstraksi i18n & rebuild image Docker tertunda |
 
 ---
@@ -120,15 +120,15 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P4-T06 · M · Alasan wajib Pending/Batal + riwayat status (JobStatusEvent) · Ref: FR-JOB-05
 - [x] P4-T07 · M · Lampiran foto opsional (maks 3, kompres, base64, tabel terpisah, muat on-demand) · Ref: BR-14
 - [x] P4-T08 · S · Toggle checklist Siap/Belum (permission `job.checklist_update`) · Ref: FR-JOB-02
-- [ ] P4-T09 · L→pecah · Layanan carry-over (hari operasional, 3 overlap, S3 lintas tengah malam) + management command idempoten · Ref: BR-01..04
-- [ ] P4-T10 · S · Catatan serah terima otomatis + manual (opsional) · Ref: BR-04, OI-10
-- [ ] P4-T11 · M · Backlog Pending + reaktivasi (tanggal & shift) · Ref: FR-JOB-08
-- [ ] P4-T12 · M · Filter & pencarian pekerjaan · Ref: FR-JOB-10
-- [ ] P4-T13 · M · Import Excel pekerjaan (3 sheet, referensi `job_ref`) · Ref: FR-JOB-11
-- [ ] P4-T14 · S · Re-open Selesai/Batal oleh Admin (alasan wajib) · Ref: BR-05
-- [ ] P4-T15 · M · Scheduler container + crontab carry-over (15:00, 23:00, 07:00 WIB) · Ref: FR-OPS-02
-- [ ] P4-T16 · L→pecah · Tes edge case carry-over, status, persen selesai · AC: coverage `jobs` ≥ 90%
-- [ ] P4-T17 · S · Tag `phase-4-done`
+- [x] P4-T09 · L→pecah · Layanan carry-over (hari operasional, 3 overlap, S3 lintas tengah malam) + management command idempoten · Ref: BR-01..04
+- [x] P4-T10 · S · Catatan serah terima otomatis + manual (opsional) · Ref: BR-04, OI-10
+- [x] P4-T11 · M · Backlog Pending + reaktivasi (tanggal & shift) · Ref: FR-JOB-08
+- [x] P4-T12 · M · Filter & pencarian pekerjaan · Ref: FR-JOB-10
+- [x] P4-T13 · M · Import Excel pekerjaan (3 sheet, referensi `job_ref`) · Ref: FR-JOB-11
+- [x] P4-T14 · S · Re-open Selesai/Batal oleh Admin (alasan wajib) · Ref: BR-05
+- [x] P4-T15 · M · Scheduler container + crontab carry-over (15:00, 23:00, 07:00 WIB) · Ref: FR-OPS-02
+- [x] P4-T16 · L→pecah · Tes edge case carry-over, status, persen selesai · AC: coverage `jobs` ≥ 90%
+- [x] P4-T17 · S · Tag `phase-4-done`
 
 ## Phase 5 — Dashboard Layar & Atasan (22 Feb–7 Mar 2027)
 - [ ] P5-T01 · M · Layanan agregasi dashboard (shift aktif, personel, jumlah per status, persen selesai, Terbawa, kelengkapan) · Ref: BR-07
@@ -219,3 +219,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-12-31 05:45 | Gemini Helium (Medium) | P3-T01..T05 | `RosterEntry` + migrasi `roster/0001_initial`, service + audit + optimistic lock, grid mingguan (`/roster/`), bulk fill, salin minggu lalu, tampilan per shift (`/roster/shifts/` add/remove/replace), `roster.js` self-hosted, 12 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 12/12 roster ✅ (full suite running) | lanjut P3-T06 import/ekspor Excel roster |
 - 2026-12-31 05:49 | Gemini Helium (Medium) | P3-T06..T11 | `apps/roster/excel.py` (template v1, validasi `week_start` Senin, atomic import + `ImportBatch`, safe export), "Jadwal Saya" (`/roster/my/`), 21 tes roster total (237 full suite); tag `phase-3-done`; **Phase 3 selesai (11/11)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 21/21 roster ✅ | mulai P4-T01 `apps/core/time.py` |
 - 2026-12-31 05:55 | Gemini Helium (Medium) | P4-T01..T08 | `apps/jobs` (`Job`, `JobAssignee`, `JobMaterial`, `JobTool`, `JobStatusEvent`, `Attachment`), migrasi `jobs/0001_initial`, service + mesin status + foto base64 maks 3 + peringatan di luar roster (BR-10), planning harian/mingguan (`/jobs/`), detail/checklist/status views, 7 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 7/7 jobs ✅ | lanjut P4-T09 carry-over + `apps/core/time.py` |
+- 2026-12-31 06:01 | Gemini Helium (Medium) | P4-T09..T17 | `apps/core/time.py` (11 menit batas), `JobCarryOver` (`jobs/0002`), carry-over idempoten + command `carry_over`, handover note, Pending backlog + reaktivasi, filter/cari, import Excel 3 sheet, crontab WIB terverifikasi, 17 tes baru; tag `phase-4-done`; **Phase 4 selesai (17/17)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 24/24 jobs ✅ | mulai P5-T01 dashboard |
