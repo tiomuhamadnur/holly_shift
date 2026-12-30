@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Import batch" %} #{{ batch.pk }} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">
+        {% trans "Import batch" %} <span class="font-mono">#{{ batch.pk }}</span>
+      </h1>
+      <p class="text-sm text-base-content/70">{{ batch.filename }}</p>
+    </div>
+    <a href="{% url 'import_batch_list' %}" class="btn btn-ghost btn-sm">{% trans "Back to history" %}</a>
+  </header>
+
+  <section class="glass-card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="text-xs text-base-content/60">{% trans "Template" %}</p>
+      <p class="font-mono text-sm font-medium">{{ batch.template_key }} ({{ batch.template_version }})</p>
+    </div>
+    <div>
+      <p class="text-xs text-base-content/60">{% trans "Status" %}</p>
+      <p class="mt-1">
+        {% if batch.status == "SUCCESS" %}
+          <span class="badge badge-success">{% trans "Success" %}</span>
+        {% else %}
+          <span class="badge badge-error">{% trans "Failed" %}</span>
+        {% endif %}
+      </p>
+    </div>
+    <div>
+      <p class="text-xs text-base-content/60">{% trans "Total rows" %}</p>
+      <p class="font-mono text-lg font-semibold">{{ batch.total_rows }}</p>
+    </div>
+    <div>
+      <p class="text-xs text-base-content/60">{% trans "Uploaded by" %}</p>
+      <p class="text-sm font-medium">{{ batch.uploaded_by.username|default:"—" }}</p>
+    </div>
+  </section>
+
+  {% if batch.error_count %}
+    <section class="glass-card space-y-3 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-semibold">
+          {% trans "Validation errors" %} (<span class="font-mono">{{ batch.error_count }}</span>)
+        </h2>
+        <div class="flex gap-2">
+          <a href="{% url 'import_batch_errors_download' batch.pk %}?format=xlsx" class="btn btn-outline btn-sm">
+            {% trans "Download XLSX" %}
+          </a>
+          <a href="{% url 'import_batch_errors_download' batch.pk %}?format=csv" class="btn btn-outline btn-sm">
+            {% trans "Download CSV" %}
+          </a>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>{% trans "Sheet" %}</th>
+              <th class="text-right">{% trans "Row" %}</th>
+              <th>{% trans "Column" %}</th>
+              <th>{% trans "Value" %}</th>
+              <th>{% trans "Reason" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for err in batch.error_items %}
+              <tr>
+                <td class="font-mono text-xs">{{ err.sheet }}</td>
+                <td class="text-right font-mono text-xs">{{ err.row }}</td>
+                <td class="font-mono text-xs">{{ err.column }}</td>
+                <td class="font-mono text-xs">{{ err.value|default:"—" }}</td>
+                <td class="text-sm">{{ err.reason }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

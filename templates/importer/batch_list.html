@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Import history" %} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <header class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">{% trans "Import history" %}</h1>
+      <p class="text-sm text-base-content/70">
+        {% trans "Track every Excel import attempt, row counts, and validation errors." %}
+      </p>
+    </div>
+  </header>
+
+  <form method="get" class="glass-card flex flex-wrap items-end gap-3 p-4">
+    <div>
+      <label for="filter-template" class="mb-1 block text-xs font-medium text-base-content/70">
+        {% trans "Template" %}
+      </label>
+      <input
+        id="filter-template"
+        name="template"
+        type="text"
+        value="{{ template_filter }}"
+        placeholder="material, equipment..."
+        class="input input-bordered input-sm w-48"
+      >
+    </div>
+    <div>
+      <label for="filter-status" class="mb-1 block text-xs font-medium text-base-content/70">
+        {% trans "Status" %}
+      </label>
+      <select id="filter-status" name="status" class="select select-bordered select-sm">
+        <option value="">{% trans "All" %}</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">{% trans "Filter" %}</button>
+    <a href="{% url 'import_batch_list' %}" class="btn btn-ghost btn-sm">{% trans "Reset" %}</a>
+  </form>
+
+  <div class="glass-card overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Time" %}</th>
+          <th>{% trans "Template" %}</th>
+          <th>{% trans "File" %}</th>
+          <th>{% trans "Uploaded by" %}</th>
+          <th class="text-right">{% trans "Rows" %}</th>
+          <th class="text-right">{% trans "Errors" %}</th>
+          <th>{% trans "Status" %}</th>
+          <th class="text-right">{% trans "Actions" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for batch in batch_list %}
+          <tr>
+            <td class="font-mono text-xs">{{ batch.created_at|date:"Y-m-d H:i" }}</td>
+            <td><span class="badge badge-ghost">{{ batch.template_key }}</span></td>
+            <td class="max-w-xs truncate font-medium">{{ batch.filename }}</td>
+            <td>{{ batch.uploaded_by.username|default:"—" }}</td>
+            <td class="text-right font-mono text-sm">{{ batch.total_rows }}</td>
+            <td class="text-right font-mono text-sm">{{ batch.error_count }}</td>
+            <td>
+              {% if batch.status == "SUCCESS" %}
+                <span class="badge badge-success">{% trans "Success" %}</span>
+              {% else %}
+                <span class="badge badge-error">{% trans "Failed" %}</span>
+              {% endif %}
+            </td>
+            <td class="text-right">
+              <a href="{% url 'import_batch_detail' batch.pk %}" class="btn btn-ghost btn-sm">
+                {% trans "Details" %}
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="py-10 text-center text-base-content/60">
+              {% trans "No import batches recorded yet." %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_paginated %}
+    <nav class="flex items-center justify-between text-sm" aria-label="{% trans 'Pagination' %}">
+      <span class="text-base-content/70">
+        {% blocktrans with current=page_obj.number total=page_obj.paginator.num_pages %}Page {{ current }} of {{ total }}{% endblocktrans %}
+      </span>
+      <div class="join">
+        {% if page_obj.has_previous %}
+          <a class="btn join-item btn-sm" href="?page={{ page_obj.previous_page_number }}&template={{ template_filter }}&status={{ status_filter }}">{% trans "Previous" %}</a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a class="btn join-item btn-sm" href="?page={{ page_obj.next_page_number }}&template={{ template_filter }}&status={{ status_filter }}">{% trans "Next" %}</a>
+        {% endif %}
+      </div>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

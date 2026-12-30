@@ -38,6 +38,9 @@
             <li><a href="{% url 'tool_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#wrench"></use></svg>{% trans "Tools" %}</a></li>
             <li><a href="{% url 'job_template_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layers"></use></svg>{% trans "Templates" %}</a></li>
           {% endif %}
+          {% if user.is_superuser or 'master.import' in user_permission_codes %}
+            <li><a href="{% url 'import_batch_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#upload"></use></svg>{% trans "Imports" %}</a></li>
+          {% endif %}
           {% if user.is_superuser or 'role.manage' in user_permission_codes %}
             <li><a href="{% url 'role_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield"></use></svg>{% trans "Roles" %}</a></li>
           {% endif %}
