@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 25 Nov 2026 13:29 |
+| Terakhir diperbarui | 31 Des 2026 04:42 |
 | Phase aktif | **P2 — Master data + framework import Excel** (P0 & P1 selesai) |
-| Task aktif | P2-T05 (Equipment, floc default opsional) |
-| Selesai terakhir | P2-T04 Functional Location: hierarki opsional via parent + validasi siklus, CRUD & toggle aktif lewat service/audit, list cari/filter/paginasi, migrasi `0003`, 13 tes baru |
-| Langkah berikutnya | P2-T05: baca `docs/BRD.md` FR-MD-03; model `Equipment` (kode, nama, kategori ops., functional location default ops., aktif) + CRUD + tes |
+| Task aktif | P2-T08 (Template Pekerjaan + daftar material & tools default) |
+| Selesai terakhir | P2-T04 (`c905ebf`), P2-T05 Equipment (`a59e9c7`), P2-T06 Material (`feb9587`), P2-T07 Tools (`614cb78`) — migrasi `0003..0006`, nav, audit, 27 tes baru |
+| Langkah berikutnya | P2-T08: baca `docs/BRD.md` FR-MD-07; model `JobTemplate` + daftar material & tools default (qty) + CRUD + tes |
 | Blocker | OI-17 (`make`/gettext tidak ada, Docker daemon mati sesi ini → pakai `.venv`; `pytest-cov` belum ada di requirements meski `make test` memakai `--cov`); OI-09 (default hierarki diterapkan, konfirmasi PO pending) & OI-14 terbuka |
-| Model AI aktif | big-pickle (opencode, gratis) |
-| Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`; worktree P2-T04 + `.opencode/opencode.json` belum di-commit) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen `.venv`: ruff ✅ · pytest 137 ✅ (tanpa `--cov`) · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · migrasi dev ✅ · pip-audit ✅ (0 vulnerabilities, 10 Nov 2026) |
-| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T04 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
+| Model AI aktif | Gemini Helium (Medium) |
+| Branch | `development` (unpushed; `main` = rilis, tag `phase-1-done`, `phase-0-done`) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen `.venv`: ruff ✅ · pytest 164 ✅ (tanpa `--cov`) · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · migrasi dev ✅ · pip-audit ✅ (0 vulnerabilities, 10 Nov 2026) |
+| Kesehatan timeline | Hijau: P0 + P1 selesai, P2-T01..T07 selesai, design system, graphify, Docker dev/prod terverifikasi. Kuning: ekstraksi i18n & coverage otomatis tertunda (OI-17) |
 
 ---
 
@@ -83,9 +83,9 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P2-T02 · M · Personel (Organik/TAD) CRUD · Ref: FR-MD-01 (`PersonnelForm` + create/edit views/templates; validasi kode unik, audit create/update, nonaktifkan tetap via list; 5 tes baru)
 - [x] P2-T03 · S · Shift master + seed S1/S2/S3 · Ref: FR-MD-02, BR-02 (model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1 06-15/S2 14-23/S3 22-07; list/edit + audit, kode tetap; 9 tes)
 - [x] P2-T04 · M · Functional Location (parent opsional) · Ref: FR-MD-04, OI-09 (`FunctionalLocation` + validasi siklus, CRUD/toggle + audit, list cari, 13 tes)
-- [ ] P2-T05 · M · Equipment (floc default opsional) · Ref: FR-MD-03
-- [ ] P2-T06 · S · Material master · Ref: FR-MD-05
-- [ ] P2-T07 · S · Tools master · Ref: FR-MD-06
+- [x] P2-T05 · M · Equipment (floc default opsional) · Ref: FR-MD-03 (`Equipment` + kategori/default_location ops., CRUD/toggle + audit, list cari/paginasi, migrasi `0004`, 11 tes)
+- [x] P2-T06 · S · Material master · Ref: FR-MD-05 (`Material` kode/nama/satuan/aktif, CRUD/toggle + audit, list cari/paginasi, migrasi `0005`, 8 tes)
+- [x] P2-T07 · S · Tools master · Ref: FR-MD-06 (`Tool` kode/nama/satuan/aktif, CRUD/toggle + audit, list cari/paginasi, migrasi `0006`, 8 tes)
 - [ ] P2-T08 · M · Template Pekerjaan + daftar material & tools default (qty) · Ref: FR-MD-07
 - [ ] P2-T09 · S · Aturan nonaktif vs hapus, kode unik, tampil di data lama · Ref: BR-12
 - [ ] P2-T10 · L→pecah · Framework import: generator template baku (petunjuk, dropdown, versi), parser openpyxl, validasi, commit atomik · Ref: FR-IMP-01, -03
@@ -209,4 +209,5 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-11-10 03:05 | big-pickle | P2-T01 | `MasterListMixin` + template daftar generik; Personel list (cari/filter tipe/status, paginasi, toggle aktif/nonaktif via POST + audit); nav Personel; 11 tes baru | ruff ✅ · pytest 110 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T02 Personel CRUD
 - 2026-11-10 03:25 | big-pickle | P2-T02 | CRUD Personel: form create/edit, validasi kode unik, audit create/update, tombol edit/nonaktifkan di list; 5 tes baru | ruff ✅ · pytest 115 ✅ · check ✅ · mig ✅ · i18n ✅ · pip-audit ✅ · CSS build ✅ | P2-T03 Shift master + seed
 - 2026-11-10 10:05 | big-pickle | P2-T03 | model `Shift` + validasi lintas hari; `seed_shifts` idempoten S1/S2/S3 (editan dipertahankan); list/edit + audit, kode tetap; migrasi dev + seed diterapkan; 9 tes baru | ruff ✅ · pytest 124 ✅ · check ✅ · mig ✅ · i18n ✅ · CSS build ✅ · dev migrate/seed ✅ | P2-T04 Functional Location (OI-09)
-- 2026-11-25 13:29 | big-pickle | P2-T04 | Functional Location hierarki opsional: model + validasi self/cycle, CRUD & toggle aktif via service + audit, list cari/paginasi, migrasi `0003` diterapkan, nav, 13 tes baru | ruff ✅ · pytest 137 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ · graphify update ✅ | P2-T05 Equipment (floc default opsional); commit menunggu izin |
+- 2026-11-25 13:29 | big-pickle | P2-T04 | Functional Location hierarki opsional: model + validasi self/cycle, CRUD & toggle aktif via service + audit, list cari/paginasi, migrasi `0003` diterapkan, nav, 13 tes baru | ruff ✅ · pytest 137 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ · graphify update ✅ | P2-T05 Equipment (floc default opsional); commit menunggu izin
+- 2026-12-31 04:42 | Gemini Helium (Medium) | P2-T04 commit + P2-T05..T07 | commit P2-T04 (`c905ebf`); Equipment (`a59e9c7`, `0004`, 11 tes), Material (`feb9587`, `0005`, 8 tes), Tools (`614cb78`, `0006`, 8 tes); nav & audit lengkap | ruff ✅ · pytest 164 ✅ (tanpa `--cov`) · check ✅ · mig ✅ · i18n ✅ | P2-T08 Template Pekerjaan (FR-MD-07) |
