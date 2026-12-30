@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Jobs Planning" %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Jobs Planning" %}</h1>
+      <p class="font-mono text-sm text-base-content/70">
+        {% if mode == 'week' %}
+          {{ week_start|date:"d M Y" }} &ndash; {{ week_end|date:"d M Y" }}
+        {% else %}
+          {{ target_date|date:"l, d M Y" }}
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="join">
+        <a href="{% url 'job_list' %}?mode=day&amp;date={{ target_date|date:'Y-m-d' }}" class="btn btn-sm min-h-11 join-item {% if mode == 'day' %}btn-primary{% else %}btn-outline{% endif %}">{% trans "Daily" %}</a>
+        <a href="{% url 'job_list' %}?mode=week&amp;date={{ target_date|date:'Y-m-d' }}" class="btn btn-sm min-h-11 join-item {% if mode == 'week' %}btn-primary{% else %}btn-outline{% endif %}">{% trans "Weekly" %}</a>
+      </div>
+
+      {% if mode == 'week' %}
+        <a href="{% url 'job_list' %}?mode=week&amp;date={{ prev_week|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11" aria-label="{% trans 'Previous week' %}">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+        </a>
+        <a href="{% url 'job_list' %}?mode=week&amp;date={{ next_week|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11" aria-label="{% trans 'Next week' %}">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
+        </a>
+      {% else %}
+        <a href="{% url 'job_list' %}?mode=day&amp;date={{ prev_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11" aria-label="{% trans 'Previous day' %}">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+        </a>
+        <a href="{% url 'job_list' %}?mode=day&amp;date={{ next_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11" aria-label="{% trans 'Next day' %}">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
+        </a>
+      {% endif %}
+
+      {% if can_create %}
+        <a href="{% url 'job_create' %}" class="btn btn-primary btn-sm min-h-11 gap-2">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
+          {% trans "New job" %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if mode == 'week' %}
+    <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+      <table class="table w-full">
+        <thead>
+          <tr>
+            <th class="sticky left-0 z-10 min-w-28 border-r border-base-300 bg-base-200">{% trans "Shift" %}</th>
+            {% for day in dates %}
+              <th class="min-w-44 text-center font-mono text-xs">
+                <div>{{ day|date:"D" }}</div>
+                <div class="text-sm font-semibold">{{ day|date:"d/m" }}</div>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in week_rows %}
+            <tr>
+              <th class="sticky left-0 z-10 border-r border-base-300 bg-base-100 align-top">
+                <div class="font-semibold">{{ row.shift.code }}</div>
+                <div class="font-mono text-xs text-base-content/60">{{ row.shift.start_time|time:"H:i" }}&ndash;{{ row.shift.end_time|time:"H:i" }}</div>
+              </th>
+              {% for cell in row.cells %}
+                <td class="align-top p-2">
+                  <div class="space-y-2">
+                    {% for job in cell.jobs %}
+                      <a href="{% url 'job_detail' job.pk %}" class="block rounded-xl border border-base-300 bg-base-200/40 p-2 hover:border-primary">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="font-mono text-xs text-base-content/60">{{ job.number }}</span>
+                          <span class="badge badge-xs font-mono">{{ job.get_status_display }}</span>
+                        </div>
+                        <div class="mt-0.5 line-clamp-2 text-xs font-medium">{{ job.title }}</div>
+                        {% if job.carry_count > 0 %}
+                          <span class="badge badge-warning badge-xs mt-1">{% trans "Terbawa" %} ({{ job.carry_count }})</span>
+                        {% endif %}
+                      </a>
+                    {% empty %}
+                      <span class="block py-2 text-center text-xs text-base-content/30">&mdash;</span>
+                    {% endfor %}
+                  </div>
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      {% for panel in panels %}
+        <section class="card border border-base-300 bg-base-100 shadow-sm">
+          <div class="card-body gap-3 p-4">
+            <div class="flex items-center justify-between border-b border-base-300 pb-2">
+              <div>
+                <h2 class="text-lg font-semibold">{{ panel.shift.code }} &middot; {{ panel.shift.name }}</h2>
+                <p class="font-mono text-xs text-base-content/60">{{ panel.shift.start_time|time:"H:i" }}&ndash;{{ panel.shift.end_time|time:"H:i" }}</p>
+              </div>
+              <span class="badge badge-primary font-mono">{{ panel.jobs|length }}</span>
+            </div>
+
+            {% if panel.jobs %}
+              <div class="space-y-2">
+                {% for job in panel.jobs %}
+                  <a href="{% url 'job_detail' job.pk %}" class="block rounded-xl border border-base-300 bg-base-200/40 p-3 hover:border-primary">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-xs text-base-content/60">{{ job.number }}</span>
+                      <span class="badge badge-sm font-semibold {% if job.status == 'SELESAI' %}badge-success{% elif job.status == 'SEDANG' %}badge-info{% elif job.status == 'PENDING' %}badge-warning{% elif job.status == 'BATAL' %}badge-error{% else %}badge-ghost{% endif %}">
+                        {{ job.get_status_display }}
+                      </span>
+                    </div>
+                    <div class="mt-1 font-medium">{{ job.title }}</div>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-base-content/70">
+                      {% if job.carry_count > 0 %}
+                        <span class="badge badge-warning badge-xs">{% trans "Terbawa" %} &times;{{ job.carry_count }}</span>
+                      {% endif %}
+                      {% if job.readiness_pct is not None %}
+                        <span class="badge badge-outline badge-xs font-mono">{% trans "Ready" %} {{ job.readiness_pct }}%</span>
+                      {% endif %}
+                      <span>{{ job.assignees.all|length }} {% trans "staff" %}</span>
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="py-6 text-center text-sm text-base-content/60">{% trans "No jobs scheduled." %}</p>
+            {% endif %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

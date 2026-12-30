@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ job.number }} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-sm text-base-content/70">{{ job.number }}</span>
+        <span class="badge badge-lg font-semibold {% if job.status == 'SELESAI' %}badge-success{% elif job.status == 'SEDANG' %}badge-info{% elif job.status == 'PENDING' %}badge-warning{% elif job.status == 'BATAL' %}badge-error{% else %}badge-ghost{% endif %}">
+          {{ job.get_status_display }}
+        </span>
+        {% if job.carry_count > 0 %}
+          <span class="badge badge-warning">{% trans "Terbawa" %} &times;{{ job.carry_count }}</span>
+        {% endif %}
+      </div>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight">{{ job.title }}</h1>
+      <p class="mt-1 font-mono text-xs text-base-content/70">
+        {{ job.work_date|date:"d M Y" }} &middot; {{ job.shift.code }} ({{ job.shift.start_time|time:"H:i" }}&ndash;{{ job.shift.end_time|time:"H:i" }})
+        {% if job.equipment %} &middot; {{ job.equipment.code }}{% endif %}
+        {% if job.functional_location %} &middot; {{ job.functional_location.code }}{% endif %}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'job_list' %}?date={{ job.work_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11">{% trans "Back to planning" %}</a>
+      {% if can_edit %}
+        <a href="{% url 'job_edit' job.pk %}" class="btn btn-secondary btn-sm min-h-11">{% trans "Edit" %}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div class="space-y-4 lg:col-span-2">
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-3 p-4">
+          <h2 class="text-base font-semibold">{% trans "Details" %}</h2>
+          {% if job.description %}
+            <p class="whitespace-pre-line text-sm">{{ job.description }}</p>
+          {% else %}
+            <p class="text-sm text-base-content/50">{% trans "No description provided." %}</p>
+          {% endif %}
+          <div class="grid grid-cols-2 gap-3 border-t border-base-300 pt-3 text-xs sm:grid-cols-4">
+            <div>
+              <span class="text-base-content/60">{% trans "Started" %}</span>
+              <div class="font-mono font-semibold">{{ job.started_at|date:"d/m H:i"|default:"—" }}</div>
+            </div>
+            <div>
+              <span class="text-base-content/60">{% trans "Finished" %}</span>
+              <div class="font-mono font-semibold">{{ job.finished_at|date:"d/m H:i"|default:"—" }}</div>
+            </div>
+            <div>
+              <span class="text-base-content/60">{% trans "Readiness" %}</span>
+              <div class="font-mono font-semibold">{% if readiness_pct is not None %}{{ readiness_pct }}%{% else %}—{% endif %}</div>
+            </div>
+            <div>
+              <span class="text-base-content/60">{% trans "Version" %}</span>
+              <div class="font-mono font-semibold">v{{ job.version }}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 border-t border-base-300 pt-3">
+            {% for assignee in job.assignees.all %}
+              <span class="badge badge-outline">{{ assignee.personnel.name }} <span class="ml-1 font-mono text-xs text-base-content/50">{{ assignee.personnel.code }}</span></span>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-4 p-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold">{% trans "Readiness Checklist" %}</h2>
+            {% if readiness_pct is not None %}
+              <span class="badge badge-primary font-mono">{{ readiness_pct }}%</span>
+            {% endif %}
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-sm font-medium text-base-content/70">{% trans "Materials" %}</h3>
+            {% for item in job.material_items.all %}
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-base-300 p-2.5">
+                <div>
+                  <div class="text-sm font-medium">{{ item.material.name }}</div>
+                  <div class="font-mono text-xs text-base-content/60">{{ item.material.code }} &middot; {{ item.qty }} {{ item.material.unit }}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  {% if can_checklist %}
+                    <form method="post" action="{% url 'job_material_toggle' job.pk item.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-xs min-h-11 {% if item.is_ready %}btn-success{% else %}btn-outline{% endif %}">
+                        {% if item.is_ready %}{% trans "Siap" %}{% else %}{% trans "Belum" %}{% endif %}
+                      </button>
+                    </form>
+                  {% else %}
+                    <span class="badge {% if item.is_ready %}badge-success{% else %}badge-ghost{% endif %}">
+                      {% if item.is_ready %}{% trans "Siap" %}{% else %}{% trans "Belum" %}{% endif %}
+                    </span>
+                  {% endif %}
+                  {% if can_edit %}
+                    <form method="post" action="{% url 'job_material_remove' job.pk item.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-ghost btn-xs min-h-11 text-error" aria-label="{% trans 'Remove' %}">
+                        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            {% empty %}
+              <p class="text-xs text-base-content/50">{% trans "No materials listed." %}</p>
+            {% endfor %}
+            {% if can_edit %}
+              <form method="post" action="{% url 'job_material_add' job.pk %}" class="flex flex-wrap items-center gap-2 pt-1">
+                {% csrf_token %}
+                <select name="material" required class="select select-bordered select-sm min-h-11 flex-1">
+                  <option value="">{% trans "Add material…" %}</option>
+                  {% for m in material_form.fields.material.queryset %}
+                    <option value="{{ m.pk }}">{{ m.code }} - {{ m.name }}</option>
+                  {% endfor %}
+                </select>
+                <input type="number" name="qty" step="0.01" min="0.01" value="1" required class="input input-bordered input-sm min-h-11 w-24 font-mono">
+                <button type="submit" class="btn btn-outline btn-sm min-h-11">{% trans "Add" %}</button>
+              </form>
+            {% endif %}
+          </div>
+
+          <div class="space-y-2 border-t border-base-300 pt-3">
+            <h3 class="text-sm font-medium text-base-content/70">{% trans "Tools" %}</h3>
+            {% for item in job.tool_items.all %}
+              <div class="flex items-center justify-between gap-2 rounded-xl border border-base-300 p-2.5">
+                <div>
+                  <div class="text-sm font-medium">{{ item.tool.name }}</div>
+                  <div class="font-mono text-xs text-base-content/60">{{ item.tool.code }} &middot; {{ item.qty }} {{ item.tool.unit }}</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  {% if can_checklist %}
+                    <form method="post" action="{% url 'job_tool_toggle' job.pk item.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-xs min-h-11 {% if item.is_ready %}btn-success{% else %}btn-outline{% endif %}">
+                        {% if item.is_ready %}{% trans "Siap" %}{% else %}{% trans "Belum" %}{% endif %}
+                      </button>
+                    </form>
+                  {% else %}
+                    <span class="badge {% if item.is_ready %}badge-success{% else %}badge-ghost{% endif %}">
+                      {% if item.is_ready %}{% trans "Siap" %}{% else %}{% trans "Belum" %}{% endif %}
+                    </span>
+                  {% endif %}
+                  {% if can_edit %}
+                    <form method="post" action="{% url 'job_tool_remove' job.pk item.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-ghost btn-xs min-h-11 text-error" aria-label="{% trans 'Remove' %}">
+                        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>
+                      </button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            {% empty %}
+              <p class="text-xs text-base-content/50">{% trans "No tools listed." %}</p>
+            {% endfor %}
+            {% if can_edit %}
+              <form method="post" action="{% url 'job_tool_add' job.pk %}" class="flex flex-wrap items-center gap-2 pt-1">
+                {% csrf_token %}
+                <select name="tool" required class="select select-bordered select-sm min-h-11 flex-1">
+                  <option value="">{% trans "Add tool…" %}</option>
+                  {% for t in tool_form.fields.tool.queryset %}
+                    <option value="{{ t.pk }}">{{ t.code }} - {{ t.name }}</option>
+                  {% endfor %}
+                </select>
+                <input type="number" name="qty" step="0.01" min="0.01" value="1" required class="input input-bordered input-sm min-h-11 w-24 font-mono">
+                <button type="submit" class="btn btn-outline btn-sm min-h-11">{% trans "Add" %}</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+
+      {% if attachments %}
+        <section class="card border border-base-300 bg-base-100 shadow-sm">
+          <div class="card-body gap-3 p-4">
+            <h2 class="text-base font-semibold">{% trans "Photos" %} ({{ attachments|length }})</h2>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {% for att in attachments %}
+                <a href="{% url 'job_attachment_view' att.pk %}" target="_blank" class="overflow-hidden rounded-xl border border-base-300">
+                  <img src="{% url 'job_attachment_view' att.pk %}" alt="{{ att.filename }}" class="h-32 w-full object-cover" loading="lazy">
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="space-y-4">
+      {% if status_choices %}
+        <section class="card border border-base-300 bg-base-100 shadow-sm">
+          <div class="card-body gap-3 p-4">
+            <h2 class="text-base font-semibold">{% trans "Update Status" %}</h2>
+            <form method="post" action="{% url 'job_status_update' job.pk %}" enctype="multipart/form-data" class="space-y-3">
+              {% csrf_token %}
+              <label class="form-control">
+                <span class="label-text text-xs">{% trans "Next status" %}</span>
+                <select name="to_status" required class="select select-bordered select-sm min-h-11">
+                  {% for code, label in status_choices %}
+                    <option value="{{ code }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <label class="form-control">
+                <span class="label-text text-xs">{% trans "Reason (required for Pending / Batal / Re-open)" %}</span>
+                <textarea name="reason" rows="2" class="textarea textarea-bordered textarea-sm"></textarea>
+              </label>
+              <label class="form-control">
+                <span class="label-text text-xs">{% trans "Photos (optional, max 3)" %}</span>
+                <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple class="file-input file-input-bordered file-input-xs min-h-11">
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm min-h-11 w-full">{% trans "Save status" %}</button>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+
+      <section class="card border border-base-300 bg-base-100 shadow-sm">
+        <div class="card-body gap-3 p-4">
+          <h2 class="text-base font-semibold">{% trans "Status History" %}</h2>
+          <ol class="space-y-2 text-sm">
+            {% for event in job.status_events.all %}
+              <li class="rounded-lg border border-base-300 p-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-mono font-semibold">{{ event.from_status|default:"NEW" }} &rarr; {{ event.to_status }}</span>
+                  <span class="font-mono text-base-content/50">{{ event.created_at|date:"d/m H:i" }}</span>
+                </div>
+                {% if event.reason %}
+                  <p class="mt-1 text-xs text-base-content/80">{{ event.reason }}</p>
+                {% endif %}
+                {% if event.changed_by %}
+                  <div class="mt-0.5 text-xs text-base-content/50">{{ event.changed_by.username }}</div>
+                {% endif %}
+              </li>
+            {% empty %}
+              <li class="text-xs text-base-content/50">{% trans "No status events yet." %}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

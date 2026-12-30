@@ -9,11 +9,11 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 05:49 |
+| Terakhir diperbarui | 31 Des 2026 05:55 |
 | Phase aktif | **P4 — Pekerjaan, Carry-over, Serah Terima** (P0, P1, P2 & P3 selesai; tag `phase-3-done`) |
-| Task aktif | P4-T01 (Helper `operational_date` & `active_shifts` di `apps/core/time.py`) |
-| Selesai terakhir | **Phase 3 ditutup (11/11)** — `RosterEntry` (`0001_initial`), grid mingguan responsif, bulk fill, salin minggu lalu, tampilan per shift (add/remove/replace), import/ekspor Excel v1 (`week_start` Senin + sanitasi formula), "Jadwal Saya" (`/roster/my/`), optimistic lock + audit, tag `phase-3-done` |
-| Langkah berikutnya | P4-T01: helper `operational_date` & `active_shifts` di `apps/core/time.py` + tes menit batas |
+| Task aktif | P4-T09 (Layanan carry-over + helper `apps/core/time.py` + command idempoten) |
+| Selesai terakhir | **P4-T01..T08** — `Job` (`JOB-YYYYMMDD-NNN`, `version`, `carry_count`), `JobAssignee`, `JobMaterial`, `JobTool`, `JobStatusEvent`, `Attachment` (kompres JPEG base64 maks 3, on-demand), planning harian/mingguan (`/jobs/`), mesin status + alasan + timestamp otomatis, toggle checklist `Siap`/`Belum`; 7 tes baru |
+| Langkah berikutnya | P4-T09..T17: `apps/core/time.py` (`operational_date` & `active_shifts`), carry-over idempoten, serah terima, backlog Pending, filter/cari, import Excel 3 sheet, crontab scheduler, tes coverage ≥ 90%, tag `phase-4-done` |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
 | Model AI aktif | Gemini Helium (Medium) |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done`, `phase-1-done`, `phase-2-done`) |
@@ -112,14 +112,14 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P3-T11 · S · Tag `phase-3-done`
 
 ## Phase 4 — Pekerjaan, Carry-over, Serah Terima (1–21 Feb 2027)
-- [ ] P4-T01 · M · Model Job (+ number generator `JOB-YYYYMMDD-NNN`, version, carry_count) · Ref: FR-JOB-09
-- [ ] P4-T02 · M · JobAssignee, JobMaterial, JobTool (checklist) · Ref: FR-JOB-02
-- [ ] P4-T03 · L→pecah · Form buat/ubah pekerjaan (prefill dari template, personel dari roster, peringatan di luar roster) · Ref: FR-JOB-01, BR-10
-- [ ] P4-T04 · M · Tampilan perencanaan mingguan + harian per shift · Ref: FR-JOB-03
-- [ ] P4-T05 · M · Mesin status (diagram BRD §7.3) + izin + timestamp otomatis · Ref: BR-05, BR-08
-- [ ] P4-T06 · M · Alasan wajib Pending/Batal + riwayat status (JobStatusEvent) · Ref: FR-JOB-05
-- [ ] P4-T07 · M · Lampiran foto opsional (maks 3, kompres, base64, tabel terpisah, muat on-demand) · Ref: BR-14
-- [ ] P4-T08 · S · Toggle checklist Siap/Belum (permission `job.checklist_update`) · Ref: FR-JOB-02
+- [x] P4-T01 · M · Model Job (+ number generator `JOB-YYYYMMDD-NNN`, version, carry_count) · Ref: FR-JOB-09
+- [x] P4-T02 · M · JobAssignee, JobMaterial, JobTool (checklist) · Ref: FR-JOB-02
+- [x] P4-T03 · L→pecah · Form buat/ubah pekerjaan (prefill dari template, personel dari roster, peringatan di luar roster) · Ref: FR-JOB-01, BR-10
+- [x] P4-T04 · M · Tampilan perencanaan mingguan + harian per shift · Ref: FR-JOB-03
+- [x] P4-T05 · M · Mesin status (diagram BRD §7.3) + izin + timestamp otomatis · Ref: BR-05, BR-08
+- [x] P4-T06 · M · Alasan wajib Pending/Batal + riwayat status (JobStatusEvent) · Ref: FR-JOB-05
+- [x] P4-T07 · M · Lampiran foto opsional (maks 3, kompres, base64, tabel terpisah, muat on-demand) · Ref: BR-14
+- [x] P4-T08 · S · Toggle checklist Siap/Belum (permission `job.checklist_update`) · Ref: FR-JOB-02
 - [ ] P4-T09 · L→pecah · Layanan carry-over (hari operasional, 3 overlap, S3 lintas tengah malam) + management command idempoten · Ref: BR-01..04
 - [ ] P4-T10 · S · Catatan serah terima otomatis + manual (opsional) · Ref: BR-04, OI-10
 - [ ] P4-T11 · M · Backlog Pending + reaktivasi (tanggal & shift) · Ref: FR-JOB-08
@@ -218,3 +218,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-12-31 05:37 | Gemini Helium (Medium) | P2-T17/T18 | tutup OI-01 (baseline 4 jam/minggu Excel manual); tag anotasi `phase-2-done`; **Phase 2 selesai (18/18)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 216 ✅ · coverage 94% ✅ | mulai P3-T01 model `RosterEntry` |
 - 2026-12-31 05:45 | Gemini Helium (Medium) | P3-T01..T05 | `RosterEntry` + migrasi `roster/0001_initial`, service + audit + optimistic lock, grid mingguan (`/roster/`), bulk fill, salin minggu lalu, tampilan per shift (`/roster/shifts/` add/remove/replace), `roster.js` self-hosted, 12 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 12/12 roster ✅ (full suite running) | lanjut P3-T06 import/ekspor Excel roster |
 - 2026-12-31 05:49 | Gemini Helium (Medium) | P3-T06..T11 | `apps/roster/excel.py` (template v1, validasi `week_start` Senin, atomic import + `ImportBatch`, safe export), "Jadwal Saya" (`/roster/my/`), 21 tes roster total (237 full suite); tag `phase-3-done`; **Phase 3 selesai (11/11)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 21/21 roster ✅ | mulai P4-T01 `apps/core/time.py` |
+- 2026-12-31 05:55 | Gemini Helium (Medium) | P4-T01..T08 | `apps/jobs` (`Job`, `JobAssignee`, `JobMaterial`, `JobTool`, `JobStatusEvent`, `Attachment`), migrasi `jobs/0001_initial`, service + mesin status + foto base64 maks 3 + peringatan di luar roster (BR-10), planning harian/mingguan (`/jobs/`), detail/checklist/status views, 7 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 7/7 jobs ✅ | lanjut P4-T09 carry-over + `apps/core/time.py` |

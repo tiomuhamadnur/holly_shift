@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% if is_edit %}{% trans "Edit Job" %}{% else %}{% trans "New Job" %}{% endif %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-semibold tracking-tight">
+      {% if is_edit %}{% trans "Edit Job" %} {{ job.number }}{% else %}{% trans "New Job" %}{% endif %}
+    </h1>
+    <a href="{% if is_edit %}{% url 'job_detail' job.pk %}{% else %}{% url 'job_list' %}{% endif %}" class="btn btn-ghost btn-sm min-h-11">
+      {% trans "Cancel" %}
+    </a>
+  </div>
+
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body">
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {{ form.version }}
+
+        {% if form.non_field_errors %}
+          <div role="alert" class="alert alert-error">
+            <span>{{ form.non_field_errors|join:" " }}</span>
+          </div>
+        {% endif %}
+
+        {% if not is_edit %}
+          <label class="form-control w-full">
+            <span class="label-text text-sm font-medium">{% trans "Job template (optional, prefill)" %}</span>
+            <select name="template" id="id_template" class="select select-bordered min-h-11 w-full">
+              <option value="">{% trans "— No template —" %}</option>
+              {% for tpl in form.fields.template.queryset %}
+                <option value="{{ tpl.pk }}"{% if form.template.value|stringformat:"s" == tpl.pk|stringformat:"s" %} selected{% endif %}>{{ tpl }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endif %}
+
+        <label class="form-control w-full">
+          <span class="label-text text-sm font-medium">{% trans "Title" %} *</span>
+          <input type="text" name="title" value="{{ form.title.value|default:'' }}" required maxlength="200" class="input input-bordered min-h-11 w-full">
+          {% if form.title.errors %}<span class="mt-1 text-xs text-error">{{ form.title.errors|join:" " }}</span>{% endif %}
+        </label>
+
+        <label class="form-control w-full">
+          <span class="label-text text-sm font-medium">{% trans "Description" %}</span>
+          <textarea name="description" rows="3" class="textarea textarea-bordered w-full">{{ form.description.value|default:'' }}</textarea>
+        </label>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label class="form-control">
+            <span class="label-text text-sm font-medium">{% trans "Work date" %} *</span>
+            <input type="date" name="work_date" value="{{ form.work_date.value|date:'Y-m-d'|default:form.work_date.value }}" required class="input input-bordered min-h-11 font-mono">
+            {% if form.work_date.errors %}<span class="mt-1 text-xs text-error">{{ form.work_date.errors|join:" " }}</span>{% endif %}
+          </label>
+
+          <label class="form-control">
+            <span class="label-text text-sm font-medium">{% trans "Shift" %} *</span>
+            <select name="shift" required class="select select-bordered min-h-11">
+              {% for s in form.fields.shift.queryset %}
+                <option value="{{ s.pk }}"{% if form.shift.value|stringformat:"s" == s.pk|stringformat:"s" %} selected{% endif %}>{{ s.code }} &middot; {{ s.name }} ({{ s.start_time|time:"H:i" }}&ndash;{{ s.end_time|time:"H:i" }})</option>
+              {% endfor %}
+            </select>
+            {% if form.shift.errors %}<span class="mt-1 text-xs text-error">{{ form.shift.errors|join:" " }}</span>{% endif %}
+          </label>
+
+          <label class="form-control">
+            <span class="label-text text-sm font-medium">{% trans "Equipment" %}</span>
+            <select name="equipment" class="select select-bordered min-h-11">
+              <option value="">{% trans "— None —" %}</option>
+              {% for eq in form.fields.equipment.queryset %}
+                <option value="{{ eq.pk }}"{% if form.equipment.value|stringformat:"s" == eq.pk|stringformat:"s" %} selected{% endif %}>{{ eq }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="form-control">
+            <span class="label-text text-sm font-medium">{% trans "Functional location" %}</span>
+            <select name="functional_location" class="select select-bordered min-h-11">
+              <option value="">{% trans "— None —" %}</option>
+              {% for floc in form.fields.functional_location.queryset %}
+                <option value="{{ floc.pk }}"{% if form.functional_location.value|stringformat:"s" == floc.pk|stringformat:"s" %} selected{% endif %}>{{ floc }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <span class="label-text text-sm font-medium">{% trans "Assignees (≥ 1)" %} *</span>
+          {% if form.assignees.errors %}<div class="mt-1 text-xs text-error">{{ form.assignees.errors|join:" " }}</div>{% endif %}
+          <div class="mt-2 max-h-56 space-y-1 overflow-y-auto rounded-xl border border-base-300 p-2">
+            {% for person in form.fields.assignees.queryset %}
+              <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 hover:bg-base-200">
+                <input
+                  type="checkbox"
+                  name="assignees"
+                  value="{{ person.pk }}"
+                  class="checkbox checkbox-sm"
+                  {% if person.pk in form.assignees.value or person.pk|stringformat:"s" in form.assignees.value %}checked{% endif %}
+                >
+                <span class="text-sm">{{ person.name }}</span>
+                <span class="ml-auto font-mono text-xs text-base-content/60">{{ person.code }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <a href="{% if is_edit %}{% url 'job_detail' job.pk %}{% else %}{% url 'job_list' %}{% endif %}" class="btn btn-ghost min-h-11">{% trans "Cancel" %}</a>
+          <button type="submit" class="btn btn-primary min-h-11">
+            {% if is_edit %}{% trans "Save changes" %}{% else %}{% trans "Create job" %}{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

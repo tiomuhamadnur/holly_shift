@@ -30,6 +30,9 @@
             <li><a href="{% url 'user_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>{% trans "Users" %}</a></li>
           {% endif %}
           <li><a href="{% url 'roster_my_schedule' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "My Schedule" %}</a></li>
+          {% if user.is_superuser or 'job.view' in user_permission_codes %}
+            <li><a href="{% url 'job_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layers"></use></svg>{% trans "Jobs" %}</a></li>
+          {% endif %}
           {% if user.is_superuser or 'roster.view' in user_permission_codes %}
             <li><a href="{% url 'roster_grid' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar"></use></svg>{% trans "Roster" %}</a></li>
           {% endif %}
