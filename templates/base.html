@@ -10,91 +10,293 @@
   <script src="{% static 'js/theme.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen bg-base-200 text-base-content">
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-content">
     {% trans "Skip to content" %}
   </a>
 
-  {% if user.is_authenticated %}
-    <header class="navbar sticky top-0 z-40 border-b border-base-300 bg-base-100/90 backdrop-blur">
-      <div class="navbar-start gap-2">
-        <a href="{% url 'home' %}" class="btn btn-ghost gap-2 text-base font-semibold">
-          <span class="grid size-8 place-items-center rounded-lg bg-primary text-primary-content">HS</span>
-          Holly Shift
-        </a>
+  {% with url_name=request.resolver_match.url_name %}
+    <div class="{% if user.is_authenticated %}drawer lg:drawer-open{% endif %}">
+      {% if user.is_authenticated %}
+        <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" aria-label="{% trans 'Toggle navigation menu' %}">
+      {% endif %}
+
+      <div class="{% if user.is_authenticated %}drawer-content flex min-h-screen flex-col{% else %}min-h-screen{% endif %}">
+        {% if user.is_authenticated %}
+          <header class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-base-300 bg-base-100/85 px-4 backdrop-blur lg:px-6">
+            <div class="flex items-center gap-3">
+              <label for="sidebar-drawer" class="btn btn-ghost btn-square btn-sm lg:hidden" aria-label="{% trans 'Open menu' %}">
+                <svg class="size-5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#menu"></use></svg>
+              </label>
+              <div class="flex items-center gap-2 lg:hidden">
+                <span class="grid size-8 place-items-center rounded-xl bg-primary text-xs font-bold text-primary-content">HS</span>
+                <span class="text-sm font-semibold tracking-tight">Holly Shift</span>
+              </div>
+              <div class="hidden items-center gap-2 text-xs text-base-content/55 lg:flex">
+                <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>
+                <span class="font-mono">{% now "D, d M Y · H:i" %}</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              {% if user.is_superuser or 'job.create' in user_permission_codes %}
+                <a href="{% url 'job_create' %}" class="btn btn-primary btn-sm gap-1.5 rounded-xl">
+                  <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
+                  <span class="hidden sm:inline">{% trans "New Job" %}</span>
+                </a>
+              {% endif %}
+
+              <button type="button" data-theme-toggle class="btn btn-ghost btn-square btn-sm rounded-xl" aria-label="{% trans 'Toggle color theme' %}" title="{% trans 'Toggle color theme' %}">
+                <svg data-theme-icon="sun" class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#sun"></use></svg>
+                <svg data-theme-icon="moon" class="hidden size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#moon"></use></svg>
+              </button>
+
+              <a href="{% url 'profile' %}" class="btn btn-ghost btn-sm gap-2 rounded-xl px-2">
+                <span class="grid size-7 place-items-center rounded-lg bg-primary/15 text-xs font-semibold uppercase text-primary">
+                  {{ user.username|slice:":2" }}
+                </span>
+                <span class="hidden max-w-28 truncate text-sm font-medium sm:inline">{{ user.username }}</span>
+              </a>
+
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-square btn-sm rounded-xl text-base-content/65 hover:text-error" aria-label="{% trans 'Sign out' %}" title="{% trans 'Sign out' %}">
+                  <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-out"></use></svg>
+                </button>
+              </form>
+            </div>
+          </header>
+        {% endif %}
+
+        <main id="main" class="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+          {% if messages %}
+            <div class="mb-5 space-y-2">
+              {% for message in messages %}
+                <div role="alert" class="alert alert-{{ message.tags|default:'info' }} rounded-xl border border-base-300 shadow-sm">
+                  <span class="text-sm">{{ message }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% block content %}{% endblock %}
+        </main>
+
+        {% if user.is_authenticated and debug %}
+          <footer class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 pb-6 text-xs text-base-content/45 sm:px-6 lg:px-8">
+            <span>Holly Shift &middot; Internal Operations</span>
+            <a class="link link-hover" href="{% url 'dev_ui' %}">{% trans "Design system catalog" %}</a>
+          </footer>
+        {% endif %}
       </div>
 
-      <nav class="navbar-center hidden lg:flex" aria-label="{% trans 'Main navigation' %}">
-        <ul class="menu menu-horizontal gap-1">
-          {% if user.is_superuser or 'user.view' in user_permission_codes %}
-            <li><a href="{% url 'user_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>{% trans "Users" %}</a></li>
-          {% endif %}
-          <li><a href="{% url 'roster_my_schedule' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "My Schedule" %}</a></li>
-          {% if user.is_superuser or 'job.view' in user_permission_codes %}
-            <li><a href="{% url 'job_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layers"></use></svg>{% trans "Jobs" %}</a></li>
-          {% endif %}
-          {% if user.is_superuser or 'roster.view' in user_permission_codes %}
-            <li><a href="{% url 'roster_grid' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar"></use></svg>{% trans "Roster" %}</a></li>
-          {% endif %}
-          {% if user.is_superuser or 'master.view' in user_permission_codes %}
-            <li><a href="{% url 'personnel_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#database"></use></svg>{% trans "Personnel" %}</a></li>
-            <li><a href="{% url 'shift_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "Shifts" %}</a></li>
-            <li><a href="{% url 'floc_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#map-pin"></use></svg>{% trans "Locations" %}</a></li>
-            <li><a href="{% url 'equipment_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#cpu"></use></svg>{% trans "Equipment" %}</a></li>
-            <li><a href="{% url 'material_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#package"></use></svg>{% trans "Materials" %}</a></li>
-            <li><a href="{% url 'tool_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#wrench"></use></svg>{% trans "Tools" %}</a></li>
-            <li><a href="{% url 'job_template_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layers"></use></svg>{% trans "Templates" %}</a></li>
-          {% endif %}
-          {% if user.is_superuser or 'master.import' in user_permission_codes %}
-            <li><a href="{% url 'import_batch_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#upload"></use></svg>{% trans "Imports" %}</a></li>
-          {% endif %}
-          {% if user.is_superuser or 'role.manage' in user_permission_codes %}
-            <li><a href="{% url 'role_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield"></use></svg>{% trans "Roles" %}</a></li>
-          {% endif %}
-          {% if user.is_superuser or 'audit.view' in user_permission_codes %}
-            <li><a href="{% url 'auditlog_list' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#activity"></use></svg>{% trans "Activity log" %}</a></li>
-          {% endif %}
-          {% if user.is_superuser or 'settings.manage' in user_permission_codes %}
-            <li><a href="{% url 'settings' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#settings"></use></svg>{% trans "Settings" %}</a></li>
-          {% endif %}
-        </ul>
-      </nav>
-
-      <div class="navbar-end gap-2">
-        <a href="{% url 'profile' %}" class="btn btn-ghost btn-sm gap-2">
-          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#user"></use></svg>
-          <span class="hidden sm:inline">{{ user.username }}</span>
-        </a>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-ghost btn-sm gap-2">
-            <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-out"></use></svg>
-            <span class="hidden sm:inline">{% trans "Sign out" %}</span>
-          </button>
-        </form>
-      </div>
-    </header>
-  {% endif %}
-
-  <main id="main" class="mx-auto w-full max-w-7xl p-4 sm:p-6">
-    {% if messages %}
-      <div class="mb-4 space-y-2">
-        {% for message in messages %}
-          <div role="alert" class="alert alert-{{ message.tags|default:'info' }}">
-            <span>{{ message }}</span>
+      {% if user.is_authenticated %}
+      <aside class="drawer-side z-40">
+        <label for="sidebar-drawer" aria-label="{% trans 'Close menu' %}" class="drawer-overlay"></label>
+        <nav aria-label="{% trans 'Sidebar navigation' %}" class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-100">
+          <div class="flex h-16 items-center justify-between border-b border-base-300 px-4">
+            <a href="{% url 'home' %}" class="flex items-center gap-3">
+              <span class="grid size-9 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-content shadow-sm">HS</span>
+              <div class="leading-tight">
+                <div class="text-sm font-semibold tracking-tight">Holly Shift</div>
+                <div class="text-[11px] text-base-content/50">{% trans "Operations Console" %}</div>
+              </div>
+            </a>
+            <label for="sidebar-drawer" class="btn btn-ghost btn-square btn-xs lg:hidden" aria-label="{% trans 'Close menu' %}">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>
+            </label>
           </div>
-        {% endfor %}
-      </div>
-    {% endif %}
 
-    {% block content %}{% endblock %}
-  </main>
+          <div class="flex-1 overflow-y-auto px-3 py-2">
+            <div class="nav-section-label">{% trans "Operations" %}</div>
+            <ul class="space-y-0.5">
+              <li>
+                <a href="{% url 'home' %}" class="nav-link {% if url_name == 'home' %}nav-link-active{% endif %}">
+                  <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layout-dashboard"></use></svg>
+                  <span>{% trans "Overview" %}</span>
+                </a>
+              </li>
+              <li>
+                <a href="{% url 'roster_my_schedule' %}" class="nav-link {% if url_name == 'roster_my_schedule' %}nav-link-active{% endif %}">
+                  <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-clock"></use></svg>
+                  <span>{% trans "My Schedule" %}</span>
+                </a>
+              </li>
+              {% if user.is_superuser or 'roster.view' in user_permission_codes %}
+                <li>
+                  <a href="{% url 'roster_grid' %}" class="nav-link {% if url_name == 'roster_grid' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-days"></use></svg>
+                    <span>{% trans "Weekly Roster" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'roster_shift_view' %}" class="nav-link {% if url_name == 'roster_shift_view' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users-round"></use></svg>
+                    <span>{% trans "Roster by Shift" %}</span>
+                  </a>
+                </li>
+              {% endif %}
+              {% if user.is_superuser or 'job.view' in user_permission_codes %}
+                <li>
+                  <a href="{% url 'job_list' %}" class="nav-link {% if url_name == 'job_list' or url_name == 'job_detail' or url_name == 'job_create' or url_name == 'job_edit' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clipboard-list"></use></svg>
+                    <span>{% trans "Jobs Planning" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'job_pending_backlog' %}" class="nav-link {% if url_name == 'job_pending_backlog' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#inbox"></use></svg>
+                    <span>{% trans "Pending Backlog" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'job_search' %}" class="nav-link {% if url_name == 'job_search' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#search"></use></svg>
+                    <span>{% trans "Search Jobs" %}</span>
+                  </a>
+                </li>
+              {% endif %}
+            </ul>
 
-  {% if debug %}
-    <footer class="mx-auto w-full max-w-7xl px-4 pb-6 text-xs text-base-content/50 sm:px-6">
-      <a class="link link-hover" href="{% url 'dev_ui' %}">{% trans "Design system catalog" %}</a>
-    </footer>
-  {% endif %}
+            {% if user.is_superuser or 'master.view' in user_permission_codes %}
+              <div class="nav-section-label">{% trans "Master Data" %}</div>
+              <ul class="space-y-0.5">
+                <li>
+                  <a href="{% url 'personnel_list' %}" class="nav-link {% if 'personnel' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#id-card"></use></svg>
+                    <span>{% trans "Personnel" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'shift_list' %}" class="nav-link {% if url_name == 'shift_list' or url_name == 'shift_update' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>
+                    <span>{% trans "Shifts" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'floc_list' %}" class="nav-link {% if 'floc' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#map-pin"></use></svg>
+                    <span>{% trans "Locations" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'equipment_list' %}" class="nav-link {% if 'equipment' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#cpu"></use></svg>
+                    <span>{% trans "Equipment" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'material_list' %}" class="nav-link {% if 'material' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#package"></use></svg>
+                    <span>{% trans "Materials" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'tool_list' %}" class="nav-link {% if 'tool' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#wrench"></use></svg>
+                    <span>{% trans "Tools" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'job_template_list' %}" class="nav-link {% if 'job_template' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layout-template"></use></svg>
+                    <span>{% trans "Job Templates" %}</span>
+                  </a>
+                </li>
+              </ul>
+            {% endif %}
+
+            {% if user.is_superuser or 'master.import' in user_permission_codes or 'roster.import' in user_permission_codes or 'job.import' in user_permission_codes %}
+              <div class="nav-section-label">{% trans "Import & Export" %}</div>
+              <ul class="space-y-0.5">
+                {% if user.is_superuser or 'roster.import' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'roster_import' %}" class="nav-link {% if url_name == 'roster_import' %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#file-spreadsheet"></use></svg>
+                      <span>{% trans "Import Roster" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if user.is_superuser or 'job.import' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'job_import' %}" class="nav-link {% if url_name == 'job_import' %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#file-input"></use></svg>
+                      <span>{% trans "Import Jobs" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if user.is_superuser or 'master.import' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'master_import' %}" class="nav-link {% if url_name == 'master_import' %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#upload"></use></svg>
+                      <span>{% trans "Import Master" %}</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="{% url 'import_batch_list' %}" class="nav-link {% if 'import_batch' in url_name %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#logs"></use></svg>
+                      <span>{% trans "Import History" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            {% endif %}
+
+            {% if user.is_superuser or 'user.view' in user_permission_codes or 'role.manage' in user_permission_codes or 'audit.view' in user_permission_codes or 'settings.manage' in user_permission_codes %}
+              <div class="nav-section-label">{% trans "System" %}</div>
+              <ul class="space-y-0.5 pb-4">
+                {% if user.is_superuser or 'user.view' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'user_list' %}" class="nav-link {% if 'user_' in url_name %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>
+                      <span>{% trans "Users" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if user.is_superuser or 'role.manage' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'role_list' %}" class="nav-link {% if 'role_' in url_name %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield-check"></use></svg>
+                      <span>{% trans "Roles & Access" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if user.is_superuser or 'audit.view' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'auditlog_list' %}" class="nav-link {% if url_name == 'auditlog_list' %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#activity"></use></svg>
+                      <span>{% trans "Activity Log" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+                {% if user.is_superuser or 'settings.manage' in user_permission_codes %}
+                  <li>
+                    <a href="{% url 'settings' %}" class="nav-link {% if url_name == 'settings' %}nav-link-active{% endif %}">
+                      <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#settings"></use></svg>
+                      <span>{% trans "Settings" %}</span>
+                    </a>
+                  </li>
+                {% endif %}
+              </ul>
+            {% endif %}
+          </div>
+
+          <div class="border-t border-base-300 p-3">
+            <a href="{% url 'profile' %}" class="flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-base-300/60">
+              <span class="grid size-8 place-items-center rounded-lg bg-primary/15 text-xs font-semibold uppercase text-primary">
+                {{ user.username|slice:":2" }}
+              </span>
+              <div class="min-w-0 flex-1 leading-tight">
+                <div class="truncate text-sm font-medium">{{ user.get_full_name|default:user.username }}</div>
+                <div class="truncate text-xs text-base-content/50">{% if user.role %}{{ user.role.name }}{% elif user.is_superuser %}Super Admin{% endif %}</div>
+              </div>
+            </a>
+          </div>
+        </nav>
+      </aside>
+      {% endif %}
+    </div>
+  {% endwith %}
 
   {% block scripts %}{% endblock %}
 </body>

@@ -93,6 +93,8 @@ class MasterListMixin(PermissionRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["page_title"] = getattr(self, "page_title", "")
+        context["page_description"] = getattr(self, "page_description", "")
         context["search_query"] = self.request.GET.get("q", "").strip()
         context["active_filter"] = self.request.GET.get("active", "")
         context["active_choices"] = self.active_choices

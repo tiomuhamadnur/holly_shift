@@ -21,17 +21,21 @@
         <form method="post" action="{% url 'login' %}" class="space-y-4">
           {% csrf_token %}
 
-          <label class="form-control w-full" for="{{ form.username.id_for_label }}">
-            <span class="label-text mb-1">{{ form.username.label }}</span>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" for="{{ form.username.id_for_label }}">
+              {{ form.username.label }}
+            </label>
             {{ form.username }}
-            {% for error in form.username.errors %}<span class="mt-1 text-sm text-error" role="alert">{{ error }}</span>{% endfor %}
-          </label>
+            {% for error in form.username.errors %}<span class="mt-1 block text-sm text-error" role="alert">{{ error }}</span>{% endfor %}
+          </div>
 
-          <label class="form-control w-full" for="{{ form.password.id_for_label }}">
-            <span class="label-text mb-1">{{ form.password.label }}</span>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium" for="{{ form.password.id_for_label }}">
+              {{ form.password.label }}
+            </label>
             {{ form.password }}
-            {% for error in form.password.errors %}<span class="mt-1 text-sm text-error" role="alert">{{ error }}</span>{% endfor %}
-          </label>
+            {% for error in form.password.errors %}<span class="mt-1 block text-sm text-error" role="alert">{{ error }}</span>{% endfor %}
+          </div>
 
           {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 

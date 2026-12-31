@@ -80,6 +80,17 @@ def test_list_shows_default_location(client, viewer):
 
 
 @pytest.mark.django_db
+def test_list_exposes_page_heading(client, viewer):
+    client.force_login(viewer)
+
+    response = client.get(reverse("equipment_list"))
+
+    assert response.status_code == 200
+    assert str(response.context["page_title"]) == "Equipment"
+    assert response.context["page_description"]
+
+
+@pytest.mark.django_db
 def test_search_matches_category_and_location(client, viewer):
     floc = FunctionalLocation.objects.create(code="FL-02", name="Tunnel North")
     make_equipment(code="EQ-A", name="Fan 1", category="Ventilation", default_location=floc)

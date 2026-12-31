@@ -9,16 +9,16 @@
 
 | | |
 |---|---|
-| Terakhir diperbarui | 31 Des 2026 06:01 |
-| Phase aktif | **P5 — Dashboard Layar & Atasan** (P0, P1, P2, P3 & P4 selesai; tag `phase-4-done`) |
+| Terakhir diperbarui | 01 Jan 2027 |
+| Phase aktif | **P5 — Dashboard Layar & Atasan** (P0–P4 selesai; tag `phase-4-done`) |
 | Task aktif | P5-T01 (Layanan agregasi dashboard + Redis Pub/Sub SSE) |
-| Selesai terakhir | **Phase 4 ditutup (17/17)** — `apps/core/time.py` (`operational_date`, `active_shifts`), `JobCarryOver` (`jobs/0002`), carry-over idempoten + command `carry_over`, catatan serah terima, backlog Pending + reaktivasi, filter/pencarian (`/jobs/search/`), import Excel 3 sheet (`/jobs/import/`), crontab WIB, tag `phase-4-done` |
-| Langkah berikutnya | P5-T01: layanan agregasi KPI dashboard + real-time SSE (Redis Pub/Sub) |
+| Selesai terakhir | Revisi UI/UX di-commit: ikon Lucide (sprite fill/stroke), sidebar/spacing, 10 template akun/audit/settings/profil/ganti-reset sandi ke layout `base.html`+komponen, widget form DaisyUI, `page_title`/`page_description` master list (+tes regresi), overview operasional di home (+3 tes) |
+| Langkah berikutnya | P5-T01: buat `apps/dashboard/services.py` agregasi KPI (shift aktif, personel, jumlah per status, persen selesai, Terbawa, kelengkapan) + endpoint SSE Redis Pub/Sub; pindahkan agregasi home ke service dashboard |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%` |
-| Model AI aktif | Gemini Helium (Medium) |
-| Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done`, `phase-1-done`, `phase-2-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **261 ✅** |
-| Kesehatan timeline | Hijau: P0 + P1 + P2 selesai, 216 tes lulus, coverage `master`+`importer` 94%. Kuning: ekstraksi i18n & rebuild image Docker tertunda |
+| Model AI aktif | opencode/big-pickle |
+| Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done` s.d. `phase-4-done`) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **265 ✅** |
+| Kesehatan timeline | Hijau: P0–P4 selesai, 265 tes lulus. Kuning: ekstraksi i18n & rebuild image Docker tertunda; agregasi home masih di view (pindah ke service saat P5-T01) |
 
 ---
 
@@ -220,3 +220,5 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2026-12-31 05:49 | Gemini Helium (Medium) | P3-T06..T11 | `apps/roster/excel.py` (template v1, validasi `week_start` Senin, atomic import + `ImportBatch`, safe export), "Jadwal Saya" (`/roster/my/`), 21 tes roster total (237 full suite); tag `phase-3-done`; **Phase 3 selesai (11/11)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 21/21 roster ✅ | mulai P4-T01 `apps/core/time.py` |
 - 2026-12-31 05:55 | Gemini Helium (Medium) | P4-T01..T08 | `apps/jobs` (`Job`, `JobAssignee`, `JobMaterial`, `JobTool`, `JobStatusEvent`, `Attachment`), migrasi `jobs/0001_initial`, service + mesin status + foto base64 maks 3 + peringatan di luar roster (BR-10), planning harian/mingguan (`/jobs/`), detail/checklist/status views, 7 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 7/7 jobs ✅ | lanjut P4-T09 carry-over + `apps/core/time.py` |
 - 2026-12-31 06:01 | Gemini Helium (Medium) | P4-T09..T17 | `apps/core/time.py` (11 menit batas), `JobCarryOver` (`jobs/0002`), carry-over idempoten + command `carry_over`, handover note, Pending backlog + reaktivasi, filter/cari, import Excel 3 sheet, crontab WIB terverifikasi, 17 tes baru; tag `phase-4-done`; **Phase 4 selesai (17/17)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest 24/24 jobs ✅ | mulai P5-T01 dashboard |
+- 2026-12-31 06:35 | deepseek-v4.1-flash-fast | revisi UI/UX (belum di-commit) | perbaiki render ikon Lucide (sprite tanpa fill/stroke), sidebar dengan ikon relevan + spacing rapat, 10 template polos (akun, role, audit, settings, profil, ganti/reset sandi) kini extends base.html + komponen design system, widget form diberi kelas DaisyUI, page_title/page_description master list masuk konteks + tes regresi, login dirapikan | Docker: ruff �oe · check �oe · migrasi �oe · i18n �oe · pytest **262 �oe** · screenshot light & dark (1440) diverifikasi | lanjut P5-T01 (dashboard + SSE)
+- 2027-01-01 00:00 | opencode/big-pickle | wrapup revisi UI/UX | commit UI/UX (sprite Lucide, sidebar, templates, form widgets, home overview) + tambah \	ests/test_home_overview.py\ (3 tes); revert perubahan opencode config yang melemahkan guardrail; verifikasi Docker | ruff OK check OK migrasi OK i18n OK pytest **265 OK** | mulai P5-T01 \pps/dashboard/services.py\ + SSE

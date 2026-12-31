@@ -1,21 +1,31 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ user.theme }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% trans "Delete role" %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% trans "Delete role" %}</h1>
-    <p>{% blocktrans with name=object.name %}Delete the role "{{ name }}"? This cannot be undone.{% endblocktrans %}</p>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    <form method="post">
+{% block title %}{% trans "Delete role" %} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-md space-y-6">
+  <div class="glass-card p-6">
+    <div class="flex items-start gap-4">
+      <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-error/15 text-error">
+        <svg class="size-5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#triangle-exclamation-point"></use></svg>
+      </span>
+      <div class="min-w-0">
+        <h1 class="text-lg font-semibold">{% trans "Delete role" %}</h1>
+        <p class="mt-1 text-sm text-base-content/70">
+          {% blocktrans with name=object.name %}Delete the role "{{ name }}"? This cannot be undone.{% endblocktrans %}
+        </p>
+      </div>
+    </div>
+
+    <form method="post" class="mt-6 flex flex-wrap justify-end gap-2 border-t border-base-300 pt-4">
       {% csrf_token %}
-      <button type="submit">{% trans "Delete" %}</button>
-      <a href="{% url 'role_list' %}">{% trans "Cancel" %}</a>
+      <a href="{% url 'role_list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+      <button type="submit" class="btn btn-error gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#trash"></use></svg>
+        {% trans "Delete" %}
+      </button>
     </form>
-  </main>
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

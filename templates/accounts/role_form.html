@@ -1,49 +1,97 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ user.theme }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if object %}{% trans "Edit role" %}{% else %}{% trans "New role" %}{% endif %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% if object %}{% trans "Edit role" %}{% else %}{% trans "New role" %}{% endif %}</h1>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    <form method="post">
-      {% csrf_token %}
+{% block title %}{% if object %}{% trans "Edit role" %}{% else %}{% trans "New role" %}{% endif %} · Holly Shift{% endblock %}
 
-      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
-
-      <p>
-        <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
-        {{ form.name }}
-        {{ form.name.errors }}
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-6">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">
+        {% if object %}{% trans "Edit role" %}{% else %}{% trans "New role" %}{% endif %}
+      </h1>
+      <p class="mt-1 text-sm text-base-content/60">
+        {% trans "Name the role and pick the actions its users may perform." %}
       </p>
+    </div>
+    <a href="{% url 'role_list' %}" class="btn btn-ghost btn-sm gap-2">
+      <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+      {% trans "Back to list" %}
+    </a>
+  </header>
 
-      <p>
-        <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
-        {{ form.description }}
-        {{ form.description.errors }}
-      </p>
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
 
-      <fieldset>
-        <legend>{% trans "Permissions" %}</legend>
-        {{ form.permissions.errors }}
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert alert-error">
+        <span>{{ form.non_field_errors|join:" " }}</span>
+      </div>
+    {% endif %}
+
+    <section class="glass-card space-y-4 p-6">
+      <h2 class="text-base font-semibold">{% trans "Role details" %}</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% include "includes/form_field.html" with field=form.name %}
+        <div class="sm:col-span-2">
+          {% include "includes/form_field.html" with field=form.description %}
+        </div>
+      </div>
+    </section>
+
+    <section class="glass-card p-6">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold">{% trans "Permissions" %}</h2>
+          <p class="mt-1 text-xs text-base-content/60">
+            {% trans "Checked permissions are granted to every user with this role." %}
+          </p>
+        </div>
+        <span class="badge badge-outline badge-sm gap-1.5">
+          <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield-check"></use></svg>
+          {% trans "Access control" %}
+        </span>
+      </div>
+
+      {% if form.permissions.errors %}
+        <div role="alert" class="alert alert-error mt-4">
+          <span>{{ form.permissions.errors|join:" " }}</span>
+        </div>
+      {% endif %}
+
+      <div class="mt-5 grid gap-4 md:grid-cols-2">
         {% for module, permissions in permission_groups.items %}
-          <h3>{{ module }}</h3>
-          {% for permission in permissions %}
-            <label>
-              <input type="checkbox" name="permissions" value="{{ permission.pk }}"{% if permission.pk in selected_ids %} checked{% endif %}>
-              {{ permission.code }} — {{ permission.name }}
-            </label><br>
-          {% endfor %}
+          <fieldset class="rounded-xl border border-base-300 p-4">
+            <legend class="px-1 text-xs font-semibold uppercase tracking-wider text-base-content/55">{{ module }}</legend>
+            <div class="mt-1 space-y-1">
+              {% for permission in permissions %}
+                <label class="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-base-200/70">
+                  <input
+                    type="checkbox"
+                    name="permissions"
+                    value="{{ permission.pk }}"
+                    class="checkbox checkbox-sm"
+                    {% if permission.pk in selected_ids %}checked{% endif %}
+                  >
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm">{{ permission.name }}</span>
+                    <span class="block font-mono text-[11px] text-base-content/50">{{ permission.code }}</span>
+                  </span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
         {% endfor %}
-      </fieldset>
+      </div>
+    </section>
 
-      <button type="submit">{% trans "Save" %}</button>
-      <a href="{% url 'role_list' %}">{% trans "Cancel" %}</a>
-    </form>
-  </main>
-</body>
-</html>
+    <div class="flex flex-wrap justify-end gap-2">
+      <a href="{% url 'role_list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+      <button type="submit" class="btn btn-primary gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#save"></use></svg>
+        {% trans "Save" %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

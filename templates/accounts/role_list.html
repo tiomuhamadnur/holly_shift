@@ -1,50 +1,75 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ user.theme }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% trans "Roles" %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% trans "Roles" %}</h1>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    {% if messages %}
-      <ul>
-        {% for message in messages %}<li role="alert">{{ message }}</li>{% endfor %}
-      </ul>
-    {% endif %}
+{% block title %}{% trans "Roles" %} · Holly Shift{% endblock %}
 
-    <p><a href="{% url 'role_create' %}">{% trans "New role" %}</a></p>
+{% block content %}
+<div class="space-y-6">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Roles" %}</h1>
+      <p class="mt-1 text-sm text-base-content/60">
+        {% trans "Group permissions into roles and assign one role per user." %}
+      </p>
+    </div>
+    <a href="{% url 'role_create' %}" class="btn btn-primary gap-2">
+      <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
+      {% trans "New role" %}
+    </a>
+  </header>
 
-    <table>
+  <div class="glass-card overflow-x-auto">
+    <table class="table w-full">
       <thead>
-        <tr>
+        <tr class="text-xs uppercase text-base-content/55">
           <th>{% trans "Name" %}</th>
           <th>{% trans "Code" %}</th>
           <th>{% trans "Permissions" %}</th>
-          <th></th>
+          <th class="text-right">{% trans "Actions" %}</th>
         </tr>
       </thead>
       <tbody>
         {% for role in roles %}
-          <tr>
-            <td>{{ role.name }}{% if role.is_system %} <small>({% trans "built-in" %})</small>{% endif %}</td>
-            <td>{{ role.code }}</td>
-            <td>{{ role.permission_count }}</td>
+          <tr class="hover:bg-base-200/60">
             <td>
-              <a href="{% url 'role_update' role.pk %}">{% trans "Edit" %}</a>
-              {% if not role.is_system %} · <a href="{% url 'role_delete' role.pk %}">{% trans "Delete" %}</a>{% endif %}
+              <div class="flex items-center gap-2">
+                <span class="grid size-8 place-items-center rounded-lg bg-secondary/15 text-secondary">
+                  <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield-check"></use></svg>
+                </span>
+                <span class="font-medium">{{ role.name }}</span>
+                {% if role.is_system %}
+                  <span class="badge badge-ghost badge-xs">{% trans "built-in" %}</span>
+                {% endif %}
+              </div>
+            </td>
+            <td><span class="font-mono text-xs text-base-content/70">{{ role.code }}</span></td>
+            <td>
+              <span class="badge badge-outline badge-sm font-mono">{{ role.permission_count }}</span>
+            </td>
+            <td class="text-right">
+              <div class="flex flex-wrap justify-end gap-1">
+                <a href="{% url 'role_update' role.pk %}" class="btn btn-ghost btn-sm gap-1.5">
+                  <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#pencil"></use></svg>
+                  {% trans "Edit" %}
+                </a>
+                {% if not role.is_system %}
+                  <a href="{% url 'role_delete' role.pk %}" class="btn btn-ghost btn-sm gap-1.5 text-error">
+                    <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#trash"></use></svg>
+                    {% trans "Delete" %}
+                  </a>
+                {% endif %}
+              </div>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="4">{% trans "No roles yet." %}</td></tr>
+          <tr>
+            <td colspan="4" class="py-12 text-center text-base-content/60">
+              {% trans "No roles yet." %}
+            </td>
+          </tr>
         {% endfor %}
       </tbody>
     </table>
-
-    <p><a href="{% url 'profile' %}">{% trans "Back to profile" %}</a></p>
-  </main>
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

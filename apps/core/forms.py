@@ -20,3 +20,16 @@ class SystemSettingForm(forms.ModelForm):
             "max_import_mb",
             "idle_timeout_seconds",
         ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            widget = field.widget
+            if isinstance(widget, forms.CheckboxInput):
+                widget.attrs.setdefault("class", "checkbox")
+            elif isinstance(widget, forms.Select):
+                widget.attrs.setdefault("class", "select select-bordered w-full")
+            elif isinstance(widget, forms.Textarea):
+                widget.attrs.setdefault("class", "textarea textarea-bordered w-full")
+            else:
+                widget.attrs.setdefault("class", "input input-bordered w-full")

@@ -1,21 +1,62 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ user.theme }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if object %}{% trans "Edit user" %}{% else %}{% trans "New user" %}{% endif %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% if object %}{% trans "Edit user" %}{% else %}{% trans "New user" %}{% endif %}</h1>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">{% trans "Save" %}</button>
-      <a href="{% url 'user_list' %}">{% trans "Cancel" %}</a>
-    </form>
-  </main>
-</body>
-</html>
+{% block title %}{% if object %}{% trans "Edit user" %}{% else %}{% trans "New user" %}{% endif %} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-6">
+  <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">
+        {% if object %}{% trans "Edit user" %}{% else %}{% trans "New user" %}{% endif %}
+      </h1>
+      <p class="mt-1 text-sm text-base-content/60">
+        {% trans "Each user has exactly one role." %}
+      </p>
+    </div>
+    <a href="{% url 'user_list' %}" class="btn btn-ghost btn-sm gap-2">
+      <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
+      {% trans "Back to list" %}
+    </a>
+  </header>
+
+  <form method="post" class="glass-card space-y-4 p-6">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert alert-error">
+        <span>{{ form.non_field_errors|join:" " }}</span>
+      </div>
+    {% endif %}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      {% include "includes/form_field.html" with field=form.username %}
+      {% include "includes/form_field.html" with field=form.email %}
+      {% include "includes/form_field.html" with field=form.first_name %}
+      {% include "includes/form_field.html" with field=form.last_name %}
+      {% include "includes/form_field.html" with field=form.role %}
+      {% include "includes/form_field.html" with field=form.personnel %}
+      {% include "includes/form_field.html" with field=form.language %}
+      {% include "includes/form_field.html" with field=form.theme %}
+    </div>
+
+    {% if form.password %}
+      <div class="border-t border-base-300 pt-4">
+        {% include "includes/form_field.html" with field=form.password %}
+      </div>
+    {% endif %}
+
+    <div class="border-t border-base-300 pt-4">
+      {% include "includes/form_field.html" with field=form.is_active %}
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2 border-t border-base-300 pt-4">
+      <a href="{% url 'user_list' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+      <button type="submit" class="btn btn-primary gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#save"></use></svg>
+        {% trans "Save" %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

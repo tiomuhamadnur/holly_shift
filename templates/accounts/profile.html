@@ -1,31 +1,84 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ user.theme }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% trans "My profile" %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% trans "My profile" %}</h1>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    {% if user.photo %}
-      <img src="{{ user.photo.url }}" alt="{% trans 'Profile photo' %}" width="96" height="96">
-    {% endif %}
+{% block title %}{% trans "My profile" %} · Holly Shift{% endblock %}
 
-    <form method="post" enctype="multipart/form-data" action="{% url 'profile' %}">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">{% trans "Save" %}</button>
-    </form>
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "My profile" %}</h1>
+    <p class="mt-1 text-sm text-base-content/60">
+      {% trans "Manage your account details, language and display theme." %}
+    </p>
+  </header>
 
-    <p><a href="{% url 'password_change' %}">{% trans "Change password" %}</a></p>
+  <div class="grid gap-6 lg:grid-cols-3">
+    <section class="glass-card flex flex-col items-center gap-4 p-6 text-center">
+      {% if user.photo %}
+        <img src="{{ user.photo.url }}" alt="{% trans 'Profile photo' %}" width="96" height="96" class="size-24 rounded-2xl object-cover ring-2 ring-base-300">
+      {% else %}
+        <span class="grid size-24 place-items-center rounded-2xl bg-primary/15 text-2xl font-semibold uppercase text-primary">
+          {{ user.username|slice:":2" }}
+        </span>
+      {% endif %}
+      <div class="min-w-0">
+        <p class="truncate text-base font-semibold">{{ user.get_full_name|default:user.username }}</p>
+        <p class="truncate text-sm text-base-content/60">{{ user.email|default:user.username }}</p>
+      </div>
+      {% if user.role %}
+        <span class="badge badge-outline gap-1.5">
+          <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield-check"></use></svg>
+          {{ user.role.name }}
+        </span>
+      {% elif user.is_superuser %}
+        <span class="badge badge-outline gap-1.5">
+          <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield-check"></use></svg>
+          Super Admin
+        </span>
+      {% endif %}
 
-    <form method="post" action="{% url 'logout' %}">
-      {% csrf_token %}
-      <button type="submit">{% trans "Sign out" %}</button>
-    </form>
-  </main>
-</body>
-</html>
+      <div class="mt-2 w-full space-y-2 border-t border-base-300 pt-4">
+        <a href="{% url 'password_change' %}" class="btn btn-outline btn-sm w-full gap-2">
+          <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#key-round"></use></svg>
+          {% trans "Change password" %}
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-ghost btn-sm w-full gap-2 text-error">
+            <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-out"></use></svg>
+            {% trans "Sign out" %}
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="glass-card p-6 lg:col-span-2">
+      <h2 class="text-base font-semibold">{% trans "Preferences" %}</h2>
+      <p class="mt-1 text-sm text-base-content/60">
+        {% trans "Choose your photo, language and theme." %}
+      </p>
+
+      <form method="post" enctype="multipart/form-data" action="{% url 'profile' %}" class="mt-5 space-y-4">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div role="alert" class="alert alert-error">
+            <span>{{ form.non_field_errors|join:" " }}</span>
+          </div>
+        {% endif %}
+
+        {% for field in form %}
+          {% include "includes/form_field.html" with field=field %}
+        {% endfor %}
+
+        <div class="flex flex-wrap gap-2 border-t border-base-300 pt-4">
+          <button type="submit" class="btn btn-primary gap-2">
+            <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#save"></use></svg>
+            {% trans "Save" %}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

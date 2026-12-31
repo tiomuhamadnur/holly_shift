@@ -1,39 +1,152 @@
 {% extends "base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "Home" %} · Holly Shift{% endblock %}
+{% block title %}{% trans "Overview" %} · Holly Shift{% endblock %}
 
 {% block content %}
-  <div class="space-y-6">
-    <header class="space-y-1">
-      {% if user.is_authenticated %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Welcome" %}, {{ user.username }}</h1>
-      {% else %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Welcome to Holly Shift" %}</h1>
-      {% endif %}
-      <p class="text-base-content/70">{% trans "Roster and job modules arrive in the next phases." %}</p>
-    </header>
+  {% if user.is_authenticated %}
+    <div class="space-y-6">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">
+            {% trans "Welcome" %}, {{ user.get_full_name|default:user.username }}
+          </h1>
+          <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-base-content/65">
+            <span class="font-mono">{{ op_date|date:"l, d M Y" }}</span>
+            {% for shift in current_shifts %}
+              <span class="badge badge-primary badge-sm gap-1 font-mono">
+                <svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>
+                {{ shift.code }} {{ shift.start_time|time:"H:i" }}&ndash;{{ shift.end_time|time:"H:i" }}
+              </span>
+            {% endfor %}
+          </div>
+        </div>
 
-    <div class="glass-card">
-      <div class="flex flex-col items-center gap-3 px-6 py-16 text-center">
-        <span class="grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
-          <svg class="size-7" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#layout-dashboard"></use></svg>
-        </span>
-        <h2 class="text-lg font-semibold">{% trans "Nothing scheduled yet" %}</h2>
-        <p class="max-w-md text-sm text-base-content/70">
-          {% trans "Master data, roster, and daily jobs will appear here once their phases are complete." %}
-        </p>
-        {% if user.is_authenticated %}
-          {% if user.is_superuser or 'settings.manage' in user_permission_codes %}
-            <a href="{% url 'settings' %}" class="btn btn-primary btn-sm">
-              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#settings"></use></svg>
-              {% trans "Open settings" %}
+        <div class="flex flex-wrap gap-2">
+          {% if user.is_superuser or 'roster.view' in user_permission_codes %}
+            <a href="{% url 'roster_grid' %}" class="btn btn-outline btn-sm gap-2 rounded-xl">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-days"></use></svg>
+              {% trans "Roster" %}
             </a>
           {% endif %}
-        {% else %}
-          <a href="{% url 'login' %}" class="btn btn-primary btn-sm">{% trans "Sign in" %}</a>
-        {% endif %}
+          {% if user.is_superuser or 'job.view' in user_permission_codes %}
+            <a href="{% url 'job_list' %}" class="btn btn-primary btn-sm gap-2 rounded-xl">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clipboard-list"></use></svg>
+              {% trans "Jobs Planning" %}
+            </a>
+          {% endif %}
+        </div>
       </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div class="kpi-card">
+          <div class="flex items-center justify-between text-xs font-medium text-base-content/60">
+            <span>{% trans "Jobs Today" %}</span>
+            <svg class="size-4 text-primary" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clipboard-list"></use></svg>
+          </div>
+          <div class="mono-num text-3xl font-semibold">{{ total_today }}</div>
+          <div class="text-xs text-base-content/55">{{ done_count }} {% trans "completed" %}</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="flex items-center justify-between text-xs font-medium text-base-content/60">
+            <span>{% trans "Completion" %}</span>
+            <svg class="size-4 text-success" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#activity"></use></svg>
+          </div>
+          <div class="mono-num text-3xl font-semibold">
+            {% if completion_pct is not None %}{{ completion_pct }}%{% else %}—{% endif %}
+          </div>
+          <progress class="progress progress-success h-1.5 w-full" value="{{ completion_pct|default:0 }}" max="100"></progress>
+        </div>
+
+        <div class="kpi-card">
+          <div class="flex items-center justify-between text-xs font-medium text-base-content/60">
+            <span>{% trans "In Progress / Carried" %}</span>
+            <svg class="size-4 text-accent" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>
+          </div>
+          <div class="mono-num text-3xl font-semibold">{{ in_progress_count }}</div>
+          <div class="text-xs text-base-content/55">{{ carried_count }} {% trans "carried over" %}</div>
+        </div>
+
+        <a href="{% url 'job_pending_backlog' %}" class="kpi-card">
+          <div class="flex items-center justify-between text-xs font-medium text-base-content/60">
+            <span>{% trans "Pending Backlog" %}</span>
+            <svg class="size-4 text-warning" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#inbox"></use></svg>
+          </div>
+          <div class="mono-num text-3xl font-semibold">{{ pending_count }}</div>
+          <div class="text-xs text-warning">{% trans "Needs action" %} &rarr;</div>
+        </a>
+      </div>
+
+      <section class="glass-card overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-5 py-4">
+          <div>
+            <h2 class="text-base font-semibold">{% trans "Today's Jobs" %}</h2>
+            <p class="text-xs text-base-content/60">{% trans "Click a job to update status, checklist, or handover notes." %}</p>
+          </div>
+          {% if user.is_superuser or 'job.view' in user_permission_codes %}
+            <a href="{% url 'job_search' %}" class="btn btn-ghost btn-xs gap-1">
+              {% trans "View all" %}
+              <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#chevron-right"></use></svg>
+            </a>
+          {% endif %}
+        </div>
+
+        {% if today_jobs %}
+          <div class="overflow-x-auto">
+            <table class="table w-full">
+              <thead>
+                <tr class="text-xs uppercase text-base-content/55">
+                  <th>{% trans "Job" %}</th>
+                  <th>{% trans "Shift" %}</th>
+                  <th>{% trans "Equipment / Location" %}</th>
+                  <th>{% trans "Status" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for job in today_jobs %}
+                  <tr class="hover:bg-base-200/60">
+                    <td>
+                      <a href="{% url 'job_detail' job.pk %}" class="group block">
+                        <div class="font-medium group-hover:text-primary">{{ job.title }}</div>
+                        <div class="flex items-center gap-2">
+                          <span class="mono-num text-xs text-base-content/55">{{ job.number }}</span>
+                          {% if job.carry_count > 0 %}
+                            <span class="badge badge-accent badge-xs">{% trans "Terbawa" %} &times;{{ job.carry_count }}</span>
+                          {% endif %}
+                        </div>
+                      </a>
+                    </td>
+                    <td><span class="badge badge-outline badge-sm font-mono">{{ job.shift.code }}</span></td>
+                    <td class="text-sm text-base-content/75">
+                      {% if job.equipment %}{{ job.equipment.name }}{% endif %}
+                      {% if job.functional_location %}<div class="text-xs text-base-content/50">{{ job.functional_location.name }}</div>{% endif %}
+                    </td>
+                    <td>
+                      <span class="badge badge-sm font-semibold {% if job.status == 'SELESAI' %}badge-success{% elif job.status == 'SEDANG' %}badge-info{% elif job.status == 'PENDING' %}badge-warning{% elif job.status == 'BATAL' %}badge-error{% else %}badge-neutral{% endif %}">
+                        {{ job.get_status_display }}
+                      </span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="flex flex-col items-center gap-2 px-6 py-12 text-center">
+            <p class="font-medium">{% trans "No jobs scheduled for today." %}</p>
+            {% if user.is_superuser or 'job.create' in user_permission_codes %}
+              <a href="{% url 'job_create' %}" class="btn btn-primary btn-sm mt-2">{% trans "Create first job" %}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
     </div>
-  </div>
+  {% else %}
+    <div class="mx-auto max-w-md py-16 text-center">
+      <h1 class="text-2xl font-semibold">Holly Shift</h1>
+      <p class="mt-2 text-sm text-base-content/70">{% trans "Internal shift, roster, and job management." %}</p>
+      <a href="{% url 'login' %}" class="btn btn-primary mt-6">{% trans "Sign in" %}</a>
+    </div>
+  {% endif %}
 {% endblock %}

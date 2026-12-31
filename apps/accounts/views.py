@@ -1,6 +1,5 @@
 """Authentication views. Thin wrappers around Django's built-in auth views."""
 from django.contrib.auth import views as auth_views
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseRedirect
 from django.urls import reverse_lazy
@@ -10,7 +9,7 @@ from apps.audit.models import AuditLog
 from apps.audit.services import record
 from apps.core.images import compress_image
 
-from .forms import EmailOrUsernameAuthenticationForm, ProfileForm
+from .forms import EmailOrUsernameAuthenticationForm, ProfileForm, StyledPasswordChangeForm
 from .models import User
 
 PROFILE_PHOTO_SIDE = 256
@@ -28,7 +27,7 @@ class LogoutView(auth_views.LogoutView):
 
 class PasswordChangeView(auth_views.PasswordChangeView):
     template_name = "accounts/password_change.html"
-    form_class = PasswordChangeForm
+    form_class = StyledPasswordChangeForm
     success_url = reverse_lazy("home")
 
     def form_valid(self, form):

@@ -1,7 +1,7 @@
 """Authentication, profile and management forms."""
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.utils.translation import gettext_lazy as _
 
@@ -37,6 +37,15 @@ class EmailOrUsernameAuthenticationForm(AuthenticationForm):
     )
 
 
+class StyledPasswordChangeForm(PasswordChangeForm):
+    """PasswordChangeForm with design-system widget classes."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input input-bordered w-full"
+
+
 class ProfileForm(forms.ModelForm):
     """Let a user edit their photo, language and theme (FR-AUTH-07)."""
 
@@ -45,8 +54,13 @@ class ProfileForm(forms.ModelForm):
         fields = ["photo", "language", "theme"]
         widgets = {
             "photo": forms.ClearableFileInput(
-                attrs={"accept": "image/jpeg,image/png,image/webp"}
+                attrs={
+                    "accept": "image/jpeg,image/png,image/webp",
+                    "class": "file-input file-input-bordered w-full",
+                }
             ),
+            "language": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "theme": forms.Select(attrs={"class": "select select-bordered w-full"}),
         }
 
     def clean_photo(self):
@@ -71,7 +85,12 @@ class RoleForm(forms.ModelForm):
     class Meta:
         model = Role
         fields = ["name", "description", "permissions"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 3})}
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "description": forms.Textarea(
+                attrs={"rows": 3, "class": "textarea textarea-bordered w-full"}
+            ),
+        }
 
 
 class UserForm(forms.ModelForm):
@@ -90,6 +109,19 @@ class UserForm(forms.ModelForm):
             "theme",
             "is_active",
         ]
+        widgets = {
+            "username": forms.TextInput(
+                attrs={"class": "input input-bordered w-full", "autocomplete": "off"}
+            ),
+            "first_name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "last_name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "email": forms.EmailInput(attrs={"class": "input input-bordered w-full"}),
+            "role": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "personnel": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "language": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "theme": forms.Select(attrs={"class": "select select-bordered w-full"}),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox"}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -101,8 +133,9 @@ class UserCreateForm(UserForm):
     password = forms.CharField(
         label=_("Temporary password"),
         strip=False,
-        widget=forms.PasswordInput,
-        help_text=_("The user must change it after signing in."),
+        widget=forms.PasswordInput(
+            attrs={"class": "input input-bordered w-full", "autocomplete": "new-password"}
+        ),
     )
 
 
@@ -110,7 +143,9 @@ class ResetPasswordForm(forms.Form):
     new_password = forms.CharField(
         label=_("New temporary password"),
         strip=False,
-        widget=forms.PasswordInput,
+        widget=forms.PasswordInput(
+            attrs={"class": "input input-bordered w-full", "autocomplete": "new-password"}
+        ),
     )
 
     def __init__(self, *args, user=None, **kwargs):

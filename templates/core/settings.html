@@ -1,27 +1,72 @@
-{% load i18n %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ user.theme }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% trans "System settings" %} · Holly Shift</title>
-</head>
-<body>
-  <main>
-    <h1>{% trans "System settings" %}</h1>
+{% extends "base.html" %}
+{% load static i18n %}
 
-    {% if messages %}
-      <ul>
-        {% for message in messages %}<li role="alert">{{ message }}</li>{% endfor %}
-      </ul>
+{% block title %}{% trans "System settings" %} · Holly Shift{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "System settings" %}</h1>
+    <p class="mt-1 text-sm text-base-content/60">
+      {% trans "Retention, dashboard refresh, defaults and upload limits." %}
+    </p>
+  </header>
+
+  <form method="post" class="space-y-6">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div role="alert" class="alert alert-error">
+        <span>{{ form.non_field_errors|join:" " }}</span>
+      </div>
     {% endif %}
 
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit">{% trans "Save" %}</button>
-      <a href="{% url 'profile' %}">{% trans "Cancel" %}</a>
-    </form>
-  </main>
-</body>
-</html>
+    <section class="glass-card p-6">
+      <div class="flex items-center gap-2">
+        <svg class="size-4 text-primary" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#archive"></use></svg>
+        <h2 class="text-base font-semibold">{% trans "Data retention" %}</h2>
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        {% include "includes/form_field.html" with field=form.retention_jobs_months %}
+        {% include "includes/form_field.html" with field=form.retention_photos_months %}
+        {% include "includes/form_field.html" with field=form.retention_audit_months %}
+        {% include "includes/form_field.html" with field=form.retention_action %}
+      </div>
+    </section>
+
+    <section class="glass-card p-6">
+      <div class="flex items-center gap-2">
+        <svg class="size-4 text-primary" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#monitor"></use></svg>
+        <h2 class="text-base font-semibold">{% trans "Display & defaults" %}</h2>
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        {% include "includes/form_field.html" with field=form.dashboard_refresh_seconds %}
+        {% include "includes/form_field.html" with field=form.display_mode %}
+        {% include "includes/form_field.html" with field=form.default_language %}
+        {% include "includes/form_field.html" with field=form.default_theme %}
+      </div>
+    </section>
+
+    <section class="glass-card p-6">
+      <div class="flex items-center gap-2">
+        <svg class="size-4 text-primary" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#shield-check"></use></svg>
+        <h2 class="text-base font-semibold">{% trans "Limits & sessions" %}</h2>
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        {% include "includes/form_field.html" with field=form.max_photo_kb %}
+        {% include "includes/form_field.html" with field=form.max_import_mb %}
+        {% include "includes/form_field.html" with field=form.max_import_rows %}
+        {% include "includes/form_field.html" with field=form.idle_timeout_seconds %}
+      </div>
+    </section>
+
+    <div class="flex flex-wrap justify-end gap-2">
+      <a href="{% url 'profile' %}" class="btn btn-ghost">{% trans "Cancel" %}</a>
+      <button type="submit" class="btn btn-primary gap-2">
+        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#save"></use></svg>
+        {% trans "Save" %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
