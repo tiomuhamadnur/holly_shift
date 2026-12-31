@@ -29,5 +29,9 @@ def test_ui_catalog_has_no_external_assets(client, settings):
     response = client.get("/dev/ui/")
     html = response.content.decode()
 
-    assert "https://" not in html
-    assert "http://" not in html
+    # External hyperlinks (for example the developer LinkedIn footer) are allowed;
+    # only externally loaded runtime assets are forbidden in the internal network.
+    for asset_prefix in ('<script src="http', '<img src="http', '<source src="http'):
+        assert asset_prefix not in html
+    assert 'rel="stylesheet" href="http' not in html
+    assert 'as="font" href="http' not in html

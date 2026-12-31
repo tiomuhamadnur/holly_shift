@@ -112,11 +112,11 @@
     <section class="space-y-3" id="status">
       <h2 class="text-xl font-semibold">{% trans "Status badges" %}</h2>
       <div class="glass-card flex flex-wrap gap-2 p-5">
-        <span class="status-belum"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#circle"></use></svg>{% trans "Belum" %}</span>
-        <span class="status-sedang"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#loader-circle"></use></svg>{% trans "Sedang" %}</span>
-        <span class="status-selesai"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#check"></use></svg>{% trans "Selesai" %}</span>
+        <span class="status-belum"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#circle"></use></svg>{% trans "Not Started" %}</span>
+        <span class="status-sedang"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#loader-circle"></use></svg>{% trans "In Progress" %}</span>
+        <span class="status-selesai"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#check"></use></svg>{% trans "Completed" %}</span>
         <span class="status-pending"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>{% trans "Pending" %}</span>
-        <span class="status-batal"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>{% trans "Batal" %}</span>
+        <span class="status-batal"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>{% trans "Cancelled" %}</span>
         <span class="status-terbawa"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>{% trans "Terbawa" %}</span>
       </div>
     </section>
@@ -137,7 +137,7 @@
             <tr>
               <td>{% trans "Example operator" %}</td>
               <td class="mono-num">S1 · 06:00–15:00</td>
-              <td><span class="status-sedang">{% trans "Sedang" %}</span></td>
+              <td><span class="status-sedang">{% trans "In Progress" %}</span></td>
               <td class="text-right">
                 <button class="btn btn-ghost btn-xs"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#pencil"></use></svg>{% trans "Edit" %}</button>
                 <button class="btn btn-ghost btn-xs text-error"><svg class="size-3" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#trash"></use></svg>{% trans "Delete" %}</button>
@@ -146,7 +146,7 @@
             <tr>
               <td>{% trans "Example supervisor" %}</td>
               <td class="mono-num">S2 · 14:00–23:00</td>
-              <td><span class="status-selesai">{% trans "Selesai" %}</span></td>
+              <td><span class="status-selesai">{% trans "Completed" %}</span></td>
               <td class="text-right"><button class="btn btn-ghost btn-xs">{% trans "Edit" %}</button></td>
             </tr>
           </tbody>

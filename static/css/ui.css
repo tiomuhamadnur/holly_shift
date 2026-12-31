@@ -1,0 +1,123 @@
+/* Holly Shift UI shell additions (self-hosted, no external requests). */
+:root {
+  --sidebar-width: 16rem;
+  --sidebar-collapsed-width: 5rem;
+}
+
+.sidebar-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (min-width: 1024px) {
+  .app-shell .drawer-content {
+    margin-left: var(--sidebar-width);
+    transition: margin-left 180ms ease-out;
+  }
+  .app-shell .drawer-side > nav {
+    width: var(--sidebar-width);
+    transition: width 180ms ease-out;
+  }
+  html[data-sidebar="collapsed"] .app-shell .drawer-content {
+    margin-left: var(--sidebar-collapsed-width);
+  }
+  html[data-sidebar="collapsed"] .app-shell .drawer-side > nav {
+    width: var(--sidebar-collapsed-width);
+  }
+  html[data-sidebar="collapsed"] .sidebar-label,
+  html[data-sidebar="collapsed"] .nav-link span,
+  html[data-sidebar="collapsed"] .nav-section-label,
+  html[data-sidebar="collapsed"] .sidebar-brand-text {
+    display: none;
+  }
+  html[data-sidebar="collapsed"] .nav-link {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  html[data-sidebar="collapsed"] .sidebar-brand {
+    justify-content: center;
+  }
+}
+
+/* Custom tooltip, never relies on native title rendering. */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 80;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translate(-50%, 4px);
+  max-width: 16rem;
+  width: max-content;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.65rem;
+  border: 1px solid color-mix(in oklab, var(--color-base-300) 80%, transparent);
+  background: var(--color-neutral);
+  color: var(--color-neutral-content);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  font-weight: 500;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.tooltip-bottom[data-tooltip]::after {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+/* Searchable select */
+.search-select {
+  position: relative;
+}
+.search-select__input {
+  width: 100%;
+}
+.search-select__list {
+  position: absolute;
+  z-index: 70;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  max-height: 15rem;
+  overflow: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: 0.8rem;
+  background: var(--color-base-100);
+  box-shadow: 0 18px 45px rgb(0 0 0 / 0.25);
+}
+.search-select__option {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.55rem;
+  text-align: left;
+  cursor: pointer;
+}
+.search-select__option:hover,
+.search-select__option[aria-selected="true"] {
+  background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

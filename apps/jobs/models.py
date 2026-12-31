@@ -21,11 +21,11 @@ class Job(models.Model):
     """A scheduled operational job attached to a shift and operational day."""
 
     class Status(models.TextChoices):
-        BELUM = "BELUM", _("Belum")
-        SEDANG = "SEDANG", _("Sedang")
-        SELESAI = "SELESAI", _("Selesai")
+        BELUM = "BELUM", _("Not Started")
+        SEDANG = "SEDANG", _("In Progress")
+        SELESAI = "SELESAI", _("Completed")
         PENDING = "PENDING", _("Pending")
-        BATAL = "BATAL", _("Batal")
+        BATAL = "BATAL", _("Cancelled")
 
     number = models.CharField(max_length=25, unique=True)
     title = models.CharField(max_length=200)

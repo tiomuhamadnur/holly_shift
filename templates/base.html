@@ -5,9 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% trans "Holly Shift" %}{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'icons/favicon.svg' %}">
   <link rel="preload" href="{% static 'fonts/inter-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ui.css' %}">
   <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% static 'js/ui.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-screen bg-base-200 text-base-content">
@@ -16,7 +19,7 @@
   </a>
 
   {% with url_name=request.resolver_match.url_name %}
-    <div class="{% if user.is_authenticated %}drawer lg:drawer-open{% endif %}">
+    <div class="{% if user.is_authenticated %}app-shell drawer lg:drawer-open{% endif %}">
       {% if user.is_authenticated %}
         <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" aria-label="{% trans 'Toggle navigation menu' %}">
       {% endif %}
@@ -34,7 +37,7 @@
               </div>
               <div class="hidden items-center gap-2 text-xs text-base-content/55 lg:flex">
                 <svg class="size-3.5" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>
-                <span class="font-mono">{% now "D, d M Y · H:i" %}</span>
+                <span class="font-mono" data-live-clock>{% now "D, d M Y · H:i:s" %} WIB</span>
               </div>
             </div>
 
@@ -46,24 +49,30 @@
                 </a>
               {% endif %}
 
-              <button type="button" data-theme-toggle class="btn btn-ghost btn-square btn-sm rounded-xl" aria-label="{% trans 'Toggle color theme' %}" title="{% trans 'Toggle color theme' %}">
-                <svg data-theme-icon="sun" class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#sun"></use></svg>
-                <svg data-theme-icon="moon" class="hidden size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#moon"></use></svg>
-              </button>
-
-              <a href="{% url 'profile' %}" class="btn btn-ghost btn-sm gap-2 rounded-xl px-2">
-                <span class="grid size-7 place-items-center rounded-lg bg-primary/15 text-xs font-semibold uppercase text-primary">
-                  {{ user.username|slice:":2" }}
-                </span>
-                <span class="hidden max-w-28 truncate text-sm font-medium sm:inline">{{ user.username }}</span>
-              </a>
-
-              <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-ghost btn-square btn-sm rounded-xl text-base-content/65 hover:text-error" aria-label="{% trans 'Sign out' %}" title="{% trans 'Sign out' %}">
-                  <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-out"></use></svg>
-                </button>
-              </form>
+              <details class="dropdown dropdown-end">
+                <summary class="btn btn-ghost btn-sm gap-2 rounded-xl px-2" aria-label="{% trans 'Open account menu' %}">
+                  {% if user.photo %}
+                    <img src="{{ user.photo.url }}" alt="" class="size-8 rounded-lg object-cover">
+                  {% else %}
+                    <span class="grid size-8 place-items-center rounded-lg bg-primary/15 text-xs font-semibold uppercase text-primary">{{ user.username|slice:":2" }}</span>
+                  {% endif %}
+                  <span class="hidden max-w-32 truncate text-sm font-medium sm:inline">{{ user.get_full_name|default:user.username }}</span>
+                  <svg class="size-3.5 text-base-content/55" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#chevron-down"></use></svg>
+                </summary>
+                <div class="dropdown-content z-50 mt-2 w-72 rounded-2xl border border-base-300 bg-base-100 p-3 shadow-xl">
+                  <div class="border-b border-base-300 px-2 pb-3">
+                    <div class="truncate text-sm font-semibold">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="truncate text-xs text-base-content/60">{{ user.email|default:"—" }}</div>
+                    <div class="mt-1 badge badge-outline badge-sm">{{ user.role.name|default:"No role" }}</div>
+                  </div>
+                  <ul class="menu mt-2 w-full gap-1 p-0 text-sm">
+                    <li><a href="{% url 'profile' %}"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#user-round"></use></svg>{% trans "Profile" %}</a></li>
+                    <li><a href="{% url 'profile' %}#language"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#languages"></use></svg>{% trans "Language" %}</a></li>
+                    <li><button type="button" data-theme-toggle><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#sun-moon"></use></svg>{% trans "Theme" %}</button></li>
+                    <li><button type="button" class="text-error" onclick="logout_modal.showModal()"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#log-out"></use></svg>{% trans "Sign out" %}</button></li>
+                  </ul>
+                </div>
+              </details>
             </div>
           </header>
         {% endif %}
@@ -82,12 +91,16 @@
           {% block content %}{% endblock %}
         </main>
 
-        {% if user.is_authenticated and debug %}
-          <footer class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 pb-6 text-xs text-base-content/45 sm:px-6 lg:px-8">
-            <span>Holly Shift &middot; Internal Operations</span>
+        <footer class="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 pb-6 text-xs text-base-content/50 sm:px-6 lg:px-8">
+          <span>
+            Holly Shift &middot; Developed by
+            <a class="link link-hover font-medium text-primary" href="https://www.linkedin.com/in/tiomuhamadnur/" target="_blank" rel="noopener noreferrer">Tio Muhamad Nur</a>
+            &copy; {% now "Y" %}
+          </span>
+          {% if user.is_authenticated and debug %}
             <a class="link link-hover" href="{% url 'dev_ui' %}">{% trans "Design system catalog" %}</a>
-          </footer>
-        {% endif %}
+          {% endif %}
+        </footer>
       </div>
 
       {% if user.is_authenticated %}
@@ -95,19 +108,24 @@
         <label for="sidebar-drawer" aria-label="{% trans 'Close menu' %}" class="drawer-overlay"></label>
         <nav aria-label="{% trans 'Sidebar navigation' %}" class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-100">
           <div class="flex h-16 items-center justify-between border-b border-base-300 px-4">
-            <a href="{% url 'home' %}" class="flex items-center gap-3">
+            <a href="{% url 'home' %}" class="sidebar-brand flex items-center gap-3">
               <span class="grid size-9 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-content shadow-sm">HS</span>
-              <div class="leading-tight">
+              <div class="sidebar-brand-text leading-tight">
                 <div class="text-sm font-semibold tracking-tight">Holly Shift</div>
                 <div class="text-[11px] text-base-content/50">{% trans "Operations Console" %}</div>
               </div>
             </a>
-            <label for="sidebar-drawer" class="btn btn-ghost btn-square btn-xs lg:hidden" aria-label="{% trans 'Close menu' %}">
-              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>
-            </label>
+            <div class="flex items-center gap-1">
+              <button type="button" data-sidebar-toggle class="btn btn-ghost btn-square btn-xs hidden lg:inline-flex" aria-label="{% trans 'Collapse or expand sidebar' %}">
+                <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#panel-left-close"></use></svg>
+              </button>
+              <label for="sidebar-drawer" class="btn btn-ghost btn-square btn-xs lg:hidden" aria-label="{% trans 'Close menu' %}">
+                <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#x"></use></svg>
+              </label>
+            </div>
           </div>
 
-          <div class="flex-1 overflow-y-auto px-3 py-2">
+          <div class="sidebar-scroll flex-1 overflow-y-auto px-3 py-2">
             <div class="nav-section-label">{% trans "Operations" %}</div>
             <ul class="space-y-0.5">
               <li>
@@ -298,6 +316,22 @@
     </div>
   {% endwith %}
 
+  {% if user.is_authenticated %}
+    <dialog id="logout_modal" class="modal">
+      <div class="modal-box rounded-2xl border border-base-300">
+        <h3 class="text-lg font-semibold">{% trans "Confirm sign out" %}</h3>
+        <p class="py-4 text-sm text-base-content/65">{% trans "Are you sure you want to sign out of Holly Shift?" %}</p>
+        <div class="modal-action">
+          <form method="dialog"><button class="btn btn-ghost rounded-xl">{% trans "Cancel" %}</button></form>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-error rounded-xl">{% trans "Yes, sign out" %}</button>
+          </form>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button aria-label="{% trans 'Cancel' %}">close</button></form>
+    </dialog>
+  {% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

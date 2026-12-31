@@ -43,11 +43,11 @@
         </div>
         <div class="px-5 py-3 border-b border-base-300/60">
           <div class="flex flex-wrap gap-2 text-xs">
-            <span class="badge badge-ghost">{% trans "Belum" %} {{ panel.status_counts.BELUM }}</span>
-            <span class="badge badge-info badge-outline">{% trans "Sedang" %} {{ panel.status_counts.SEDANG }}</span>
-            <span class="badge badge-success badge-outline">{% trans "Selesai" %} {{ panel.status_counts.SELESAI }}</span>
+            <span class="badge badge-ghost">{% trans "Not Started" %} {{ panel.status_counts.BELUM }}</span>
+            <span class="badge badge-info badge-outline">{% trans "In Progress" %} {{ panel.status_counts.SEDANG }}</span>
+            <span class="badge badge-success badge-outline">{% trans "Completed" %} {{ panel.status_counts.SELESAI }}</span>
             <span class="badge badge-warning badge-outline">{% trans "Pending" %} {{ panel.status_counts.PENDING }}</span>
-            <span class="badge badge-error badge-outline">{% trans "Batal" %} {{ panel.status_counts.BATAL }}</span>
+            <span class="badge badge-error badge-outline">{% trans "Cancelled" %} {{ panel.status_counts.BATAL }}</span>
           </div>
           <div class="mt-2 flex flex-wrap gap-1">
             {% for person in panel.personnel %}
