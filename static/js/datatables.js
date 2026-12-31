@@ -36,10 +36,6 @@
     cleanPlaceholder(table);
     table.closest(".overflow-x-auto")?.classList.add("datatable-shell");
 
-    const total = Number(table.dataset.recordsTotal || 0);
-    const filtered = Number(table.dataset.recordsFiltered || total || 0);
-    const hasRows = (table.tBodies[0]?.rows.length || 0) > 0;
-
     const config = {
       pageLength: 25,
       lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
@@ -73,7 +69,7 @@
       config.processing = true;
       config.searching = true;
       config.ordering = true;
-      config.deferLoading = [filtered, total];
+      if (table.tBodies[0]) table.tBodies[0].innerHTML = "";
       config.ajax = {
         url: window.location.pathname,
         data: (params) => Object.assign(params, filterParams(table), { datatables: "1" }),
