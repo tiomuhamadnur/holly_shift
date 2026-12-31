@@ -61,9 +61,24 @@
   }
 
   function enhanceSelect(select) {
-    if (select.dataset.searchEnhanced || select.multiple || select.size > 1) return;
-    if (select.dataset.noSearch !== undefined) return;
+    if (select.dataset.searchEnhanced || select.dataset.noSearch !== undefined) return;
     select.dataset.searchEnhanced = "true";
+
+    if (select.multiple || select.size > 1) {
+      const filter = document.createElement("input");
+      filter.type = "search";
+      filter.className = "input input-bordered mb-2 w-full";
+      filter.placeholder = "Type to filter options…";
+      filter.setAttribute("aria-label", "Filter options");
+      select.parentNode.insertBefore(filter, select);
+      filter.addEventListener("input", () => {
+        const query = filter.value.trim().toLowerCase();
+        Array.from(select.options).forEach((option) => {
+          option.hidden = Boolean(query) && !option.text.toLowerCase().includes(query);
+        });
+      });
+      return;
+    }
 
     const wrapper = document.createElement("div");
     wrapper.className = "search-select";
