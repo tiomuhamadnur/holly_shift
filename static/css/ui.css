@@ -10,27 +10,24 @@
   min-width: 0;
 }
 
+.app-shell .drawer-side,
+.app-shell .drawer-side > nav,
 .sidebar-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
+.app-shell .drawer-side::-webkit-scrollbar,
+.app-shell .drawer-side > nav::-webkit-scrollbar,
 .sidebar-scroll::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 @media (min-width: 1024px) {
-  .app-shell .drawer-content {
-    margin-left: var(--sidebar-width);
-    transition: margin-left 180ms ease-out;
-  }
   .app-shell .drawer-side > nav {
     width: var(--sidebar-width);
     transition: width 180ms ease-out;
-  }
-  html[data-sidebar="collapsed"] .app-shell .drawer-content {
-    margin-left: var(--sidebar-collapsed-width);
   }
   html[data-sidebar="collapsed"] .app-shell .drawer-side > nav {
     width: var(--sidebar-collapsed-width);
