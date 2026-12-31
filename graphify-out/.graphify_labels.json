@@ -38,7 +38,6 @@
   "50": "core/management/commands/__init__.py",
   "51": "core/management/__init__.py",
   "52": "core/migrations/__init__.py",
-  "53": "dashboard/__init__.py",
   "54": "dashboard/migrations/__init__.py",
   "56": "importer/migrations/__init__.py",
   "57": "apps/__init__.py",

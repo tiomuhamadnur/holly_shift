@@ -1,7 +1,7 @@
 {
   ".opencode/opencode.json": {
-    "mtime": 1798751420.8426545,
-    "seen": 1798751534.198303,
+    "mtime": 1798754012.7295375,
+    "seen": 1798754043.5133746,
     "ast_hash": "f2ae21510d07365eb2bce8159272c7a0",
     "semantic_hash": ""
   },
@@ -300,9 +300,9 @@
     "semantic_hash": "e07177e7500bc45393ee10695e00fa0b"
   },
   "apps/core/views.py": {
-    "mtime": 1798672188.3770416,
-    "seen": 1798673542.995543,
-    "ast_hash": "eec5bf3c6779b1102afbb8100bade1c6",
+    "mtime": 1798752416.6667483,
+    "seen": 1798754043.5133746,
+    "ast_hash": "7f427929faee9007fef2f065b4f86fac",
     "semantic_hash": ""
   },
   "apps/dashboard/__init__.py": {
@@ -444,9 +444,9 @@
     "semantic_hash": "ca1ce8c3359d9c36dcdad2f5c646eeaa"
   },
   "config/urls.py": {
-    "mtime": 1798671217.6768334,
-    "seen": 1798671315.299694,
-    "ast_hash": "f9b3f39e1c1ab04650bbfb1618260c27",
+    "mtime": 1798752172.0477364,
+    "seen": 1798754043.5133746,
+    "ast_hash": "b2264508057809c43b67fd7f8d514ff7",
     "semantic_hash": ""
   },
   "config/wsgi.py": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1798751479.7676706,
-    "seen": 1798751534.198303,
-    "ast_hash": "a74e0ff7dc8b711dbfb75b5bb725ad64",
+    "mtime": 1798753961.5974677,
+    "seen": 1798754043.5133746,
+    "ast_hash": "a3ada86336555bcdff35285756816923",
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
@@ -1254,9 +1254,9 @@
     "semantic_hash": ""
   },
   "apps/jobs/services.py": {
-    "mtime": 1798671282.3775184,
-    "seen": 1798671315.299694,
-    "ast_hash": "e0daae633dcc257640eee1e54ad4eb82",
+    "mtime": 1798753688.733229,
+    "seen": 1798754043.5133746,
+    "ast_hash": "2c3c98442a3bf777b8196d45bf25e496",
     "semantic_hash": ""
   },
   "apps/jobs/urls.py": {
@@ -1302,9 +1302,9 @@
     "semantic_hash": ""
   },
   "apps/jobs/carry_over.py": {
-    "mtime": 1798671473.5873601,
-    "seen": 1798671656.3889654,
-    "ast_hash": "cfcf5fda51b8363cb2ba3c43311f2ce8",
+    "mtime": 1798753718.405927,
+    "seen": 1798754043.5133746,
+    "ast_hash": "1643ab0900b41c094d9d8ab76d7d2f56",
     "semantic_hash": ""
   },
   "apps/jobs/excel.py": {
@@ -1368,9 +1368,45 @@
     "semantic_hash": ""
   },
   "tests/test_home_overview.py": {
-    "mtime": 1798751309.2906444,
-    "seen": 1798751534.198303,
-    "ast_hash": "b64d78468ad69286c6cbb689a029ebf8",
+    "mtime": 1798753801.9596062,
+    "seen": 1798754043.5133746,
+    "ast_hash": "844c038d0f0b0141eb18873d562865c1",
+    "semantic_hash": ""
+  },
+  "apps/dashboard/services.py": {
+    "mtime": 1798752406.6041696,
+    "seen": 1798754043.5133746,
+    "ast_hash": "f0cdb50e1643121a367c482233a4fe94",
+    "semantic_hash": ""
+  },
+  "apps/dashboard/urls.py": {
+    "mtime": 1798752165.7439742,
+    "seen": 1798754043.5133746,
+    "ast_hash": "d512bbf76872ee93ca96fed6af32a726",
+    "semantic_hash": ""
+  },
+  "apps/dashboard/views.py": {
+    "mtime": 1798753002.8244815,
+    "seen": 1798754043.5133746,
+    "ast_hash": "f159114594b82fdca6bf5b666fe13081",
+    "semantic_hash": ""
+  },
+  "tests/test_dashboard.py": {
+    "mtime": 1798753034.63379,
+    "seen": 1798754043.5133746,
+    "ast_hash": "5bcf0d8886a6b769fa1e3b8acce0a262",
+    "semantic_hash": ""
+  },
+  "templates/dashboard/_supervisor_body.html": {
+    "mtime": 1798752243.5050197,
+    "seen": 1798754043.5133746,
+    "ast_hash": "c4acf4c45e168f1902fe8629f8db8b04",
+    "semantic_hash": ""
+  },
+  "templates/dashboard/supervisor.html": {
+    "mtime": 1798752259.2891068,
+    "seen": 1798754043.5133746,
+    "ast_hash": "21c6e461ba52c8efd830ce42ae6b29fe",
     "semantic_hash": ""
   },
   ".opencode/package-lock.json": {
