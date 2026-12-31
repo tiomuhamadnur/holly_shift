@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "Activity log" %} · Holly Shift{% endblock %}
+{% block title %}{% trans "Activity log" %} Â· Holly Shift{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -59,7 +59,7 @@
   </form>
 
   <div class="glass-card overflow-x-auto">
-    <table class="table w-full" data-server-side="true">
+    <table class="table w-full" data-server-side="true" data-records-total="{{ page_obj.paginator.count }}" data-records-filtered="{{ page_obj.paginator.count }}">
       <thead>
         <tr class="text-xs uppercase text-base-content/55">
           <th>{% trans "Time (WIB)" %}</th>
@@ -76,27 +76,27 @@
         {% for log in logs %}
           <tr class="align-top hover:bg-base-200/60">
             <td class="font-mono text-xs whitespace-nowrap">{{ log.at_local|date:"Y-m-d H:i:s" }}</td>
-            <td class="text-sm">{{ log.user.username|default:"—" }}</td>
-            <td class="font-mono text-xs text-base-content/65">{{ log.ip|default:"—" }}</td>
+            <td class="text-sm">{{ log.user.username|default:"â€”" }}</td>
+            <td class="font-mono text-xs text-base-content/65">{{ log.ip|default:"â€”" }}</td>
             <td>
               <span class="badge badge-sm {% if log.action == 'delete' or log.action == 'login_failed' %}badge-error{% elif log.action == 'create' %}badge-success{% elif log.action == 'import' %}badge-info{% elif log.action == 'setting_change' or log.action == 'role_change' %}badge-warning{% elif log.action == 'update' or log.action == 'status' %}badge-neutral{% else %}badge-ghost{% endif %}">
                 {{ log.get_action_display }}
               </span>
             </td>
             <td class="text-sm">{{ log.entity }}</td>
-            <td class="font-mono text-xs">{{ log.entity_id|default:"—" }}</td>
+            <td class="font-mono text-xs">{{ log.entity_id|default:"â€”" }}</td>
             <td class="max-w-72">
               {% if log.before %}
                 <code class="block max-h-24 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] text-base-content/70">{{ log.before }}</code>
               {% else %}
-                <span class="text-base-content/40">—</span>
+                <span class="text-base-content/40">â€”</span>
               {% endif %}
             </td>
             <td class="max-w-72">
               {% if log.after %}
                 <code class="block max-h-24 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[11px] text-base-content/70">{{ log.after }}</code>
               {% else %}
-                <span class="text-base-content/40">—</span>
+                <span class="text-base-content/40">â€”</span>
               {% endif %}
             </td>
           </tr>
@@ -131,3 +131,5 @@
   {% endif %}
 </div>
 {% endblock %}
+
+

@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "Search Jobs" %} · {% trans "Holly Shift" %}{% endblock %}
+{% block title %}{% trans "Search Jobs" %} Â· {% trans "Holly Shift" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-4">
@@ -57,7 +57,7 @@
   </div>
 
   <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
-    <table class="table table-zebra w-full" data-server-side="true">
+    <table class="table table-zebra w-full" data-server-side="true" data-records-total="{{ page_obj.paginator.count }}" data-records-filtered="{{ page_obj.paginator.count }}">
       <thead>
         <tr>
           <th>{% trans "Number" %}</th>
@@ -85,3 +85,5 @@
   </div>
 </div>
 {% endblock %}
+
+

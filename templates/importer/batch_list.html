@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "Import history" %} · Holly Shift{% endblock %}
+{% block title %}{% trans "Import history" %} Â· Holly Shift{% endblock %}
 
 {% block content %}
 <div class="space-y-4">
@@ -49,7 +49,7 @@
   </form>
 
   <div class="glass-card overflow-x-auto">
-    <table class="table" data-server-side="true">
+    <table class="table" data-server-side="true" data-records-total="{{ page_obj.paginator.count }}" data-records-filtered="{{ page_obj.paginator.count }}">
       <thead>
         <tr>
           <th>{% trans "Time" %}</th>
@@ -68,7 +68,7 @@
             <td class="font-mono text-xs">{{ batch.created_at|date:"Y-m-d H:i" }}</td>
             <td><span class="badge badge-ghost">{{ batch.template_key }}</span></td>
             <td class="max-w-xs truncate font-medium">{{ batch.filename }}</td>
-            <td>{{ batch.uploaded_by.username|default:"—" }}</td>
+            <td>{{ batch.uploaded_by.username|default:"â€”" }}</td>
             <td class="text-right font-mono text-sm">{{ batch.total_rows }}</td>
             <td class="text-right font-mono text-sm">{{ batch.error_count }}</td>
             <td>
@@ -112,3 +112,5 @@
   {% endif %}
 </div>
 {% endblock %}
+
+

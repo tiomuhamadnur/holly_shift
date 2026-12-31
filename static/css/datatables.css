@@ -1,4 +1,10 @@
 ﻿/* DataTables theme overrides - aligns with Holly Shift tokens (no external assets). */
+.datatable-shell {
+  padding: 0.5rem 1rem 1rem;
+}
+.datatable-shell .table {
+  margin: 0;
+}
 .dt-container {
   color: inherit;
   font-size: 0.875rem;
@@ -9,10 +15,21 @@
   justify-content: space-between;
   gap: 0.75rem;
   flex-wrap: wrap;
-  margin: 0.75rem 0;
+  margin: 0;
+  padding: 0.85rem 0;
+}
+.dt-layout-row:first-child {
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+}
+.dt-layout-row:last-child {
+  border-top: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
 }
 .dt-layout-cell {
   min-width: 0;
+}
+.dt-layout-table {
+  padding: 0 !important;
+  overflow-x: auto;
 }
 .dt-length,
 .dt-search,
@@ -59,7 +76,7 @@ table.dataTable thead th,
 table.dataTable thead td,
 table.dataTable tfoot th,
 table.dataTable tfoot td {
-  padding: 0.875rem 1rem;
+  padding: 1rem 1rem;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -67,9 +84,53 @@ table.dataTable tfoot td {
   color: color-mix(in oklab, var(--color-base-content) 64%, transparent);
   border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
   white-space: nowrap;
+  position: relative;
+}
+table.dataTable thead > tr > th.dt-orderable-asc,
+table.dataTable thead > tr > th.dt-orderable-desc,
+table.dataTable thead > tr > td.dt-orderable-asc,
+table.dataTable thead > tr > td.dt-orderable-desc {
+  cursor: pointer;
+  padding-right: 2rem;
+}
+table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order,
+table.dataTable thead > tr > th.dt-orderable-desc span.dt-column-order,
+table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order,
+table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order {
+  position: absolute;
+  right: 0.65rem;
+  top: 0;
+  bottom: 0;
+  width: 0.9rem;
+}
+table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:after,
+table.dataTable thead > tr > th.dt-orderable-desc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-orderable-desc span.dt-column-order:after,
+table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order:after,
+table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order:after {
+  left: 0;
+  opacity: 0.2;
+  font-size: 0.7rem;
+  line-height: 9px;
+}
+table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-orderable-desc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order:before { top: calc(50% - 10px); content: "▲"; }
+table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:after,
+table.dataTable thead > tr > th.dt-orderable-desc span.dt-column-order:after,
+table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order:after,
+table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order:after { bottom: calc(50% - 10px); content: "▼"; }
+table.dataTable thead > tr > th.dt-ordering-asc span.dt-column-order:before,
+table.dataTable thead > tr > th.dt-ordering-desc span.dt-column-order:after {
+  opacity: 0.95;
+  color: var(--color-primary);
 }
 table.dataTable tbody td {
-  padding: 0.9rem 1rem;
+  padding: 0.95rem 1rem;
   border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
   vertical-align: middle;
 }
@@ -83,9 +144,7 @@ table.dataTable tbody tr:hover > * {
 table.dataTable tbody tr:last-child td {
   border-bottom: none;
 }
-table.dataTable > tbody > tr.child ul.dtr-details {
-  width: 100%;
-}
+table.dataTable > tbody > tr.child ul.dtr-details { width: 100%; }
 table.dataTable > tbody > tr.child span.dtr-title {
   font-weight: 600;
   color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
@@ -120,58 +179,29 @@ div.dt-container .dt-paging .dt-paging-button.disabled:hover {
   background: transparent !important;
 }
 div.dt-container .dt-processing {
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-  border-radius: 1rem;
+  top: 0; left: 0; width: 100%; height: 100%; margin: 0; border: none; border-radius: 1rem;
   background: color-mix(in oklab, var(--color-base-100) 58%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: var(--color-base-content);
-  font-weight: 500;
-  z-index: 5;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--color-base-content); font-weight: 500; z-index: 5;
 }
-div.dt-container .dt-processing > div:last-child {
-  width: 4rem;
-}
-div.dt-container .dt-processing > div:last-child > div {
-  background: var(--color-primary);
-}
+div.dt-container .dt-processing > div:last-child { width: 4rem; }
+div.dt-container .dt-processing > div:last-child > div { background: var(--color-primary); }
 table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
 table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
   border: none !important;
   background: color-mix(in oklab, var(--color-primary) 18%, transparent) !important;
   color: var(--color-primary) !important;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent);
-  border-radius: 0.4rem;
-  width: 1.1rem;
-  line-height: 1.1rem;
+  border-radius: 0.4rem; width: 1.1rem; line-height: 1.1rem;
 }
-.dt-empty,
-table.dataTable td.dt-empty {
+.dt-empty, table.dataTable td.dt-empty {
   padding: 2rem 1rem !important;
   text-align: center;
   color: color-mix(in oklab, var(--color-base-content) 52%, transparent);
 }
 @media (max-width: 767px) {
-  .dt-layout-row {
-    align-items: stretch;
-  }
-  .dt-layout-cell,
-  .dt-search,
-  .dt-length {
-    width: 100%;
-  }
-  .dt-search label,
-  .dt-length label {
-    width: 100%;
-    justify-content: space-between;
-  }
-  div.dt-container .dt-search input {
-    width: 100%;
-    flex: 1;
-  }
+  .dt-layout-row { align-items: stretch; }
+  .dt-layout-cell, .dt-search, .dt-length { width: 100%; }
+  .dt-search label, .dt-length label { width: 100%; justify-content: space-between; }
+  div.dt-container .dt-search input { width: 100%; flex: 1; }
 }

@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "Users" %} · Holly Shift{% endblock %}
+{% block title %}{% trans "Users" %} Â· Holly Shift{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -21,7 +21,7 @@
   </header>
 
   <div class="glass-card overflow-x-auto">
-    <table class="table w-full" data-server-side="true">
+    <table class="table w-full" data-server-side="true" data-records-total="{{ page_obj.paginator.count }}" data-records-filtered="{{ page_obj.paginator.count }}">
       <thead>
         <tr class="text-xs uppercase text-base-content/55">
           <th>{% trans "Username" %}</th>
@@ -42,12 +42,12 @@
                 <span class="font-medium">{{ account.username }}</span>
               </div>
             </td>
-            <td class="text-sm text-base-content/75">{{ account.get_full_name|default:"—" }}</td>
+            <td class="text-sm text-base-content/75">{{ account.get_full_name|default:"â€”" }}</td>
             <td>
               {% if account.role %}
                 <span class="badge badge-outline badge-sm">{{ account.role.name }}</span>
               {% else %}
-                <span class="text-base-content/50">—</span>
+                <span class="text-base-content/50">â€”</span>
               {% endif %}
             </td>
             <td>
@@ -84,3 +84,5 @@
   </div>
 </div>
 {% endblock %}
+
+

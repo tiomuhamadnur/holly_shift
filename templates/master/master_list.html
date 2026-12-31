@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{{ page_title }} · Holly Shift{% endblock %}
+{% block title %}{{ page_title }} Â· Holly Shift{% endblock %}
 
 {% block content %}
 <div class="space-y-4">
@@ -56,7 +56,7 @@
   </form>
 
   <div class="glass-card overflow-x-auto">
-    <table class="table" data-server-side="true">
+    <table class="table" data-server-side="true" data-records-total="{{ page_obj.paginator.count }}" data-records-filtered="{{ page_obj.paginator.count }}">
       <thead>
         {% block table_head %}{% endblock %}
       </thead>
@@ -69,7 +69,7 @@
   {% if is_paginated %}
     <nav class="flex flex-wrap items-center justify-between gap-3" aria-label="{% trans 'Pagination' %}">
       <span class="text-sm text-base-content/60">
-        {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}Showing {{ start }}–{{ end }} of {{ total }}{% endblocktrans %}
+        {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=page_obj.paginator.count %}Showing {{ start }}â€“{{ end }} of {{ total }}{% endblocktrans %}
       </span>
       <div class="join">
         {% if page_obj.has_previous %}
@@ -86,3 +86,5 @@
   {% endif %}
 </div>
 {% endblock %}
+
+
