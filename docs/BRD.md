@@ -160,7 +160,7 @@ Keterangan: Belum = Belum Dikerjakan, Sedang = Sedang Dikerjakan. Status Sedang 
 | BR-13 | Satu user satu role; minimal satu Super Admin aktif. |
 | BR-14 | Foto: input JPEG/PNG/WebP, dikompres di server (sisi terpanjang maks 1280 px, foto profil 256 px, kualitas ±70, target ≤ 300 KB, maks 3 foto per kejadian status), disimpan terkompresi dan dikodekan **base64** (keputusan PO) di **tabel terpisah**, tidak pernah dimuat di query daftar. |
 | BR-15 | Layar ruangan mode publik hanya menampilkan data minimum (nama personel, pekerjaan, status); tanpa foto, kontak, atau alasan detail. |
-| BR-16 | Waktu disimpan UTC, ditampilkan WIB (Asia/Jakarta). |
+| BR-16 | Zona waktu aplikasi dan basis data adalah **WIB (Asia/Jakarta)**. Kolom waktu tetap `timestamptz` (timezone-aware); DB `TimeZone='Asia/Jakarta'` sehingga konsumen lain membaca/menampilkan WIB tanpa konversi manual. Instan waktu tidak diubah saat migrasi zona. |
 | BR-17 | Retensi data **dapat dikonfigurasi** Super Admin per kelas data (pekerjaan/roster, foto, audit log). |
 | BR-18 | Import Excel bersifat **atomik**: satu baris salah menolak seluruh file dengan laporan error yang jelas. |
 
@@ -332,7 +332,7 @@ Atribut kunci:
 | NFR-08 | Aksesibilitas | Kontras WCAG AA, target sentuh ≥ 44 px, font layar ruangan ≥ 24 px, hormati `prefers-reduced-motion` |
 | NFR-09 | Maintainability | Satu bahasa (Python), arsitektur modular, test otomatis, dokumentasi di repo, `make` untuk semua operasi |
 | NFR-10 | Observability | Log terstruktur, health check, log hasil scheduler |
-| NFR-11 | Data | Zona waktu UTC/WIB; retensi configurable; foto terkompresi |
+| NFR-11 | Data | Zona waktu Asia/Jakarta (WIB) pada aplikasi dan DB, kolom `timestamptz`; retensi configurable; foto terkompresi |
 | NFR-12 | i18n | Semua string lewat gettext; `.po` id & en sinkron (dicek di `make check`) |
 | NFR-13 | Realtime | Perubahan status/roster terlihat di dashboard p95 < 2 dtk (SSE); fallback polling tetap jalan bila SSE putus |
 
@@ -500,6 +500,7 @@ Buffer sangat tipis (±3 hari). Titik geser pertama yang paling mungkin: P2 (lib
 | DEC-20 | IT menyetujui IP statis & subdomain lokal | 9 Nov 2026 |
 | DEC-21 | UI responsif, modern, bersih, futuristik | 9 Nov 2026 |
 | DEC-22 | Tambah Redis (cache + Pub/Sub), realtime via SSE (bukan WebSocket), dashboard publik/share link + endpoint embed Zabbix (HTML iframe + JSON) | 9 Nov 2026 |
+| DEC-23 | Zona waktu default diubah menjadi Asia/Jakarta untuk Django dan PostgreSQL karena seluruh pengguna berada di WIB dan sistem lain perlu membaca waktu DB tanpa konversi. Penyimpanan tetap `timestamptz` (bukan naive); tidak ada pergeseran instan data historis. DataTables disetujui sebagai library self-hosted dengan pemrosesan **server-side** untuk tabel. | 1 Jan 2027 (PO) |
 
 ## 23. Glosarium
 **TAD** tenaga alih daya · **Roster** jadwal personel per shift · **Hari operasional** hari yang dimulai di Shift 1 · **Carry-over** pemindahan otomatis pekerjaan belum selesai ke shift berikutnya · **Terbawa** penanda pekerjaan yang pernah carry-over · **Template pekerjaan** master jenis pekerjaan serupa maintenance plan · **Functional location** lokasi fungsional aset · **Display** layar ruangan · **RTO/RPO** target waktu/data pemulihan · **PO** Product Owner.

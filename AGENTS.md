@@ -57,7 +57,7 @@ Run commands inside containers via `make`; do not install packages on the host.
 - Use `transaction.atomic` for multi-row writes; use `select_related/prefetch_related` on lists.
 - Write every state change through the audit service (who, when, before/after).
 - Every user-visible string uses gettext (`_()` / `{% trans %}`); update `locale/id` and `locale/en` together.
-- Store datetimes timezone-aware (UTC), display Asia/Jakarta. Operational day rules: see domain skill.
+- Store datetimes timezone-aware (`timestamptz`, never naive). Django and PostgreSQL use Asia/Jakarta (DEC-23) so consumers read WIB without conversion; never shift stored instants on zone changes. Operational day rules: see domain skill.
 - Handle empty, loading, error states on every screen. Mobile-first, accessible.
 - Use HTMX partials for dynamic updates; Alpine only for tiny local interactions.
 - Make scheduler commands idempotent and log what they did.

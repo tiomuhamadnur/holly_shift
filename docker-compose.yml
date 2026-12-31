@@ -7,6 +7,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-holly_shift}
       POSTGRES_USER: ${POSTGRES_USER:-holly}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-holly}
+      POSTGRES_INITDB_ARGS: ${POSTGRES_INITDB_ARGS:---timezone=Asia/Jakarta}
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
+    command: ["postgres", "-c", "timezone=Asia/Jakarta"]
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:

@@ -11,7 +11,7 @@ description: Django conventions for this project - layering, models, queries, pe
 - `created_at`, `updated_at`; `version = PositiveIntegerField(default=1)` on Job and RosterEntry (optimistic lock: compare on save, increment).
 - `is_active` for master data; unique `code`; never hard-delete referenced rows (`on_delete=PROTECT`).
 - Photos only in `Attachment` (own table). Never `select` the payload in list queries: use `.defer("payload_b64")` or a separate query.
-- Datetimes are timezone-aware (UTC in DB). `TIME_ZONE = "Asia/Jakarta"`, `USE_TZ = True`.
+- Datetimes are timezone-aware (`timestamptz`, never naive). Django `TIME_ZONE = "Asia/Jakarta"`, `USE_TZ = True`, and PostgreSQL `TimeZone='Asia/Jakarta'` so DB consumers read WIB without conversion (BRD BR-16/DEC-23). Do not shift stored instants when changing zone settings.
 
 ## Queries
 `select_related` for FKs, `prefetch_related` for reverse/M2M. No queries inside template loops. Add DB indexes for (work_date, shift, status) and roster (personnel, date).

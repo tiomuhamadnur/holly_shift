@@ -86,6 +86,9 @@ if os.getenv("POSTGRES_DB"):
             "PASSWORD": os.getenv("POSTGRES_PASSWORD", ""),
             "HOST": os.getenv("POSTGRES_HOST", "localhost"),
             "PORT": os.getenv("POSTGRES_PORT", "5432"),
+            # Keep DB consumers on WIB (DEC-23); timestamptz instants stay unchanged.
+            "TIME_ZONE": os.getenv("DB_TIME_ZONE", "Asia/Jakarta"),
+            "OPTIONS": {"options": "-c timezone=Asia/Jakarta"},
         }
     }
 else:
@@ -136,7 +139,7 @@ LANGUAGES = [
     ("en", "English"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
-TIME_ZONE = "UTC"
+TIME_ZONE = os.getenv("TIME_ZONE", "Asia/Jakarta")
 USE_I18N = True
 USE_TZ = True
 
