@@ -131,7 +131,7 @@ Tujuan: semua master tersedia dan bisa diimpor sebelum roster/pekerjaan.
 - [x] P4-T17 · S · Tag `phase-4-done`
 
 ## Phase 5 — Dashboard Layar & Atasan (22 Feb–7 Mar 2027)
-- [ ] P5-T01 · M · Layanan agregasi dashboard (shift aktif, personel, jumlah per status, persen selesai, Terbawa, kelengkapan) · Ref: BR-07
+- [x] P5-T01 · M · Layanan agregasi dashboard (shift aktif, personel, jumlah per status, persen selesai, Terbawa, kelengkapan) · Ref: BR-07
 - [ ] P5-T02 · L→pecah · Layar ruangan 1920×1080 (tipografi besar, kontras tinggi, dark) · Ref: FR-DB-01
 - [ ] P5-T03 · M · Polling HTMX + indikator "terakhir diperbarui" + peringatan basi · Ref: FR-DB-02
 - [ ] P5-T04 · S · Paging otomatis bila meluber · Ref: FR-DB-03

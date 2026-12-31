@@ -79,7 +79,7 @@ def test_home_aggregates_todays_jobs(client):
 
 
 def test_home_counts_only_active_personnel(client):
-    shift = _shift()
+    _shift()
     _user("viewer2")
     client.login(username="viewer2", password="TestPassword123!")
     Personnel.objects.create(code="P-ACT", name="Active", is_active=True)
@@ -89,3 +89,4 @@ def test_home_counts_only_active_personnel(client):
 
     assert response.status_code == 200
     assert response.context["active_personnel_count"] == 1
+

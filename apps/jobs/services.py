@@ -1,4 +1,4 @@
-"""Job services: creation, updates, status machine, checklists, attachments (FR-JOB-01..09)."""
+﻿"""Job services: creation, updates, status machine, checklists, attachments (FR-JOB-01..09)."""
 import base64
 from datetime import date, timedelta
 from decimal import Decimal
@@ -177,6 +177,9 @@ def create_job(
     )
     record(actor, "job.create", "Job", job.pk, None, _snapshot(job), request)
     off_roster = find_off_roster_personnel(assignees, work_date, shift.code)
+    from apps.dashboard.services import publish_dashboard_event
+
+    publish_dashboard_event("job.created", {"job_id": job.pk, "work_date": str(work_date)})
     return job, off_roster
 
 
@@ -315,6 +318,9 @@ def transition_job_status(
         _save_attachments(locked, event, list(photos), actor)
 
     record(actor, "job.status", "Job", locked.pk, before, _snapshot(locked), request)
+    from apps.dashboard.services import publish_dashboard_event
+
+    publish_dashboard_event("job.status", {"job_id": locked.pk, "status": locked.status})
     return event
 
 
@@ -486,3 +492,4 @@ def get_planning_data(target_date: date, mode: str = "day") -> dict:
         "week_start": monday,
         "panels": panels,
     }
+

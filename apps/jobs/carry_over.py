@@ -187,6 +187,9 @@ def reactivate_pending_job(
         changed_by=actor if getattr(actor, "is_authenticated", False) else None,
     )
     record(actor, "job.reactivate", "Job", locked.pk, before, _job_slot_snapshot(locked), request)
+    from apps.dashboard.services import publish_dashboard_event
+
+    publish_dashboard_event("job.reactivated", {"job_id": locked.pk})
     return locked
 
 

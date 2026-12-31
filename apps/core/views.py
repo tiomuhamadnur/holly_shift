@@ -2,11 +2,8 @@
 from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
-from django.utils import timezone
 
-from apps.core.time import active_shifts, operational_date
-from apps.jobs.carry_over import compute_completion_percent
-from apps.jobs.models import Job
+from apps.dashboard.services import dashboard_snapshot
 from apps.master.models import Personnel
 
 
@@ -20,31 +17,18 @@ def home(request: HttpRequest) -> HttpResponse:
     if not request.user.is_authenticated:
         return render(request, "core/home.html")
 
-    now = timezone.now()
-    op_date = operational_date(now)
-    current_shifts = active_shifts(now)
-
-    today_jobs = list(
-        Job.objects.filter(work_date=op_date)
-        .select_related("shift", "equipment", "functional_location")
-        .prefetch_related("assignees__personnel")
-        .order_by("shift__order", "number")
-    )
-    pending_count = Job.objects.filter(status=Job.Status.PENDING).count()
-    carried_count = sum(1 for j in today_jobs if j.carry_count > 0)
-    in_progress_count = sum(1 for j in today_jobs if j.status == Job.Status.SEDANG)
-    done_count = sum(1 for j in today_jobs if j.status == Job.Status.SELESAI)
-
+    snapshot = dashboard_snapshot()
     context = {
-        "op_date": op_date,
-        "current_shifts": current_shifts,
-        "today_jobs": today_jobs,
-        "total_today": len(today_jobs),
-        "done_count": done_count,
-        "in_progress_count": in_progress_count,
-        "carried_count": carried_count,
-        "pending_count": pending_count,
-        "completion_pct": compute_completion_percent(today_jobs),
+        "op_date": snapshot["op_date"],
+        "current_shifts": snapshot["current_shifts"],
+        "today_jobs": snapshot["jobs"],
+        "total_today": snapshot["total_jobs"],
+        "done_count": snapshot["done_count"],
+        "in_progress_count": snapshot["in_progress_count"],
+        "carried_count": snapshot["carried_count"],
+        "pending_count": snapshot["pending_backlog_count"],
+        "completion_pct": snapshot["completion_pct"],
+        "readiness_pct": snapshot["readiness_pct"],
         "active_personnel_count": Personnel.objects.filter(is_active=True).count(),
     }
     return render(request, "core/home.html", context)

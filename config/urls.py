@@ -1,4 +1,4 @@
-"""Root URL configuration."""
+﻿"""Root URL configuration."""
 from django.contrib import admin
 from django.urls import include, path
 
@@ -10,5 +10,6 @@ urlpatterns = [
     path("roster/", include("apps.roster.urls")),
     path("jobs/", include("apps.jobs.urls")),
     path("import/", include("apps.importer.urls")),
+    path("dashboard/", include("apps.dashboard.urls")),
     path("", include("apps.core.urls")),
 ]

@@ -1,0 +1,89 @@
+﻿{% load static i18n %}
+<div class="space-y-6" id="dashboard-body">
+  <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+    <div class="kpi-card">
+      <div class="text-xs font-medium text-base-content/60">{% trans "Jobs Today" %}</div>
+      <div class="mono-num text-3xl font-semibold">{{ total_jobs }}</div>
+      <div class="text-xs text-base-content/55">{{ done_count }} {% trans "completed" %}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="text-xs font-medium text-base-content/60">{% trans "Completion" %}</div>
+      <div class="mono-num text-3xl font-semibold">{% if completion_pct is not None %}{{ completion_pct }}%{% else %}—{% endif %}</div>
+      <progress class="progress progress-success h-1.5 w-full" value="{{ completion_pct|default:0 }}" max="100"></progress>
+    </div>
+    <div class="kpi-card">
+      <div class="text-xs font-medium text-base-content/60">{% trans "In Progress / Carried" %}</div>
+      <div class="mono-num text-3xl font-semibold">{{ in_progress_count }}</div>
+      <div class="text-xs text-base-content/55">{{ carried_count }} {% trans "carried over" %}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="text-xs font-medium text-base-content/60">{% trans "Pending" %}</div>
+      <div class="mono-num text-3xl font-semibold">{{ pending_count }}</div>
+      <div class="text-xs text-warning">{% trans "Needs action" %}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="text-xs font-medium text-base-content/60">{% trans "Readiness" %}</div>
+      <div class="mono-num text-3xl font-semibold">{% if readiness_pct is not None %}{{ readiness_pct }}%{% else %}—{% endif %}</div>
+      <div class="text-xs text-base-content/55">{% trans "Material & tools" %}</div>
+    </div>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    {% for panel in shift_panels %}
+      <section class="glass-card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-base-300 px-5 py-4">
+          <div>
+            <h2 class="text-base font-semibold">{{ panel.shift.code }} <span class="text-base-content/60">{{ panel.shift.name }}</span></h2>
+            <p class="text-xs text-base-content/60 font-mono">{{ panel.shift.start_time|time:"H:i" }}–{{ panel.shift.end_time|time:"H:i" }}</p>
+          </div>
+          <div class="text-right text-xs">
+            <div class="mono-num font-semibold">{{ panel.completion_pct|default:"—" }}{% if panel.completion_pct is not None %}%{% endif %}</div>
+            <div class="text-base-content/55">{{ panel.carried_count }} {% trans "carried" %}</div>
+          </div>
+        </div>
+        <div class="px-5 py-3 border-b border-base-300/60">
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="badge badge-ghost">{% trans "Belum" %} {{ panel.status_counts.BELUM }}</span>
+            <span class="badge badge-info badge-outline">{% trans "Sedang" %} {{ panel.status_counts.SEDANG }}</span>
+            <span class="badge badge-success badge-outline">{% trans "Selesai" %} {{ panel.status_counts.SELESAI }}</span>
+            <span class="badge badge-warning badge-outline">{% trans "Pending" %} {{ panel.status_counts.PENDING }}</span>
+            <span class="badge badge-error badge-outline">{% trans "Batal" %} {{ panel.status_counts.BATAL }}</span>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-1">
+            {% for person in panel.personnel %}
+              <span class="badge badge-outline badge-sm">{{ person.name }}</span>
+            {% empty %}
+              <span class="text-xs text-base-content/50">{% trans "No personnel assigned." %}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="table table-sm w-full">
+            <thead><tr class="text-xs uppercase text-base-content/55"><th>{% trans "Job" %}</th><th>{% trans "Status" %}</th></tr></thead>
+            <tbody>
+              {% for job in panel.jobs %}
+                <tr>
+                  <td>
+                    <a href="{% url 'job_detail' job.pk %}" class="font-medium hover:text-primary">{{ job.title }}</a>
+                    <div class="text-xs text-base-content/55 mono-num">{{ job.number }}{% if job.carry_count > 0 %} · {% trans "Terbawa" %} ×{{ job.carry_count }}{% endif %}</div>
+                  </td>
+                  <td>
+                    <span class="badge badge-sm {% if job.status == 'SELESAI' %}badge-success{% elif job.status == 'SEDANG' %}badge-info{% elif job.status == 'PENDING' %}badge-warning{% elif job.status == 'BATAL' %}badge-error{% else %}badge-ghost{% endif %}">{{ job.get_status_display }}</span>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="2" class="text-sm text-base-content/55">{% trans "No jobs in this shift." %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% empty %}
+      <section class="glass-card p-6 text-sm text-base-content/60">{% trans "No active shift right now." %}</section>
+    {% endfor %}
+  </div>
+
+  <div class="text-xs text-base-content/50" id="last-updated">
+    {% trans "Last updated" %}: <span class="mono-num">{{ now|date:"H:i:s" }}</span>
+  </div>
+</div>
