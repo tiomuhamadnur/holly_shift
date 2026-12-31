@@ -8,6 +8,8 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
+from apps.core.datatables import ServerSideDataTableMixin
+
 from .forms import RoleForm
 from .models import Permission, Role
 from .permissions import PermissionRequiredMixin
@@ -39,11 +41,12 @@ class RoleFormContextMixin:
         return context
 
 
-class RoleListView(PermissionRequiredMixin, ListView):
+class RoleListView(ServerSideDataTableMixin, PermissionRequiredMixin, ListView):
     permission_required = "role.manage"
     model = Role
     template_name = "accounts/role_list.html"
     context_object_name = "roles"
+    datatable_order_fields = ("name", "description", "permission_count")
 
     def get_queryset(self):
         return (

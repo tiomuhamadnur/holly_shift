@@ -11,6 +11,7 @@ from django.views import View
 from django.views.generic import CreateView, ListView, UpdateView
 
 from apps.accounts.permissions import PermissionRequiredMixin
+from apps.core.datatables import ServerSideDataTableMixin
 
 from .forms import (
     EquipmentForm,
@@ -55,7 +56,7 @@ from .services import (
 )
 
 
-class MasterListMixin(PermissionRequiredMixin, ListView):
+class MasterListMixin(ServerSideDataTableMixin, PermissionRequiredMixin, ListView):
     """List mixin with search, filters, active status and pagination."""
 
     permission_required = "master.view"

@@ -7,16 +7,18 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views import View
+from django.views.generic import ListView
 
 from apps.accounts.permissions import PermissionRequiredMixin
 from apps.audit.services import record
+from apps.core.datatables import ServerSideDataTableMixin
 from apps.master.models import Equipment, FunctionalLocation, JobTemplate, Personnel, Shift
 from apps.roster.services import parse_date_param, today_jakarta
 
 from .carry_over import (
     compute_completion_percent,
+    filter_jobs_queryset,
     reactivate_pending_job,
-    search_jobs,
     update_handover_note,
 )
 from .excel import generate_job_template, import_jobs_xlsx
@@ -426,28 +428,33 @@ class JobReactivateView(PermissionRequiredMixin, View):
         return redirect("job_detail", pk=job.pk)
 
 
-class JobSearchView(PermissionRequiredMixin, View):
+class JobSearchView(ServerSideDataTableMixin, PermissionRequiredMixin, ListView):
     """Filter and search jobs across dates, shifts, status, equipment, floc, staff."""
 
     permission_required = "job.view"
+    model = Job
     template_name = "jobs/search.html"
+    context_object_name = "jobs"
+    paginate_by = 25
+    datatable_order_fields = ("work_date", "shift__order", "number", "status")
 
-    def get(self, request):
-        jobs = search_jobs(request.GET)
-        return render(
-            request,
-            self.template_name,
+    def get_queryset(self):
+        return filter_jobs_queryset(self.request.GET)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(
             {
-                "jobs": jobs,
-                "completion_pct": compute_completion_percent(jobs),
-                "params": request.GET,
+                "completion_pct": compute_completion_percent(list(self.get_queryset())),
+                "params": self.request.GET,
                 "shifts": Shift.objects.filter(is_active=True).order_by("order"),
                 "statuses": Job.Status.choices,
                 "equipments": Equipment.objects.filter(is_active=True).order_by("code"),
                 "flocs": FunctionalLocation.objects.filter(is_active=True).order_by("code"),
                 "personnel_list": Personnel.objects.filter(is_active=True).order_by("name"),
-            },
+            }
         )
+        return context
 
 
 class JobImportView(PermissionRequiredMixin, View):

@@ -1,0 +1,20 @@
+Holly Shift self-hosted frontend vendor licenses (DEC-23)
+=========================================================
+
+jQuery 3.7.1
+- Source: https://code.jquery.com/jquery-3.7.1.min.js
+- Copyright jQuery Foundation and other contributors
+- License: MIT (https://jquery.org/license)
+
+DataTables 2.3.4
+- Source: https://cdn.datatables.net/2.3.4/
+- Copyright SpryMedia Ltd and other contributors
+- License: MIT (https://datatables.net/license/mit)
+
+DataTables Responsive 3.0.6
+- Source: https://cdn.datatables.net/responsive/3.0.6/
+- Copyright SpryMedia Ltd and other contributors
+- License: MIT (https://datatables.net/license/mit)
+
+These files are vendored for offline/internal-network runtime. No request to the
+source URLs is made by the application.

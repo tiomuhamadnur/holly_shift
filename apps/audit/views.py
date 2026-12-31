@@ -1,10 +1,12 @@
 """Activity Log viewer: filters, pagination and CSV export (FR-AUD-03)."""
 from datetime import date, datetime, time, timedelta
 
+from django.db.models import Q
 from django.views import View
 from django.views.generic import ListView
 
 from apps.accounts.permissions import PermissionRequiredMixin
+from apps.core.datatables import ServerSideDataTableMixin
 
 from .export import audit_csv_response
 from .models import JAKARTA, AuditLog
@@ -35,6 +37,14 @@ def filtered_logs(request):
     if username:
         logs = logs.filter(user__username__icontains=username)
 
+    query = request.GET.get("q", "").strip()
+    if query:
+        logs = logs.filter(
+            Q(user__username__icontains=query)
+            | Q(action__icontains=query)
+            | Q(entity__icontains=query)
+        )
+
     date_from = _parse_date(request.GET.get("date_from"))
     if date_from:
         logs = logs.filter(
@@ -52,11 +62,13 @@ def filtered_logs(request):
     return logs
 
 
-class AuditLogListView(PermissionRequiredMixin, ListView):
+class AuditLogListView(ServerSideDataTableMixin, PermissionRequiredMixin, ListView):
     permission_required = "audit.view"
+    model = AuditLog
     template_name = "audit/auditlog_list.html"
     context_object_name = "logs"
     paginate_by = 50
+    datatable_order_fields = ("at", "user__username", "action", "entity")
 
     def get_queryset(self):
         return filtered_logs(self.request)

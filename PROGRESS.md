@@ -10,15 +10,15 @@
 | | |
 |---|---|
 | Terakhir diperbarui | 01 Jan 2027 |
-| Phase aktif | **Revisi UI/UX (insert sebelum P5 berlanjut)** — P5-T01 sudah selesai, P5-T02..T09 ditunda |
-| Task aktif | RUI-T08 (DataTables server-side untuk tabel) |
+| Phase aktif | **P5 — Dashboard Layar & Atasan** — revisi UI/UX RUI-T01..T10 selesai |
+| Task aktif | P5-T02 (layar ruangan 1920×1080, L→pecah) |
 | Selesai terakhir | Keputusan PO DEC-23 diterapkan: BRD BR-16/NFR-11 direvisi (Asia/Jakarta untuk Django+PostgreSQL, tetap `timestamptz`), `TIME_ZONE` Django + koneksi DB/session timezone diset Asia/Jakarta, compose dev/prod Postgres timezone WIB; tes `tests/test_timezone_config.py` (4) dan full suite hijau. OI-18/OI-19 ditutup; DataTables server-side disetujui untuk RUI-T08 |
-| Langkah berikutnya | RUI-T08: vendor DataTables self-hosted + endpoint server-side + integrasi tabel; lalu RUI-T04/T09/T10 verifikasi akhir. Lanjut P5-T02 setelah semua RUI selesai & hijau |
+| Langkah berikutnya | Lanjut P5-T02 (pecah: layout display 1080p, panel shift/personel/job, auto-paging), lalu P5-T03..T09 |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%`. OI-18/OI-19 sudah diputuskan PO (DEC-23) |
 | Model AI aktif | opencode/big-pickle |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done` s.d. `phase-4-done`) |
 | `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **277 ✅** · DB `SHOW timezone` = Asia/Jakarta ✅ |
-| Kesehatan timeline | Hijau: P0–P4 + P5-T01 selesai, 277 tes lulus, timezone WIB terverifikasi. Kuning: revisi UI/UX menyela P5 (lihat sprint RUI), i18n/gettext tertunda |
+| Kesehatan timeline | Hijau: P0–P4 + P5-T01 + seluruh revisi RUI selesai, 286 tes lulus. Kuning: i18n/gettext tertunda; P5-T02/T06 perlu dipecah |
 
 ---
 
@@ -138,7 +138,7 @@ Rencana sprint: A fondasi & shell (RUI-T01..T04) → B header & interaksi (RUI-T
 - [x] RUI-T01 · M · Favicon semua page + footer `Holly Shift · Developed by Tio Muhamad Nur © <tahun berjalan>` (tautan LinkedIn `https://www.linkedin.com/in/tiomuhamadnur/` eksternal aman `rel=noopener noreferrer`) + timezone default Asia/Jakarta (Django + PostgreSQL, `timestamptz`; DEC-23) & jam header berdetik yang terus berjalan (client clock, mono numeral) · AC: favicon muncul di semua halaman, footer tahun otomatis, jam berjalan tanpa refresh, `SHOW timezone` DB = Asia/Jakarta, tes waktu hijau
 - [x] RUI-T02 · M · Sidebar desktop collapse/expand yang halus (persist preferensi pengguna), scrollbar disembunyikan (tetap bisa scroll keyboard/wheel, aksesibel), transisi 150–200 ms + reduced-motion · AC: sidebar bisa buka/tutup menarik di PC, tidak ada scrollbar terlihat, keyboard/focus aman
 - [x] RUI-T03 · M · Komponen select searchable (bisa diketik untuk filter) self-hosted, dipakai semua field selection (akun/master/roster/jobs/settings); keyboard & ARIA combobox, fallback native select · AC: semua select bisa dicari dengan mengetik, tidak ada request eksternal
-- [ ] RUI-T04 · S · Verifikasi responsive & tema untuk perubahan Sprint A + tes regresi (favicon/footer/jam/sidebar/select) + i18n sync · AC: 360/768/1280 light/dark lolos, `make check` ekuivalen hijau
+- [x] RUI-T04 · S · Verifikasi responsive & tema untuk perubahan Sprint A + tes regresi (favicon/footer/jam/sidebar/select) + i18n sync · AC: 360/768/1280 light/dark lolos, `make check` ekuivalen hijau
 
 ### Sprint B — Header, tooltip & status
 - [x] RUI-T05 · M · Header hanya nama + foto profil; klik membuka dropdown (email, role, tombol Profile, Bahasa, Theme, Sign out); tutup saat klik luar/Escape, fokus keyboard benar · AC: dropdown lengkap & rapi di desktop/mobile, tidak ada aksi ganda
@@ -146,9 +146,9 @@ Rencana sprint: A fondasi & shell (RUI-T01..T04) → B header & interaksi (RUI-T
 - [x] RUI-T07 · M · Tooltip kustom (bukan `title` HTML bawaan) untuk semua button/ikon (informatif, konsisten, hover/focus, reduced-motion, tidak menutupi kontrol) + label Job Status hanya Bahasa Inggris (Not Started / In Progress / Completed / Pending / Cancelled; Terbawa tetap sesuai domain) · AC: tooltip custom muncul konsisten; label status EN di UI, nilai DB/API tidak berubah; tes label/status & i18n hijau
 
 ### Sprint C — Tabel & finalisasi
-- [ ] RUI-T08 · L→pecah · DataTables profesional untuk semua tabel (search, sort, paging, responsive, empty/loading/error state) · **Disetujui PO (DEC-23/OI-19)**: vendor self-hosted DataTables + Responsive (pin versi, catat lisensi/versi di Decision Log), **server-side processing** (endpoint JSON dengan permission sama, paging/search/sort di server) · Pecah: T08a vendor+komponen wrapper+endpoint helper, T08b tabel master/akun/audit, T08c roster/jobs (HTMX/SSR kompatibel) · AC: semua tabel utama memakai komponen sama, offline, responsive, data besar tidak dirender penuh di HTML
-- [ ] RUI-T09 · M · Audit visual lintas halaman (favicon, footer, sidebar, header, select, tooltip, tabel, status EN) + perbaikan inkonsistensi · AC: checklist DoD UI (360/768/1280, light/dark, id/en, empty/error, no external request) terpenuhi
-- [ ] RUI-T10 · S · Tes regresi penuh + dokumentasi singkat komponen baru di katalog `/dev/ui` + tutup sprint revisi UI/UX · AC: `make check` ekuivalen hijau, PROGRESS diperbarui, siap lanjut P5-T02
+- [x] RUI-T08 · L→pecah · DataTables profesional untuk semua tabel (search, sort, paging, responsive, empty/loading/error state) · **Disetujui PO (DEC-23/OI-19)**: vendor self-hosted DataTables + Responsive (pin versi, catat lisensi/versi di Decision Log), **server-side processing** (endpoint JSON dengan permission sama, paging/search/sort di server) · Pecah: T08a vendor+komponen wrapper+endpoint helper, T08b tabel master/akun/audit, T08c roster/jobs (HTMX/SSR kompatibel) · AC: semua tabel utama memakai komponen sama, offline, responsive, data besar tidak dirender penuh di HTML
+- [x] RUI-T09 · M · Audit visual lintas halaman (favicon, footer, sidebar, header, select, tooltip, tabel, status EN) + perbaikan inkonsistensi · AC: checklist DoD UI (360/768/1280, light/dark, id/en, empty/error, no external request) terpenuhi
+- [x] RUI-T10 · S · Tes regresi penuh + dokumentasi singkat komponen baru di katalog `/dev/ui` + tutup sprint revisi UI/UX · AC: `make check` ekuivalen hijau, PROGRESS diperbarui, siap lanjut P5-T02
 
 ## Phase 5 — Dashboard Layar & Atasan (22 Feb–7 Mar 2027)
 - [x] P5-T01 · M · Layanan agregasi dashboard (shift aktif, personel, jumlah per status, persen selesai, Terbawa, kelengkapan) · Ref: BR-07
@@ -246,3 +246,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2027-01-01 00:00 | opencode/big-pickle | wrapup revisi UI/UX | commit UI/UX (sprite Lucide, sidebar, templates, form widgets, home overview) + tambah \	ests/test_home_overview.py\ (3 tes); revert perubahan opencode config yang melemahkan guardrail; verifikasi Docker | ruff OK check OK migrasi OK i18n OK pytest **265 OK** | mulai P5-T01 \pps/dashboard/services.py\ + SSE
 - 2027-01-01 02:00 | opencode/big-pickle | catat revisi UI/UX pra-P5 (PO) | buat sprint RUI A/B/C (RUI-T01..T10) di PROGRESS untuk favicon+footer+timezone/jam, sidebar, select searchable, header dropdown, modal signout, tooltip, status EN, DataTables, audit visual, tes; P5-T02..T09 ditunda; tambah OI-18/OI-19 | perencanaan (tidak ada perubahan kode; cek hijau terakhir tetap pytest 273 OK) | mulai RUI-T01 setelah klarifikasi OI-18
 - 2027-01-01 05:20 | opencode/big-pickle | keputusan timezone + DataTables (DEC-23) | revisi BRD BR-16/NFR-11 + DEC-23 atas instruksi PO; Django TIME_ZONE & koneksi DB Asia/Jakarta, compose Postgres timezone WIB, tetap timestamptz; OI-18/OI-19 selesai; DataTables server-side disetujui; 4 tes timezone baru | ruff OK check OK migrasi OK i18n OK pytest **277 OK**; SHOW timezone Asia/Jakarta | lanjut RUI-T01 favicon/footer/jam header
+- 2027-01-01 05:45 | opencode/big-pickle | RUI-T01..T10 seluruh revisi UI/UX | favicon+footer developer, jam WIB live, sidebar collapse+hidden scrollbar, searchable select, profile dropdown+modal logout, tooltip custom, status Job EN; DataTables 2.3.4 server-side untuk master/users/roles/audit/import history/job search, vendor self-hosted + lisensi; katalog + tes UI/DataTables | ruff OK check OK migrasi OK i18n OK pytest **286 OK**; node --check OK; screenshot 360/1280 light/dark | lanjut P5-T02

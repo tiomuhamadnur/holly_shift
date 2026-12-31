@@ -4,6 +4,12 @@
   --sidebar-collapsed-width: 5rem;
 }
 
+.app-shell .drawer-content,
+#main,
+.glass-card {
+  min-width: 0;
+}
+
 .sidebar-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;

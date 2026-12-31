@@ -1,5 +1,6 @@
 """Import history and error-report download views (FR-IMP-04, -07)."""
 from django.contrib import messages
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -7,6 +8,7 @@ from django.views import View
 from django.views.generic import DetailView, ListView
 
 from apps.accounts.permissions import PermissionRequiredMixin
+from apps.core.datatables import ServerSideDataTableMixin
 
 from .exporters import MASTER_EXPORTERS, export_master_response
 from .master_importers import MASTER_IMPORTERS, import_master_workbook
@@ -15,12 +17,13 @@ from .reports import error_report_response
 from .services import generate_template_workbook
 
 
-class ImportBatchListView(PermissionRequiredMixin, ListView):
+class ImportBatchListView(ServerSideDataTableMixin, PermissionRequiredMixin, ListView):
     permission_required = "master.import"
     model = ImportBatch
     template_name = "importer/batch_list.html"
     context_object_name = "batch_list"
     paginate_by = 25
+    datatable_order_fields = ("created_at", "template_key", "status", "uploaded_by__username")
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("uploaded_by")
@@ -30,6 +33,13 @@ class ImportBatchListView(PermissionRequiredMixin, ListView):
         status = self.request.GET.get("status", "").strip()
         if status in {ImportBatch.Status.SUCCESS, ImportBatch.Status.FAILED}:
             queryset = queryset.filter(status=status)
+        query = self.request.GET.get("q", "").strip()
+        if query:
+            queryset = queryset.filter(
+                Q(template_key__icontains=query)
+                | Q(filename__icontains=query)
+                | Q(uploaded_by__username__icontains=query)
+            )
         return queryset
 
     def get_context_data(self, **kwargs):

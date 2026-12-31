@@ -7,17 +7,20 @@ from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
 from django.views.generic import CreateView, FormView, ListView, UpdateView
 
+from apps.core.datatables import ServerSideDataTableMixin
+
 from .forms import ResetPasswordForm, UserCreateForm, UserForm
 from .models import User
 from .permissions import PermissionRequiredMixin
 from .services import create_user, reset_user_password, update_user
 
 
-class UserListView(PermissionRequiredMixin, ListView):
+class UserListView(ServerSideDataTableMixin, PermissionRequiredMixin, ListView):
     permission_required = "user.view"
     model = User
     template_name = "accounts/user_list.html"
     context_object_name = "users"
+    datatable_order_fields = ("username", "first_name", "role__name")
 
     def get_queryset(self):
         return User.objects.select_related("role", "personnel").order_by("username")

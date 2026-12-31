@@ -81,7 +81,7 @@
 
   {% if rows %}
     <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
-      <table class="table table-zebra w-full" id="roster-grid-table" data-update-url="{% url 'roster_cell_update' %}">
+      <table class="table table-zebra w-full" id="roster-grid-table" data-no-datatable data-update-url="{% url 'roster_cell_update' %}">
         <thead>
           <tr>
             <th class="sticky left-0 z-20 min-w-44 border-r border-base-300 bg-base-200">{% trans "Personnel" %}</th>

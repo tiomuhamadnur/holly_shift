@@ -193,8 +193,9 @@ def reactivate_pending_job(
     return locked
 
 
-def search_jobs(params: dict) -> list[Job]:
-    """Filter jobs by query, date range, shift, status, equipment, floc, or personnel."""
+def filter_jobs_queryset(params: dict):
+    """Return the filtered job queryset for list and DataTables views."""
+
     qs = (
         Job.objects.select_related("shift", "equipment", "functional_location")
         .prefetch_related("assignees__personnel")
@@ -218,7 +219,12 @@ def search_jobs(params: dict) -> list[Job]:
         qs = qs.filter(functional_location_id=params["floc"])
     if params.get("personnel"):
         qs = qs.filter(assignees__personnel_id=params["personnel"]).distinct()
-    return list(qs)
+    return qs
+
+
+def search_jobs(params: dict) -> list[Job]:
+    """Filter jobs by query, date range, shift, status, equipment, floc, or personnel."""
+    return list(filter_jobs_queryset(params))
 
 
 def compute_completion_percent(jobs: list[Job]) -> float | None:

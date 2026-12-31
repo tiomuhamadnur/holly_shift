@@ -39,6 +39,7 @@
 
     <section class="space-y-3" id="buttons">
       <h2 class="text-xl font-semibold">{% trans "Buttons" %}</h2>
+      <p class="text-sm text-base-content/65">{% trans "Hover or keyboard-focus a button to see the custom tooltip." %}</p>
       <div class="glass-card flex flex-wrap items-center gap-3 p-5">
         <button class="btn btn-primary"><svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>{% trans "Primary" %}</button>
         <button class="btn btn-secondary">{% trans "Secondary" %}</button>
@@ -58,7 +59,7 @@
           <input class="input w-full" placeholder="{% trans 'Type a name' %}">
         </fieldset>
         <fieldset class="fieldset">
-          <legend class="fieldset-legend">{% trans "Shift" %}</legend>
+          <legend class="fieldset-legend">{% trans "Shift (searchable select)" %}</legend>
           <select class="select w-full">
             <option>{% trans "Shift 1" %}</option>
             <option>{% trans "Shift 2" %}</option>
