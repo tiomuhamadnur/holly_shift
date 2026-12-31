@@ -1,8 +1,8 @@
 {
   ".opencode/opencode.json": {
-    "mtime": 1798673529.212228,
-    "seen": 1798673542.995543,
-    "ast_hash": "72b4f907d836406332d788614c93aa22",
+    "mtime": 1798751420.8426545,
+    "seen": 1798751534.198303,
+    "ast_hash": "f2ae21510d07365eb2bce8159272c7a0",
     "semantic_hash": ""
   },
   "apps/__init__.py": {
@@ -480,9 +480,9 @@
     "semantic_hash": "54866bf550d0acf8977069327b942e2c"
   },
   "opencode.json": {
-    "mtime": 1798672678.6634183,
-    "seen": 1798673542.995543,
-    "ast_hash": "e3defa493fdca95bb6291b510deba9c4",
+    "mtime": 1798751420.8584056,
+    "seen": 1798751534.198303,
+    "ast_hash": "52809fbc64a9673313a7dc13b2338c54",
     "semantic_hash": ""
   },
   "pyproject.toml": {
@@ -666,9 +666,9 @@
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1798671645.598775,
-    "seen": 1798671656.3889654,
-    "ast_hash": "333aea5624396169a0ad42a419f2bd5b",
+    "mtime": 1798751479.7676706,
+    "seen": 1798751534.198303,
+    "ast_hash": "a74e0ff7dc8b711dbfb75b5bb725ad64",
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
@@ -1365,6 +1365,12 @@
     "mtime": 1798673022.4951584,
     "seen": 1798673542.995543,
     "ast_hash": "38d8194cfc7195f47167f2d847c62e15",
+    "semantic_hash": ""
+  },
+  "tests/test_home_overview.py": {
+    "mtime": 1798751309.2906444,
+    "seen": 1798751534.198303,
+    "ast_hash": "b64d78468ad69286c6cbb689a029ebf8",
     "semantic_hash": ""
   },
   ".opencode/package-lock.json": {
