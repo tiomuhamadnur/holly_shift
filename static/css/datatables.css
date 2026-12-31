@@ -1,98 +1,177 @@
-/* DataTables theme alignment with Holly Shift / DaisyUI. */
-.dataTables_wrapper {
-  max-width: 100%;
-  overflow-x: auto;
-  padding: 0.85rem;
+﻿/* DataTables theme overrides - aligns with Holly Shift tokens (no external assets). */
+.dt-container {
+  color: inherit;
+  font-size: 0.875rem;
+}
+.dt-layout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+.dt-layout-cell {
+  min-width: 0;
+}
+.dt-length,
+.dt-search,
+.dt-info,
+.dt-paging {
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+.dt-search label,
+.dt-length label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.dt-input {
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  background: color-mix(in oklab, var(--color-base-100) 72%, transparent);
   color: var(--color-base-content);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  min-width: 0;
 }
-.dataTables_wrapper .dataTables_length,
-.dataTables_wrapper .dataTables_filter,
-.dataTables_wrapper .dataTables_info,
-.dataTables_wrapper .dataTables_paginate {
-  margin-bottom: 0.75rem;
-  font-size: 0.8rem;
-  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+.dt-input:hover {
+  border-color: color-mix(in oklab, var(--color-primary) 40%, transparent);
 }
-.dataTables_wrapper .dataTables_filter {
-  float: right;
+.dt-input:focus,
+.dt-input:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--color-primary) 45%, transparent);
+  outline-offset: 1px;
+  border-color: color-mix(in oklab, var(--color-primary) 65%, transparent);
 }
-.dataTables_wrapper .dataTables_filter input,
-.dataTables_wrapper .dataTables_length select {
-  border: 1px solid var(--color-base-300);
-  border-radius: 0.7rem;
-  background: var(--color-base-100);
-  color: var(--color-base-content);
-  padding: 0.45rem 0.65rem;
-  outline: none;
+select.dt-input {
+  min-width: 5.5rem;
+  padding-right: 2rem;
 }
-.dataTables_wrapper .dataTables_filter input:focus,
-.dataTables_wrapper .dataTables_length select:focus {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-primary) 20%, transparent);
+div.dt-container .dt-search input {
+  width: min(20rem, 100%);
+  margin-left: 0;
 }
-.dataTables_wrapper table.dataTable {
-  border-collapse: collapse !important;
-  width: 100% !important;
-  margin: 0 !important;
-}
-.dataTables_wrapper table.dataTable thead th {
-  border-bottom: 1px solid var(--color-base-300) !important;
-  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+table.dataTable thead th,
+table.dataTable thead td,
+table.dataTable tfoot th,
+table.dataTable tfoot td {
+  padding: 0.875rem 1rem;
   font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--color-base-content) 64%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 12%, transparent);
+  white-space: nowrap;
 }
-.dataTables_wrapper table.dataTable tbody td {
-  border-bottom: 1px solid color-mix(in oklab, var(--color-base-300) 55%, transparent) !important;
-  padding: 0.7rem 0.75rem;
+table.dataTable tbody td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-base-content) 8%, transparent);
+  vertical-align: middle;
 }
-.dataTables_wrapper table.dataTable tbody tr:hover > * {
-  background: color-mix(in oklab, var(--color-primary) 5%, transparent) !important;
+table.dataTable tbody tr {
+  transition: background-color 140ms ease;
+}
+table.dataTable tbody tr:hover > * {
+  background: color-mix(in oklab, var(--color-primary) 6%, transparent) !important;
   box-shadow: none !important;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button {
-  border: 1px solid var(--color-base-300) !important;
-  border-radius: 0.6rem !important;
-  background: var(--color-base-100) !important;
+table.dataTable tbody tr:last-child td {
+  border-bottom: none;
+}
+table.dataTable > tbody > tr.child ul.dtr-details {
+  width: 100%;
+}
+table.dataTable > tbody > tr.child span.dtr-title {
+  font-weight: 600;
+  color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+div.dt-container .dt-paging .dt-paging-button {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.6rem !important;
+  margin-left: 0.2rem !important;
+  border-radius: 0.75rem !important;
+  border: 1px solid transparent !important;
+  color: color-mix(in oklab, var(--color-base-content) 78%, transparent) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+div.dt-container .dt-paging .dt-paging-button:hover {
   color: var(--color-base-content) !important;
-  margin-left: 0.25rem;
-  padding: 0.35rem 0.65rem !important;
+  background: color-mix(in oklab, var(--color-base-content) 7%, transparent) !important;
+  border-color: color-mix(in oklab, var(--color-base-content) 10%, transparent) !important;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.current,
-.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
-  background: var(--color-primary) !important;
-  color: var(--color-primary-content) !important;
-  border-color: var(--color-primary) !important;
+div.dt-container .dt-paging .dt-paging-button.current,
+div.dt-container .dt-paging .dt-paging-button.current:hover {
+  color: var(--color-primary-content, #04131a) !important;
+  background: linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 88%, white 6%), color-mix(in oklab, var(--color-secondary) 72%, var(--color-primary))) !important;
+  border-color: transparent !important;
+  font-weight: 600;
 }
-.dataTables_wrapper .dataTables_processing {
-  border: 1px solid var(--color-base-300);
-  border-radius: 0.8rem;
-  background: var(--color-base-100);
+div.dt-container .dt-paging .dt-paging-button.disabled,
+div.dt-container .dt-paging .dt-paging-button.disabled:hover {
+  opacity: 0.38;
+  cursor: default !important;
+  background: transparent !important;
+}
+div.dt-container .dt-processing {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--color-base-100) 58%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   color: var(--color-base-content);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.2);
+  font-weight: 500;
+  z-index: 5;
 }
-div.dtr-modal {
-  background: rgb(0 0 0 / 0.55);
+div.dt-container .dt-processing > div:last-child {
+  width: 4rem;
 }
-
-@media (max-width: 640px) {
-  .dataTables_wrapper .dataTables_length,
-  .dataTables_wrapper .dataTables_filter {
-    float: none;
-    display: flex;
+div.dt-container .dt-processing > div:last-child > div {
+  background: var(--color-primary);
+}
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
+  border: none !important;
+  background: color-mix(in oklab, var(--color-primary) 18%, transparent) !important;
+  color: var(--color-primary) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent);
+  border-radius: 0.4rem;
+  width: 1.1rem;
+  line-height: 1.1rem;
+}
+.dt-empty,
+table.dataTable td.dt-empty {
+  padding: 2rem 1rem !important;
+  text-align: center;
+  color: color-mix(in oklab, var(--color-base-content) 52%, transparent);
+}
+@media (max-width: 767px) {
+  .dt-layout-row {
+    align-items: stretch;
+  }
+  .dt-layout-cell,
+  .dt-search,
+  .dt-length {
     width: 100%;
-    align-items: center;
+  }
+  .dt-search label,
+  .dt-length label {
+    width: 100%;
     justify-content: space-between;
-    gap: 0.5rem;
   }
-  .dataTables_wrapper .dataTables_filter input {
-    min-width: 0;
+  div.dt-container .dt-search input {
     width: 100%;
-    margin-left: 0.5rem;
-  }
-  .dataTables_wrapper .dataTables_info,
-  .dataTables_wrapper .dataTables_paginate {
-    float: none;
-    text-align: center;
+    flex: 1;
   }
 }
