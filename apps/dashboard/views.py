@@ -12,8 +12,57 @@ from django.views.decorators.http import require_GET
 from apps.accounts.permissions import permission_required
 from apps.core.models import SystemSetting
 from apps.core.time import operational_date
+from apps.jobs.models import Job
 
 from .services import DASHBOARD_CHANNEL, _redis_client, dashboard_snapshot
+
+DISPLAY_STATUS_COLUMNS = (
+    (Job.Status.BELUM, "Not Started", "status-belum"),
+    (Job.Status.SEDANG, "In Progress", "status-sedang"),
+    (Job.Status.SELESAI, "Completed", "status-selesai"),
+    (Job.Status.PENDING, "Pending", "status-pending"),
+    (Job.Status.BATAL, "Cancelled", "status-batal"),
+)
+
+
+def _display_context(now=None) -> dict:
+    """Build read-only room display context with minimal data (FR-DB-01, BR-15)."""
+    now = now or timezone.now()
+    snapshot = dashboard_snapshot(now=now)
+    jobs_by_status: dict[str, list[Job]] = {code: [] for code, _, _ in DISPLAY_STATUS_COLUMNS}
+    for job in snapshot["jobs"]:
+        jobs_by_status.setdefault(job.status, []).append(job)
+    status_columns = [
+        {
+            "code": code,
+            "label": label,
+            "css_class": css_class,
+            "jobs": jobs_by_status.get(code, []),
+            "count": len(jobs_by_status.get(code, [])),
+        }
+        for code, label, css_class in DISPLAY_STATUS_COLUMNS
+    ]
+    completion = snapshot["completion_pct"]
+    ring_circumference = 2 * 3.14159265 * 44
+    ring_offset = (
+        round(ring_circumference * (1 - completion / 100), 2)
+        if completion is not None
+        else round(ring_circumference, 2)
+    )
+    settings_obj = SystemSetting.load()
+    return {
+        **snapshot,
+        "status_columns": status_columns,
+        "ring_circumference": round(ring_circumference, 2),
+        "ring_offset": ring_offset,
+        "refresh_seconds": settings_obj.dashboard_refresh_seconds,
+        "display_theme": (
+            "holly-light"
+            if settings_obj.display_mode == SystemSetting.DisplayMode.LIGHT
+            else "holly"
+        ),
+        "page_title": "Room Display",
+    }
 
 
 def _parse_date(raw: str | None) -> date | None:
@@ -113,3 +162,17 @@ def dashboard_stream(request: HttpRequest) -> StreamingHttpResponse:
     response["Cache-Control"] = "no-cache"
     response["X-Accel-Buffering"] = "no"
     return response
+
+
+@permission_required("dashboard.monitor")
+@require_GET
+def room_display(request: HttpRequest) -> HttpResponse:
+    """Room display 1920x1080 read-only view (FR-DB-01, BR-15)."""
+    return render(request, "dashboard/display.html", _display_context())
+
+
+@permission_required("dashboard.monitor")
+@require_GET
+def room_display_partial(request: HttpRequest) -> HttpResponse:
+    """HTMX partial refresh for room display (FR-DB-01, FR-DB-02)."""
+    return render(request, "dashboard/_display_body.html", _display_context())

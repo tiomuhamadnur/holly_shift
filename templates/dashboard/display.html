@@ -1,0 +1,305 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{{ display_theme|default:'holly' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "Room Display" %} — {% trans "Holly Shift" %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'icons/favicon.svg' %}">
+  <link rel="preload" href="{% static 'fonts/inter-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ui.css' %}">
+  <style>
+    /* Room display 1920x1080 styles — self-contained so no Tailwind rebuild is needed. */
+    .room-display {
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #0b1020;
+      color: #e6eaf7;
+      font-size: 24px;
+      line-height: 1.35;
+    }
+    html[data-theme="holly-light"] .room-display {
+      background: #f5f7fb;
+      color: #0f172a;
+    }
+    .rd-drift {
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(600px circle at 18% 12%, rgba(34, 211, 238, 0.12), transparent 65%),
+        radial-gradient(560px circle at 84% 88%, rgba(139, 92, 246, 0.10), transparent 65%);
+      animation: rd-burnin-drift 48s ease-in-out infinite alternate;
+    }
+    @keyframes rd-burnin-drift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(28px, -18px, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rd-drift { animation: none; }
+    }
+    .rd-surface {
+      background: rgba(17, 25, 54, 0.86);
+      border: 1px solid rgba(36, 48, 94, 0.9);
+      border-radius: 16px;
+    }
+    html[data-theme="holly-light"] .rd-surface {
+      background: #ffffff;
+      border-color: #e2e8f4;
+    }
+    .rd-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 20px 32px;
+      border-bottom: 1px solid rgba(36, 48, 94, 0.85);
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(8px);
+    }
+    html[data-theme="holly-light"] .rd-header {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom-color: #e2e8f4;
+    }
+    .rd-clock {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: #22d3ee;
+    }
+    html[data-theme="holly-light"] .rd-clock { color: #0891b2; }
+    .rd-main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px 32px 28px;
+    }
+    .rd-kpi-grid {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(4, 1fr);
+      gap: 16px;
+    }
+    .rd-kpi-card {
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .rd-kpi-label {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8d98bf;
+    }
+    html[data-theme="holly-light"] .rd-kpi-label { color: #64748b; }
+    .rd-kpi-value {
+      font-family: "JetBrains Mono", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .rd-shift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .rd-col-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+      min-height: 0;
+    }
+    .rd-col {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .rd-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(36, 48, 94, 0.85);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    html[data-theme="holly-light"] .rd-col-head { border-bottom-color: #e2e8f4; }
+    .rd-col-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .rd-job-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(23, 32, 70, 0.9);
+      border: 1px solid rgba(36, 48, 94, 0.85);
+    }
+    html[data-theme="holly-light"] .rd-job-card {
+      background: #f8fafc;
+      border-color: #e2e8f4;
+    }
+    .rd-job-title {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.25;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .rd-job-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      color: #8d98bf;
+    }
+    html[data-theme="holly-light"] .rd-job-meta { color: #64748b; }
+    .rd-person-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .rd-carried-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background: rgba(249, 115, 22, 0.18);
+      border: 1px solid rgba(249, 115, 22, 0.5);
+      color: #fb923c;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .rd-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 32px;
+      border-top: 1px solid rgba(36, 48, 94, 0.7);
+      font-size: 16px;
+      color: #8d98bf;
+    }
+    html[data-theme="holly-light"] .rd-footer {
+      border-top-color: #e2e8f4;
+      color: #64748b;
+    }
+    @media (max-width: 1400px) {
+      .rd-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .rd-col-grid { grid-template-columns: repeat(2, 1fr); }
+      .room-display { font-size: 18px; overflow-y: auto; }
+      .rd-job-title { font-size: 20px; }
+    }
+    @media (max-width: 768px) {
+      .rd-header { flex-direction: column; align-items: flex-start; padding: 16px; }
+      .rd-main { padding: 16px; }
+      .rd-col-grid { grid-template-columns: 1fr; }
+      .rd-clock { font-size: 36px; }
+    }
+  </style>
+</head>
+<body class="room-display" data-display-mode="room" data-refresh-seconds="{{ refresh_seconds }}">
+  <div class="rd-drift" aria-hidden="true"></div>
+
+  <header class="rd-header">
+    <div style="display:flex;align-items:center;gap:20px;">
+      <svg style="width:40px;height:40px;color:#22d3ee;" aria-hidden="true">
+        <use href="{% static 'icons/lucide.svg' %}#monitor"></use>
+      </svg>
+      <div>
+        <div style="font-size:28px;font-weight:700;letter-spacing:-0.01em;">{% trans "Holly Shift" %}</div>
+        <div style="font-size:18px;color:#8d98bf;">
+          {% trans "Operational day" %}:
+          <span class="mono-num">{{ op_date|date:"d M Y" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
+      {% for shift in current_shifts %}
+        <span class="rd-person-pill" style="font-weight:700;">
+          <span class="mono-num">{{ shift.code }}</span>&nbsp;{{ shift.name }}
+          <span class="mono-num" style="margin-left:10px;opacity:0.8;font-size:17px;">{{ shift.start_time|time:"H:i" }}–{{ shift.end_time|time:"H:i" }}</span>
+        </span>
+      {% empty %}
+        <span class="rd-person-pill" style="border-color:rgba(251,191,36,0.5);background:rgba(251,191,36,0.12);color:#fbbf24;">
+          {% trans "No active shift" %}
+        </span>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:right;">
+      <div id="rd-live-clock" class="rd-clock">{{ now|date:"H:i:s" }}</div>
+      <div style="font-size:16px;color:#8d98bf;" class="mono-num">WIB (Asia/Jakarta)</div>
+    </div>
+  </header>
+
+  <div id="rd-stale-banner" class="hidden" role="alert" style="position:relative;z-index:2;margin:12px 32px 0;padding:12px 20px;border-radius:12px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fbbf24;font-size:20px;font-weight:600;">
+    {% trans "Data may be stale. Reconnecting..." %}
+  </div>
+
+  <main id="rd-body-container"
+        class="rd-main"
+        aria-live="polite"
+        data-partial-url="{% url 'dashboard_display_partial' %}">
+    {% include "dashboard/_display_body.html" %}
+  </main>
+
+  <footer class="rd-footer">
+    <div>
+      {% trans "Last updated" %}:
+      <span id="rd-last-updated" class="mono-num">{{ now|date:"H:i:s" }}</span>
+    </div>
+    <div>
+      {% trans "Auto-refresh" %}: <span class="mono-num">{{ refresh_seconds }}s</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const clock = document.getElementById("rd-live-clock");
+      if (!clock) return;
+      const fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Jakarta",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+      function tick() {
+        clock.textContent = fmt.format(new Date());
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
