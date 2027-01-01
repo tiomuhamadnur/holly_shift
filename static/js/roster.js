@@ -7,6 +7,36 @@
     feedback.className = `alert alert-${kind}`;
   };
 
+  const setTeamOpen = (group, open) => {
+    if (!group) return;
+    group.querySelectorAll("[data-team-member]").forEach((row) => {
+      row.hidden = !open;
+    });
+    const toggle = group.querySelector("[data-team-toggle]");
+    if (toggle) toggle.setAttribute("aria-expanded", String(open));
+    const chevron = group.querySelector("[data-team-chevron]");
+    if (chevron) chevron.classList.toggle("rotate-90", open);
+  };
+
+  const setAllTeams = (open) => {
+    document.querySelectorAll("[data-team-group]").forEach((group) => {
+      setTeamOpen(group, open);
+    });
+  };
+
+  document.querySelectorAll("[data-team-toggle]").forEach((toggle) => {
+    toggle.addEventListener("click", () => {
+      const isOpen = toggle.getAttribute("aria-expanded") === "true";
+      setTeamOpen(toggle.closest("[data-team-group]"), !isOpen);
+    });
+  });
+  document.querySelectorAll("[data-team-expand-all]").forEach((button) => {
+    button.addEventListener("click", () => setAllTeams(true));
+  });
+  document.querySelectorAll("[data-team-collapse-all]").forEach((button) => {
+    button.addEventListener("click", () => setAllTeams(false));
+  });
+
   document.querySelectorAll("[data-open-modal]").forEach((button) => {
     button.addEventListener("click", () => {
       const dialog = document.getElementById(button.dataset.openModal);
@@ -69,7 +99,7 @@
 
         select.dataset.currentShift = payload.shift;
         if (versionInput) versionInput.value = payload.version;
-        select.className = select.className.replace(/roster-shift-(s1|s2|s3|off)/g, "");
+        select.className = select.className.replace(/roster-shift-(s1|s2|s3|oh|off)/g, "");
         select.classList.add(`roster-shift-${payload.shift.toLowerCase()}`);
         showFeedback(`Saved: ${payload.date} → ${payload.shift}`, "success");
       } catch (_err) {

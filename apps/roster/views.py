@@ -73,6 +73,8 @@ class RosterGridView(PermissionRequiredMixin, View):
             {
                 "query": query,
                 "personnel_type": personnel_type,
+                "planner_mode": "weekly",
+                "planner_date": context["week_start"],
                 "can_edit": request.user.is_superuser
                 or request.user.has_perm_code("roster.edit"),
                 "can_import": request.user.is_superuser
@@ -229,8 +231,13 @@ class RosterShiftView(PermissionRequiredMixin, View):
     def get(self, request):
         target_date = parse_date_param(request.GET.get("date"))
         context = get_shift_board_data(target_date)
-        context["can_edit"] = request.user.is_superuser or request.user.has_perm_code(
-            "roster.edit"
+        context.update(
+            {
+                "can_edit": request.user.is_superuser
+                or request.user.has_perm_code("roster.edit"),
+                "planner_mode": "daily",
+                "planner_date": target_date,
+            }
         )
         return render(request, self.template_name, context)
 

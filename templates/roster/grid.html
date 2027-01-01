@@ -8,7 +8,7 @@
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">{% trans "Roster Planner" %}</h1>
-      <p class="text-sm text-base-content/70">{% trans "Create and edit personnel assignments." %}</p>
+      <p class="text-sm text-base-content/70">{% trans "Plan each personnel's week, grouped by team." %}</p>
       <p class="font-mono text-sm text-base-content/70">
         {{ week_start|date:"d M Y" }} &ndash; {{ week_end|date:"d M Y" }}
       </p>
@@ -24,16 +24,10 @@
         <span class="hidden sm:inline">{% trans "Next" %}</span>
         <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
       </a>
-      <a href="{% url 'roster_calendar' %}?week={{ week_start|date:'Y-m-d' }}" class="btn btn-secondary btn-sm min-h-11 gap-2">
-        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-range"></use></svg>
-        {% trans "Calendar view" %}
-      </a>
-      <a href="{% url 'roster_shift_view' %}?date={{ week_start|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-2">
-        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users-round"></use></svg>
-        {% trans "Per shift" %}
-      </a>
     </div>
   </div>
+
+  {% include "roster/_planner_tabs.html" %}
 
   <div id="roster-feedback" class="hidden alert" role="status" aria-live="polite"></div>
 
@@ -89,58 +83,84 @@
   </div>
 
   {% if rows %}
-    <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-xs text-base-content/60">{% trans "Select a team name to collapse or expand its personnel." %}</p>
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-outline btn-sm min-h-11" data-team-expand-all>{% trans "Expand all" %}</button>
+        <button type="button" class="btn btn-outline btn-sm min-h-11" data-team-collapse-all>{% trans "Collapse all" %}</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto rounded-2xl border border-primary/20 bg-base-100 shadow-lg shadow-primary/5">
       <table class="table table-zebra w-full" id="roster-grid-table" data-no-datatable data-update-url="{% url 'roster_cell_update' %}">
         <thead>
           <tr>
-            <th class="sticky left-0 z-20 min-w-44 border-r border-base-300 bg-base-200">{% trans "Personnel" %}</th>
+            <th class="sticky left-0 z-20 min-w-44 border-r border-primary/20 bg-linear-to-br from-primary/20 via-secondary/10 to-base-100 text-primary">{% trans "Personnel" %}</th>
             {% for day in dates %}
-              <th class="min-w-28 text-center font-mono text-xs">
-                <div>{{ day|date:"D" }}</div>
-                <div class="text-sm font-semibold">{{ day|date:"d/m" }}</div>
+              <th class="min-w-28 border-r border-primary/10 bg-linear-to-br from-primary/20 via-secondary/10 to-base-100 text-center font-mono text-xs last:border-r-0">
+                <div class="font-bold uppercase tracking-wider text-primary">{{ day|date:"D" }}</div>
+                <div class="mt-0.5 text-sm font-semibold">{{ day|date:"d/m" }}</div>
               </th>
             {% endfor %}
           </tr>
         </thead>
-        <tbody>
-          {% for row in rows %}
-            <tr>
-              <th class="sticky left-0 z-10 border-r border-base-300 bg-base-100 align-middle font-normal">
-                <div class="font-medium">{{ row.personnel.name }}</div>
-                <div class="font-mono text-xs text-base-content/60">{{ row.personnel.code }} &middot; {{ row.personnel.get_type_display }}</div>
+        {% for group in team_groups %}
+          <tbody data-team-group>
+            <tr class="border-y border-primary/20 bg-base-200/80">
+              <th colspan="8" class="p-0">
+                <button type="button" class="flex min-h-12 w-full items-center gap-2 px-4 text-left" data-team-toggle aria-expanded="true">
+                  <svg class="size-4 rotate-90 text-primary transition-transform" data-team-chevron aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#chevron-right"></use></svg>
+                  <span class="text-sm font-semibold text-primary">
+                    {% if group.team %}{{ group.team.name }}{% else %}{% trans "No team" %}{% endif %}
+                  </span>
+                  {% if group.team %}<span class="font-mono text-xs text-base-content/50">{{ group.team.code }}</span>{% endif %}
+                  <span class="badge badge-primary badge-sm ml-auto font-mono">{{ group.member_count }} {% trans "personnel" %}</span>
+                </button>
               </th>
-              {% for cell in row.cells %}
-                <td class="p-1.5 text-center align-middle">
-                  {% if can_edit %}
-                    <form method="post" action="{% url 'roster_cell_update' %}" class="roster-cell-form">
-                      {% csrf_token %}
-                      <input type="hidden" name="personnel_id" value="{{ row.personnel.pk }}">
-                      <input type="hidden" name="date" value="{{ cell.date|date:'Y-m-d' }}">
-                      <input type="hidden" name="version" value="{{ cell.version }}" class="roster-version-input">
-                      <select
-                        name="shift"
-                        aria-label="{{ row.personnel.name }} {{ cell.date|date:'Y-m-d' }}"
-                        class="select select-bordered select-sm min-h-11 w-full font-mono text-xs font-semibold roster-shift-select roster-shift-{{ cell.shift|lower }}"
-                        data-current-shift="{{ cell.shift }}"
-                      >
-                        {% for code, label in shift_choices %}
-                          <option value="{{ code }}"{% if cell.shift == code %} selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                      </select>
-                    </form>
-                  {% else %}
-                    <span class="badge badge-lg font-mono text-xs font-semibold roster-shift-{{ cell.shift|lower }}">{{ cell.shift }}</span>
-                  {% endif %}
-                </td>
-              {% endfor %}
             </tr>
-          {% endfor %}
-        </tbody>
+            {% for row in group.rows %}
+              <tr data-team-member>
+                <th class="sticky left-0 z-10 border-r border-base-300 bg-base-100 align-middle font-normal">
+                  <div class="font-medium">{{ row.personnel.name }}</div>
+                  <div class="font-mono text-xs text-base-content/60">{{ row.personnel.code }} &middot; {{ row.personnel.get_type_display }}</div>
+                </th>
+                {% for cell in row.cells %}
+                  <td class="p-1.5 text-center align-middle">
+                    {% if can_edit %}
+                      <form method="post" action="{% url 'roster_cell_update' %}" class="roster-cell-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="personnel_id" value="{{ row.personnel.pk }}">
+                        <input type="hidden" name="date" value="{{ cell.date|date:'Y-m-d' }}">
+                        <input type="hidden" name="version" value="{{ cell.version }}" class="roster-version-input">
+                        <select
+                          name="shift"
+                          aria-label="{{ row.personnel.name }} {{ cell.date|date:'Y-m-d' }}"
+                          class="select select-bordered select-sm min-h-11 w-full font-mono text-xs font-semibold roster-shift-select roster-shift-{{ cell.shift|lower }}"
+                          data-current-shift="{{ cell.shift }}"
+                        >
+                          {% for code, label in shift_choices %}
+                            <option value="{{ code }}"{% if cell.shift == code %} selected{% endif %}>{{ label }}</option>
+                          {% endfor %}
+                        </select>
+                      </form>
+                    {% else %}
+                      <span class="badge badge-lg font-mono text-xs font-semibold roster-shift-{{ cell.shift|lower }}">{{ cell.shift }}</span>
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
       </table>
     </div>
-    <p class="text-xs text-base-content/60">
-      {% trans "Legend:" %} <span class="font-mono font-semibold">S1</span> / <span class="font-mono font-semibold">S2</span> / <span class="font-mono font-semibold">S3</span> / <span class="font-mono font-semibold">OFF</span>.
-      {% trans "Each personnel has one assignment per day." %}
+    <p class="flex flex-wrap items-center gap-1 text-xs text-base-content/60">
+      {% trans "Legend:" %}
+      <span class="badge badge-sm roster-shift-s1">S1</span>
+      <span class="badge badge-sm roster-shift-s2">S2</span>
+      <span class="badge badge-sm roster-shift-s3">S3</span>
+      <span class="badge badge-sm roster-shift-oh">OH</span>
+      <span class="badge badge-sm roster-shift-off">OFF</span>
+      <span class="ml-1">{% trans "Each personnel has one assignment per day." %}</span>
     </p>
   {% else %}
     <div class="card border border-dashed border-base-300 bg-base-100">
@@ -284,5 +304,5 @@
 {% endblock %}
 
 {% block scripts %}
-  <script src="{% static 'js/roster.js' %}" defer></script>
+  <script src="{% static 'js/roster.js' %}?v=20270101-team-groups" defer></script>
 {% endblock %}

@@ -1,0 +1,25 @@
+{% load static i18n %}
+<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  <nav aria-label="{% trans 'Roster planner views' %}" class="inline-flex w-fit rounded-xl border border-base-300 bg-base-100 p-1 shadow-sm">
+    <a
+      href="{% url 'roster_grid' %}?week={{ week_start|date:'Y-m-d' }}"
+      class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {% if planner_mode == 'weekly' %}bg-primary text-primary-content shadow-sm{% else %}text-base-content/70 hover:bg-base-200 hover:text-base-content{% endif %}"
+      {% if planner_mode == 'weekly' %}aria-current="page"{% endif %}
+    >
+      <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-days"></use></svg>
+      <span>{% trans "Weekly by Personnel" %}</span>
+    </a>
+    <a
+      href="{% url 'roster_shift_view' %}?date={{ planner_date|date:'Y-m-d' }}"
+      class="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors {% if planner_mode == 'daily' %}bg-primary text-primary-content shadow-sm{% else %}text-base-content/70 hover:bg-base-200 hover:text-base-content{% endif %}"
+      {% if planner_mode == 'daily' %}aria-current="page"{% endif %}
+    >
+      <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users-round"></use></svg>
+      <span>{% trans "Daily by Shift" %}</span>
+    </a>
+  </nav>
+  <a href="{% url 'roster_calendar' %}?week={{ week_start|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-2">
+    <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-range"></use></svg>
+    {% trans "View Calendar" %}
+  </a>
+</div>

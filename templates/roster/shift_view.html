@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% load static i18n %}
 
-{% block title %}{% trans "Roster by Shift" %} · {% trans "Holly Shift" %}{% endblock %}
+{% block title %}{% trans "Roster Planner" %} · {% trans "Holly Shift" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-4">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Roster by Shift" %}</h1>
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Roster Planner" %}</h1>
+      <p class="text-sm text-base-content/70">{% trans "Adjust personnel for each shift on one date." %}</p>
       <p class="font-mono text-sm text-base-content/70">{{ target_date|date:"l, d M Y" }}</p>
     </div>
 
@@ -24,35 +25,33 @@
         <span class="hidden sm:inline">{% trans "Next" %}</span>
         <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
       </a>
-      <a href="{% url 'roster_grid' %}?week={{ week_start|date:'Y-m-d' }}" class="btn btn-secondary btn-sm min-h-11 gap-2">
-        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar"></use></svg>
-        {% trans "Roster Planner" %}
-      </a>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+  {% include "roster/_planner_tabs.html" %}
+
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
     {% for panel in panels %}
       <section class="card border border-base-300 bg-base-100 shadow-sm">
         <div class="card-body gap-3 p-4">
-          <div class="flex items-center justify-between border-b border-base-300 pb-2">
+          <div class="flex items-center justify-between rounded-xl border px-3 py-2 roster-shift-{{ panel.shift.code|lower }}">
             <div>
-              <h2 class="text-lg font-semibold">{{ panel.shift.code }} &middot; {{ panel.shift.name }}</h2>
-              <p class="font-mono text-xs text-base-content/60">
+              <h2 class="text-lg font-bold tracking-wide">{{ panel.shift.code }} &middot; {{ panel.shift.name }}</h2>
+              <p class="font-mono text-xs opacity-75">
                 {{ panel.shift.start_time|time:"H:i" }}&ndash;{{ panel.shift.end_time|time:"H:i" }}
               </p>
             </div>
-            <span class="badge badge-primary font-mono">{{ panel.items|length }}</span>
+            <span class="rounded-md bg-base-100/70 px-2 py-0.5 font-mono text-xs font-semibold shadow-sm">{{ panel.items|length }}</span>
           </div>
 
           {% if panel.items %}
             <ul class="space-y-2">
               {% for item in panel.items %}
-                <li class="rounded-xl border border-base-300 bg-base-200/40 p-3">
+                <li class="rounded-xl border p-3 shadow-sm roster-shift-{{ panel.shift.code|lower }}">
                   <div class="flex items-start justify-between gap-2">
                     <div>
                       <div class="font-medium">{{ item.personnel.name }}</div>
-                      <div class="font-mono text-xs text-base-content/60">{{ item.personnel.code }} &middot; {{ item.personnel.get_type_display }}</div>
+                      <div class="font-mono text-xs opacity-75">{{ item.personnel.code }} &middot; {{ item.personnel.get_type_display }}</div>
                     </div>
                     {% if can_edit %}
                       <form method="post" action="{% url 'roster_shift_remove' %}">
@@ -112,18 +111,20 @@
     {% endfor %}
   </div>
 
-  <section class="card border border-base-300 bg-base-100 shadow-sm">
-    <div class="card-body gap-3 p-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-semibold">{% trans "OFF / Unassigned" %}</h2>
-        <span class="badge font-mono">{{ off_people|length }}</span>
+  <details class="collapse collapse-arrow rounded-2xl border border-base-300 bg-base-100 shadow-sm">
+    <summary class="collapse-title">
+      <div class="flex items-center justify-between gap-2 pr-6">
+        <span class="text-base font-semibold">{% trans "OFF / Unassigned" %}</span>
+        <span class="badge border font-mono roster-shift-off">{{ off_people|length }}</span>
       </div>
+    </summary>
+    <div class="collapse-content">
       {% if off_people %}
         <div class="flex flex-wrap gap-2">
           {% for item in off_people %}
-            <span class="badge badge-outline gap-1 px-3 py-3 text-xs">
+            <span class="badge gap-1 border px-3 py-3 text-xs roster-shift-off">
               <span>{{ item.personnel.name }}</span>
-              <span class="font-mono text-base-content/50">{{ item.personnel.code }}</span>
+              <span class="font-mono opacity-60">{{ item.personnel.code }}</span>
             </span>
           {% endfor %}
         </div>
@@ -131,6 +132,6 @@
         <p class="text-sm text-base-content/60">{% trans "Everyone active is assigned to a shift." %}</p>
       {% endif %}
     </div>
-  </section>
+  </details>
 </div>
 {% endblock %}

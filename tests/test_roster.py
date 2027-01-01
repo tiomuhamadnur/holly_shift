@@ -233,6 +233,28 @@ class TestRosterServices:
         assert len(data_tad["rows"]) == 1
         assert data_tad["rows"][0]["personnel"].code == "P051"
 
+    def test_grid_data_groups_personnel_by_team(self):
+        alpha = Team.objects.create(code="T-A", name="Alpha")
+        beta = Team.objects.create(code="T-B", name="Beta")
+        _make_personnel("P056", "Zara", team=alpha)
+        _make_personnel("P057", "Andi", team=alpha)
+        _make_personnel("P058", "Bimo", team=beta)
+        _make_personnel("P059", "Nino")
+
+        data = get_grid_data(date(2027, 1, 13))
+        groups = data["team_groups"]
+        assert [group["team"].code if group["team"] else None for group in groups] == [
+            "T-A",
+            "T-B",
+            None,
+        ]
+        assert [group["member_count"] for group in groups] == [2, 1, 1]
+        assert [row["personnel"].name for row in groups[0]["rows"]] == ["Andi", "Zara"]
+
+        filtered = get_grid_data(date(2027, 1, 13), query="Andi")
+        assert len(filtered["team_groups"]) == 1
+        assert filtered["team_groups"][0]["member_count"] == 1
+
     def test_roster_calendar_groups_and_filters(self):
         _seed_shifts()
         Shift.objects.create(
@@ -458,3 +480,43 @@ class TestRosterViews:
         )
         assert hidden_s1.status_code == 200
         assert "Rani" not in hidden_s1.content.decode()
+
+    def test_planner_tabs_team_groups_and_daily_cards(self, client):
+        _seed_shifts()
+        Shift.objects.create(
+            code="OH",
+            name="Office Hour",
+            start_time=time(8, 0),
+            end_time=time(17, 0),
+            order=4,
+        )
+        team = Team.objects.create(code="T-UI", name="Team Alpha")
+        _make_personnel("P083", "Sinta", team=team)
+        viewer = _make_user("viewer_planner_layout", "roster.view")
+        client.force_login(viewer)
+
+        weekly = client.get(reverse("roster_grid"), {"week": "2027-01-11"})
+        assert weekly.status_code == 200
+        weekly_html = weekly.content.decode()
+        assert "Weekly by Personnel" in weekly_html
+        assert "Daily by Shift" in weekly_html
+        assert "View Calendar" in weekly_html
+        assert "Team Alpha" in weekly_html
+        assert "data-team-group" in weekly_html
+        assert "data-team-expand-all" in weekly_html
+        assert "data-team-collapse-all" in weekly_html
+        assert 'aria-current="page"' in weekly_html
+        assert "Roster by Shift" not in weekly_html
+        assert "roster.js?v=" in weekly_html
+
+        daily = client.get(reverse("roster_shift_view"), {"date": "2027-01-11"})
+        assert daily.status_code == 200
+        daily_html = daily.content.decode()
+        assert "Weekly by Personnel" in daily_html
+        assert "Daily by Shift" in daily_html
+        assert "xl:grid-cols-4" in daily_html
+        assert "roster-shift-oh" in daily_html
+        assert "<details" in daily_html
+        assert "collapse-arrow" in daily_html
+        assert 'aria-current="page"' in daily_html
+        assert "Roster by Shift" not in daily_html

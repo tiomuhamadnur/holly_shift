@@ -1,5 +1,6 @@
 """Roster business logic (FR-RO-01..04, FR-RO-07, BR-09, BR-11)."""
 from datetime import date, timedelta
+from itertools import groupby
 from zoneinfo import ZoneInfo
 
 from django.db import transaction
@@ -76,33 +77,30 @@ def _validate_shift_code(shift: str, *, allow_off: bool = True) -> str:
     return code
 
 
-def get_grid_data(
-    week_start: date,
-    query: str = "",
-    personnel_type: str = "",
-) -> dict:
-    """Build the weekly grid view model (personnel x 7 days) without N+1 queries."""
-    monday = week_start_for(week_start)
-    dates = week_dates(monday)
-    sunday = dates[-1]
-
-    personnel_qs = Personnel.objects.filter(is_active=True).order_by("name", "code")
+def _grid_personnel(query: str, personnel_type: str) -> list[Personnel]:
+    personnel = Personnel.objects.filter(is_active=True).select_related("team")
     if query:
         from django.db.models import Q
 
-        personnel_qs = personnel_qs.filter(Q(code__icontains=query) | Q(name__icontains=query))
+        personnel = personnel.filter(Q(code__icontains=query) | Q(name__icontains=query))
     if personnel_type in {Personnel.Type.ORGANIK, Personnel.Type.TAD}:
-        personnel_qs = personnel_qs.filter(type=personnel_type)
+        personnel = personnel.filter(type=personnel_type)
+    return sorted(
+        personnel,
+        key=lambda person: (
+            person.team is None,
+            person.team.name.casefold() if person.team else "",
+            person.team.code if person.team else "",
+            person.name.casefold(),
+            person.code,
+        ),
+    )
 
-    personnel_list = list(personnel_qs)
-    entries = RosterEntry.objects.filter(
-        personnel__in=personnel_list,
-        date__range=(monday, sunday),
-    ).only("id", "personnel_id", "date", "shift", "version")
 
+def _grid_rows(personnel: list[Personnel], dates: list[date], entries) -> list[dict]:
     lookup = {(entry.personnel_id, entry.date): entry for entry in entries}
     rows = []
-    for person in personnel_list:
+    for person in personnel:
         cells = []
         for day in dates:
             entry = lookup.get((person.pk, day))
@@ -116,6 +114,33 @@ def get_grid_data(
                 }
             )
         rows.append({"personnel": person, "cells": cells})
+    return rows
+
+
+def _group_rows_by_team(rows: list[dict]) -> list[dict]:
+    groups = []
+    for team, team_rows in groupby(rows, key=lambda row: row["personnel"].team):
+        members = list(team_rows)
+        groups.append({"team": team, "rows": members, "member_count": len(members)})
+    return groups
+
+
+def get_grid_data(
+    week_start: date,
+    query: str = "",
+    personnel_type: str = "",
+) -> dict:
+    """Build the weekly grid view model (personnel x 7 days) without N+1 queries."""
+    monday = week_start_for(week_start)
+    dates = week_dates(monday)
+    sunday = dates[-1]
+
+    personnel = _grid_personnel(query, personnel_type)
+    entries = RosterEntry.objects.filter(
+        personnel__in=personnel,
+        date__range=(monday, sunday),
+    ).only("id", "personnel_id", "date", "shift", "version")
+    rows = _grid_rows(personnel, dates, entries)
 
     return {
         "week_start": monday,
@@ -124,6 +149,7 @@ def get_grid_data(
         "next_week": monday + timedelta(days=7),
         "dates": dates,
         "rows": rows,
+        "team_groups": _group_rows_by_team(rows),
         "shift_choices": RosterEntry.ShiftCode.choices,
         "personnel_types": Personnel.Type.choices,
     }
