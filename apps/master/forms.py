@@ -66,7 +66,7 @@ class TeamForm(forms.ModelForm):
         queryset=Personnel.objects.none(),
         required=False,
         label=_("Members"),
-        widget=forms.SelectMultiple(attrs={"class": "select select-bordered w-full min-h-36"}),
+        widget=forms.SelectMultiple(attrs={"class": "select select-bordered w-full"}),
         help_text=_("Each personnel belongs to one primary team. Reassigning moves them here."),
     )
 

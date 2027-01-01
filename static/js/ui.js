@@ -60,23 +60,173 @@
     });
   }
 
+  function enhanceMultiSelect(select) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "search-select multi-select";
+
+    const control = document.createElement("div");
+    control.className = "multi-select__control";
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "multi-select__input";
+    input.placeholder = select.dataset.placeholder || "Type to search and select…";
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.autocomplete = "off";
+
+    const list = document.createElement("div");
+    list.className = "search-select__list hidden";
+    list.setAttribute("role", "listbox");
+
+    control.appendChild(input);
+    wrapper.append(control, list);
+    select.classList.add("hidden");
+    select.setAttribute("aria-hidden", "true");
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+
+    const options = Array.from(select.options);
+    let activeIndex = -1;
+
+    const getMatches = (query = "") => {
+      const q = query.trim().toLowerCase();
+      return options
+        .filter((opt) => !opt.selected && (!q || opt.text.toLowerCase().includes(q)))
+        .slice(0, 100);
+    };
+
+    const syncChips = () => {
+      control.querySelectorAll(".multi-select__chip").forEach((el) => el.remove());
+      options
+        .filter((opt) => opt.selected)
+        .forEach((opt) => {
+          const chip = document.createElement("span");
+          chip.className = "multi-select__chip";
+          chip.textContent = opt.text;
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "multi-select__remove";
+          removeBtn.setAttribute("aria-label", `Remove ${opt.text}`);
+          removeBtn.textContent = "×";
+          removeBtn.addEventListener("mousedown", (e) => e.preventDefault());
+          removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            opt.selected = false;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+            syncChips();
+            renderList(input.value);
+            input.focus();
+          });
+
+          chip.appendChild(removeBtn);
+          control.insertBefore(chip, input);
+        });
+      input.placeholder = options.some((opt) => opt.selected)
+        ? ""
+        : select.dataset.placeholder || "Type to search and select…";
+    };
+
+    const closeList = () => {
+      list.classList.add("hidden");
+      input.setAttribute("aria-expanded", "false");
+      activeIndex = -1;
+    };
+
+    const selectOption = (opt) => {
+      opt.selected = true;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      input.value = "";
+      syncChips();
+      renderList("");
+      input.focus();
+    };
+
+    const updateHighlight = () => {
+      const items = list.querySelectorAll(".search-select__option");
+      items.forEach((btn, idx) => {
+        btn.setAttribute("aria-selected", String(idx === activeIndex));
+        if (idx === activeIndex) btn.scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    const renderList = (query = "") => {
+      list.replaceChildren();
+      const matches = getMatches(query);
+      activeIndex = matches.length ? 0 : -1;
+      matches.forEach((opt, idx) => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "search-select__option";
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", String(idx === 0));
+        item.textContent = opt.text;
+        item.addEventListener("mousedown", (e) => e.preventDefault());
+        item.addEventListener("click", () => selectOption(opt));
+        list.appendChild(item);
+      });
+      if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "px-3 py-2 text-sm text-base-content/55";
+        empty.textContent = options.every((opt) => opt.selected)
+          ? "All options selected"
+          : "No matching options";
+        list.appendChild(empty);
+      }
+      list.classList.remove("hidden");
+      input.setAttribute("aria-expanded", "true");
+    };
+
+    syncChips();
+    control.addEventListener("click", () => input.focus());
+    input.addEventListener("focus", () => renderList(input.value));
+    input.addEventListener("input", () => renderList(input.value));
+    input.addEventListener("keydown", (event) => {
+      const items = list.querySelectorAll(".search-select__option");
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (list.classList.contains("hidden")) { renderList(input.value); return; }
+        if (items.length) {
+          activeIndex = (activeIndex + 1) % items.length;
+          updateHighlight();
+        }
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (items.length) {
+          activeIndex = (activeIndex - 1 + items.length) % items.length;
+          updateHighlight();
+        }
+      } else if (event.key === "Enter") {
+        if (!list.classList.contains("hidden") && items.length) {
+          event.preventDefault();
+          const target = items[activeIndex >= 0 ? activeIndex : 0];
+          if (target) target.click();
+        }
+      } else if (event.key === "Backspace" && !input.value) {
+        const selected = options.filter((opt) => opt.selected);
+        if (selected.length) {
+          selected[selected.length - 1].selected = false;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          syncChips();
+          renderList("");
+        }
+      } else if (event.key === "Escape") {
+        closeList();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!wrapper.contains(event.target)) closeList();
+    });
+  }
+
   function enhanceSelect(select) {
     if (select.dataset.searchEnhanced || select.dataset.noSearch !== undefined) return;
     select.dataset.searchEnhanced = "true";
 
     if (select.multiple || select.size > 1) {
-      const filter = document.createElement("input");
-      filter.type = "search";
-      filter.className = "input input-bordered mb-2 w-full";
-      filter.placeholder = "Type to filter options…";
-      filter.setAttribute("aria-label", "Filter options");
-      select.parentNode.insertBefore(filter, select);
-      filter.addEventListener("input", () => {
-        const query = filter.value.trim().toLowerCase();
-        Array.from(select.options).forEach((option) => {
-          option.hidden = Boolean(query) && !option.text.toLowerCase().includes(query);
-        });
-      });
+      enhanceMultiSelect(select);
       return;
     }
 
