@@ -269,14 +269,18 @@
   <main id="rd-body-container"
         class="rd-main"
         aria-live="polite"
-        data-partial-url="{% url 'dashboard_display_partial' %}">
+        data-partial-url="{% url 'dashboard_display_partial' %}"
+        data-stream-url="{% url 'dashboard_stream' %}">
     {% include "dashboard/_display_body.html" %}
   </main>
 
   <footer class="rd-footer">
-    <div>
-      {% trans "Last updated" %}:
-      <span id="rd-last-updated" class="mono-num">{{ now|date:"H:i:s" }}</span>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span id="rd-status-dot" style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:#34d399;" aria-hidden="true"></span>
+      <span>
+        {% trans "Last updated" %}:
+        <span id="rd-last-updated" class="mono-num">{{ now|date:"H:i:s" }}</span>
+      </span>
     </div>
     <div>
       {% trans "Auto-refresh" %}: <span class="mono-num">{{ refresh_seconds }}s</span>
@@ -286,19 +290,96 @@
   <script>
     (function () {
       const clock = document.getElementById("rd-live-clock");
-      if (!clock) return;
-      const fmt = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Asia/Jakarta",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      });
-      function tick() {
-        clock.textContent = fmt.format(new Date());
+      if (clock) {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Jakarta",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        });
+        const tick = () => { clock.textContent = fmt.format(new Date()); };
+        tick();
+        setInterval(tick, 1000);
       }
-      tick();
-      setInterval(tick, 1000);
+
+      const container = document.getElementById("rd-body-container");
+      const banner = document.getElementById("rd-stale-banner");
+      const lastUpdatedEl = document.getElementById("rd-last-updated");
+      const statusDot = document.getElementById("rd-status-dot");
+      if (!container) return;
+
+      const partialUrl = container.dataset.partialUrl;
+      const streamUrl = container.dataset.streamUrl;
+      const refreshSeconds = Math.max(5, Number(document.body.dataset.refreshSeconds) || 15);
+      const staleThresholdMs = Math.max(refreshSeconds * 2, 30) * 1000;
+
+      let lastSuccessMs = Date.now();
+      let inFlight = false;
+      let es = null;
+      let reconnectTimer = null;
+
+      function setStale(isStale) {
+        if (banner) banner.classList.toggle("hidden", !isStale);
+        if (statusDot) statusDot.style.background = isStale ? "#fbbf24" : "#34d399";
+      }
+
+      async function refreshDisplay() {
+        if (!partialUrl || inFlight) return;
+        inFlight = true;
+        try {
+          const resp = await fetch(partialUrl, {
+            method: "GET",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            cache: "no-store",
+            credentials: "same-origin",
+          });
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const html = await resp.text();
+          container.innerHTML = html;
+          const body = container.querySelector("#rd-body");
+          if (body && body.dataset.updatedAt && lastUpdatedEl) {
+            lastUpdatedEl.textContent = body.dataset.updatedAt;
+          }
+          lastSuccessMs = Date.now();
+          setStale(false);
+          document.dispatchEvent(new CustomEvent("rd:updated"));
+        } catch (_err) {
+          setStale(true);
+        } finally {
+          inFlight = false;
+        }
+      }
+
+      function connectStream() {
+        if (!window.EventSource || !streamUrl) return;
+        try {
+          es = new EventSource(streamUrl);
+          es.addEventListener("dashboard", function () {
+            refreshDisplay();
+          });
+          es.addEventListener("heartbeat", function () {
+            if (Date.now() - lastSuccessMs <= staleThresholdMs) setStale(false);
+          });
+          es.onerror = function () {
+            if (es) {
+              es.close();
+              es = null;
+            }
+            if (Date.now() - lastSuccessMs > staleThresholdMs) setStale(true);
+            clearTimeout(reconnectTimer);
+            reconnectTimer = setTimeout(connectStream, 5000);
+          };
+        } catch (_err) {
+          setStale(true);
+        }
+      }
+
+      setInterval(refreshDisplay, refreshSeconds * 1000);
+      setInterval(function () {
+        if (Date.now() - lastSuccessMs > staleThresholdMs) setStale(true);
+      }, 5000);
+      connectStream();
     })();
   </script>
 </body>

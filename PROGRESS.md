@@ -11,9 +11,9 @@
 |---|---|
 | Terakhir diperbarui | 01 Jan 2027 |
 | Phase aktif | **P5 — Dashboard Layar & Atasan** — revisi UI/UX RUI-T01..T10 selesai |
-| Task aktif | P5-T03 (polling HTMX + SSE + indikator basi) |
-| Selesai terakhir | P5-T02 layar ruangan 1920×1080 (`/dashboard/display/`, `/dashboard/display/partial/`): layout dark-first offline tanpa interaksi, jam WIB live, shift aktif/overlap, ring progres SVG, personel per shift, kolom job per status (≥ 24px), BR-15 data minimum, 6 tes baru |
-| Langkah berikutnya | Lanjut P5-T03 (polling HTMX + indikator "terakhir diperbarui" + peringatan basi pada room display) |
+| Task aktif | P5-T04 (paging otomatis bila meluber) |
+| Selesai terakhir | P5-T03 live refresh room display: SSE (`/dashboard/supervisor/stream/`) + fallback polling `refresh_seconds` via fetch tanpa dependensi eksternal, indikator status dot & `#rd-last-updated`, banner peringatan basi bila gagal/timeout, event `rd:updated` siap untuk P5-T04, 15/15 tes dashboard hijau |
+| Langkah berikutnya | Lanjut P5-T04 (auto-paging 10 dtk bila daftar job melebihi tinggi kolom di layar 1080p) |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%`. OI-18/OI-19 sudah diputuskan PO (DEC-23) |
 | Model AI aktif | opencode/big-pickle |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done` s.d. `phase-4-done`) |
@@ -153,7 +153,7 @@ Rencana sprint: A fondasi & shell (RUI-T01..T04) → B header & interaksi (RUI-T
 ## Phase 5 — Dashboard Layar & Atasan (22 Feb–7 Mar 2027)
 - [x] P5-T01 · M · Layanan agregasi dashboard (shift aktif, personel, jumlah per status, persen selesai, Terbawa, kelengkapan) · Ref: BR-07
 - [x] P5-T02 · L→pecah · Layar ruangan 1920×1080 (tipografi besar, kontras tinggi, dark) · Ref: FR-DB-01
-- [ ] P5-T03 · M · Polling HTMX + indikator "terakhir diperbarui" + peringatan basi · Ref: FR-DB-02
+- [x] P5-T03 · M · Polling HTMX + indikator "terakhir diperbarui" + peringatan basi · Ref: FR-DB-02
 - [ ] P5-T04 · S · Paging otomatis bila meluber · Ref: FR-DB-03
 - [ ] P5-T05 · M · Mode layar publik/login + token URL + data minimum · Ref: FR-DB-04, BR-15
 - [ ] P5-T06 · L→pecah · Dashboard atasan (KPI, filter tanggal/shift, responsif HP) · Ref: FR-DB-05
@@ -248,3 +248,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2027-01-01 05:20 | opencode/big-pickle | keputusan timezone + DataTables (DEC-23) | revisi BRD BR-16/NFR-11 + DEC-23 atas instruksi PO; Django TIME_ZONE & koneksi DB Asia/Jakarta, compose Postgres timezone WIB, tetap timestamptz; OI-18/OI-19 selesai; DataTables server-side disetujui; 4 tes timezone baru | ruff OK check OK migrasi OK i18n OK pytest **277 OK**; SHOW timezone Asia/Jakarta | lanjut RUI-T01 favicon/footer/jam header
 - 2027-01-01 05:45 | opencode/big-pickle | RUI-T01..T10 seluruh revisi UI/UX | favicon+footer developer, jam WIB live, sidebar collapse+hidden scrollbar, searchable select, profile dropdown+modal logout, tooltip custom, status Job EN; DataTables 2.3.4 server-side untuk master/users/roles/audit/import history/job search, vendor self-hosted + lisensi; katalog + tes UI/DataTables | ruff OK check OK migrasi OK i18n OK pytest **286 OK**; node --check OK; screenshot 360/1280 light/dark | lanjut P5-T02
 - 2027-01-01 17:35 | Gemini Helium (Medium) | P5-T02 | layar ruangan 1920×1080 (`/dashboard/display/`, `/dashboard/display/partial/`), dark-first offline tanpa interaksi, jam WIB live, overlap 2 shift, ring progres SVG, personel + kolom job per status ≥ 24px, BR-15 data minimum, 6 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest dashboard 14/14 ✅ | lanjut P5-T03 polling/SSE + indikator basi
+- 2027-01-01 17:33 | Gemini Helium (Medium) | P5-T03 | SSE + fallback polling `refresh_seconds` (vanilla fetch+EventSource, 0 dependensi eksternal) pada room display, indikator dot hijau/kuning + `#rd-last-updated` + banner stale + custom event `rd:updated`, 1 tes baru | Docker: ruff ✅ · check ✅ · i18n ✅ · pytest dashboard 15/15 ✅ | lanjut P5-T04 auto-paging 10 dtk

@@ -165,5 +165,27 @@ def test_room_display_partial_returns_body_fragment(client, monkeypatch):
     assert resp.status_code == 200
     html = resp.content.decode()
     assert 'id="rd-body"' in html
+    assert 'data-updated-at="09:00:00"' in html
     assert "<!DOCTYPE html>" not in html
     assert "No personnel assigned." in html
+
+
+def test_room_display_wires_sse_polling_and_stale_banner(client, monkeypatch):
+    user = _user(with_monitor=True)
+    client.force_login(user)
+    setting = SystemSetting.load()
+    setting.dashboard_refresh_seconds = 20
+    setting.save()
+
+    _freeze_display_now(monkeypatch, datetime(2027, 2, 1, 9, 0, tzinfo=JKT))
+
+    resp = client.get(reverse("dashboard_display"))
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert 'data-refresh-seconds="20"' in html
+    assert f'data-partial-url="{reverse("dashboard_display_partial")}"' in html
+    assert f'data-stream-url="{reverse("dashboard_stream")}"' in html
+    assert 'id="rd-stale-banner"' in html
+    assert 'id="rd-last-updated"' in html
+    assert 'id="rd-status-dot"' in html
+    assert "new EventSource" in html
