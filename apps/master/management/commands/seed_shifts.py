@@ -1,4 +1,4 @@
-"""Seed the three operating shifts. Idempotent: existing edits are preserved."""
+"""Seed the operating shifts (S1/S2/S3/OH). Idempotent: existing edits are preserved."""
 from datetime import time
 
 from django.core.management.base import BaseCommand
@@ -30,11 +30,19 @@ SHIFTS = (
         "spans_midnight": True,
         "order": 3,
     },
+    {
+        "code": "OH",
+        "name": "Office Hour",
+        "start_time": time(8, 0),
+        "end_time": time(17, 0),
+        "spans_midnight": False,
+        "order": 4,
+    },
 )
 
 
 class Command(BaseCommand):
-    help = "Create the S1/S2/S3 shifts with their default times (idempotent)."
+    help = "Create the S1/S2/S3/OH shifts with their default times (idempotent)."
 
     def handle(self, *args, **options):
         created = 0

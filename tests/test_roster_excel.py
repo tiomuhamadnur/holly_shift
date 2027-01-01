@@ -126,7 +126,7 @@ class TestRosterExcel:
         assert bad_result.ok is False
         assert bad_batch.status == ImportBatch.Status.FAILED
         assert RosterEntry.objects.count() == 0
-        assert any("S1, S2, S3, OFF" in err.reason for err in bad_result.errors)
+        assert any("S1, S2, S3, OH, OFF" in err.reason for err in bad_result.errors)
 
     def test_import_rejects_wrong_template_version(self):
         actor = _make_user("imp3", "roster.import")

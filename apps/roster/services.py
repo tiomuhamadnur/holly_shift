@@ -17,6 +17,7 @@ ASSIGNABLE_SHIFTS = {
     RosterEntry.ShiftCode.S1,
     RosterEntry.ShiftCode.S2,
     RosterEntry.ShiftCode.S3,
+    RosterEntry.ShiftCode.OH,
 }
 
 

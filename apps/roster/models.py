@@ -13,6 +13,7 @@ class RosterEntry(models.Model):
         S1 = "S1", _("S1")
         S2 = "S2", _("S2")
         S3 = "S3", _("S3")
+        OH = "OH", _("OH")
         OFF = "OFF", _("OFF")
 
     personnel = models.ForeignKey(

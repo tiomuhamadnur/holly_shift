@@ -51,14 +51,19 @@ def make_shift(**kwargs):
 
 
 @pytest.mark.django_db
-def test_seed_creates_three_shifts():
+def test_seed_creates_four_shifts():
     call_command("seed_shifts", verbosity=0)
 
-    assert Shift.objects.count() == 3
+    assert Shift.objects.count() == 4
     shift_3 = Shift.objects.get(code="S3")
     assert shift_3.start_time == time(22, 0)
     assert shift_3.end_time == time(7, 0)
     assert shift_3.spans_midnight is True
+    office_hour = Shift.objects.get(code="OH")
+    assert office_hour.name == "Office Hour"
+    assert office_hour.start_time == time(8, 0)
+    assert office_hour.end_time == time(17, 0)
+    assert office_hour.spans_midnight is False
 
 
 @pytest.mark.django_db
@@ -70,7 +75,7 @@ def test_seed_is_idempotent_and_preserves_edits():
 
     call_command("seed_shifts", verbosity=0)
 
-    assert Shift.objects.count() == 3
+    assert Shift.objects.count() == 4
     shift.refresh_from_db()
     assert shift.start_time == time(7, 0)
 

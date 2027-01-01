@@ -26,7 +26,7 @@ from .models import RosterEntry
 from .services import set_roster_cell, week_dates, week_start_for
 
 DAY_COLUMNS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-SHIFT_CHOICES = ("S1", "S2", "S3", "OFF")
+SHIFT_CHOICES = ("S1", "S2", "S3", "OH", "OFF")
 
 ROSTER_TEMPLATE_SPEC = TemplateSpec(
     key="roster",
@@ -160,7 +160,7 @@ def _validate_roster_rows(parsed: dict[str, list[dict[str, Any]]]) -> list[Impor
                         row=row_num,
                         column=day_col,
                         value=val,
-                        reason=str(_("Shift must be one of: S1, S2, S3, OFF.")),
+                        reason=str(_("Shift must be one of: S1, S2, S3, OH, OFF.")),
                     )
                 )
 
