@@ -134,10 +134,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 14px 18px;
       border-bottom: 1px solid rgba(36, 48, 94, 0.85);
       font-size: 20px;
       font-weight: 700;
+    }
+    .rd-page-indicator {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      color: #c4b5fd;
     }
     html[data-theme="holly-light"] .rd-col-head { border-bottom-color: #e2e8f4; }
     .rd-col-body {
@@ -226,7 +237,7 @@
     }
   </style>
 </head>
-<body class="room-display" data-display-mode="room" data-refresh-seconds="{{ refresh_seconds }}">
+<body class="room-display" data-display-mode="room" data-refresh-seconds="{{ refresh_seconds }}" data-auto-page-seconds="10">
   <div class="rd-drift" aria-hidden="true"></div>
 
   <header class="rd-header">
@@ -375,10 +386,83 @@
         }
       }
 
+      const autoPageSeconds = Math.max(5, Number(document.body.dataset.autoPageSeconds) || 10);
+      let pagerTimer = null;
+      let columnStates = [];
+
+      function buildColumnPages(col) {
+        const bodyEl = col.querySelector(".rd-col-body");
+        const headEl = col.querySelector(".rd-col-head");
+        if (!bodyEl || !headEl) return null;
+        const cards = Array.from(bodyEl.querySelectorAll("[data-job-card]"));
+        let indicator = headEl.querySelector(".rd-page-indicator");
+        if (!cards.length) {
+          if (indicator) indicator.remove();
+          return null;
+        }
+        cards.forEach((c) => { c.style.display = ""; });
+        const availHeight = bodyEl.clientHeight;
+        if (!availHeight || bodyEl.scrollHeight <= availHeight + 2) {
+          if (indicator) indicator.remove();
+          return null;
+        }
+        const gap = 12;
+        const pages = [[]];
+        let used = 0;
+        cards.forEach((card) => {
+          const h = card.getBoundingClientRect().height;
+          const current = pages[pages.length - 1];
+          const needed = current.length ? h + gap : h;
+          if (current.length && used + needed > availHeight) {
+            pages.push([card]);
+            used = h;
+          } else {
+            current.push(card);
+            used += needed;
+          }
+        });
+        if (pages.length <= 1) {
+          if (indicator) indicator.remove();
+          return null;
+        }
+        if (!indicator) {
+          indicator = document.createElement("span");
+          indicator.className = "rd-page-indicator";
+          headEl.insertBefore(indicator, headEl.lastElementChild);
+        }
+        return { cards, pages, indicator, pageIndex: 0 };
+      }
+
+      function renderColumnPage(state) {
+        const visible = new Set(state.pages[state.pageIndex]);
+        state.cards.forEach((card) => {
+          card.style.display = visible.has(card) ? "" : "none";
+        });
+        state.indicator.textContent = (state.pageIndex + 1) + "/" + state.pages.length;
+      }
+
+      function setupAutoPaging() {
+        clearInterval(pagerTimer);
+        columnStates = Array.from(container.querySelectorAll(".rd-col"))
+          .map(buildColumnPages)
+          .filter(Boolean);
+        columnStates.forEach(renderColumnPage);
+        if (!columnStates.length) return;
+        pagerTimer = setInterval(function () {
+          columnStates.forEach(function (state) {
+            state.pageIndex = (state.pageIndex + 1) % state.pages.length;
+            renderColumnPage(state);
+          });
+        }, autoPageSeconds * 1000);
+      }
+
       setInterval(refreshDisplay, refreshSeconds * 1000);
       setInterval(function () {
         if (Date.now() - lastSuccessMs > staleThresholdMs) setStale(true);
       }, 5000);
+      document.addEventListener("rd:updated", setupAutoPaging);
+      window.addEventListener("resize", setupAutoPaging);
+      setupAutoPaging();
       connectStream();
     })();
   </script>

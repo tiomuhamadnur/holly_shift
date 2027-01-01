@@ -189,3 +189,19 @@ def test_room_display_wires_sse_polling_and_stale_banner(client, monkeypatch):
     assert 'id="rd-last-updated"' in html
     assert 'id="rd-status-dot"' in html
     assert "new EventSource" in html
+
+
+def test_room_display_wires_auto_paging(client, monkeypatch):
+    user = _user(with_monitor=True)
+    client.force_login(user)
+    _shift()
+
+    _freeze_display_now(monkeypatch, datetime(2027, 2, 1, 9, 0, tzinfo=JKT))
+
+    resp = client.get(reverse("dashboard_display"))
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert 'data-auto-page-seconds="10"' in html
+    assert "setupAutoPaging" in html
+    assert "rd-page-indicator" in html
+    assert "rd:updated" in html
