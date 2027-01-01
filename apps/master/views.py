@@ -22,6 +22,7 @@ from .forms import (
     MaterialForm,
     PersonnelForm,
     ShiftForm,
+    TeamForm,
     ToolForm,
 )
 from .models import (
@@ -31,6 +32,7 @@ from .models import (
     Material,
     Personnel,
     Shift,
+    Team,
     Tool,
 )
 from .services import (
@@ -39,12 +41,14 @@ from .services import (
     create_job_template,
     create_material,
     create_personnel,
+    create_team,
     create_tool,
     set_equipment_active,
     set_functional_location_active,
     set_job_template_active,
     set_material_active,
     set_personnel_active,
+    set_team_active,
     set_tool_active,
     update_equipment,
     update_functional_location,
@@ -52,6 +56,7 @@ from .services import (
     update_material,
     update_personnel,
     update_shift,
+    update_team,
     update_tool,
 )
 
@@ -155,6 +160,68 @@ class PersonnelUpdateView(PermissionRequiredMixin, UpdateView):
         )
         messages.success(self.request, _("Personnel updated."))
         return HttpResponseRedirect(self.get_success_url())
+
+
+class TeamListView(MasterListMixin):
+    model = Team
+    template_name = "master/team_list.html"
+    context_object_name = "team_list"
+    page_title = gettext_lazy("Teams")
+    page_description = gettext_lazy("Squad templates for fast shift roster assignment.")
+    search_fields = ("code", "name", "description")
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .annotate(member_count=Count("members", filter=Q(members__is_active=True)))
+        )
+
+
+class TeamCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = "master.manage"
+    model = Team
+    form_class = TeamForm
+    template_name = "master/team_form.html"
+    success_url = reverse_lazy("team_list")
+
+    def form_valid(self, form):
+        self.object = create_team(form=form, actor=self.request.user, request=self.request)
+        messages.success(self.request, _("Team created."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class TeamUpdateView(PermissionRequiredMixin, UpdateView):
+    permission_required = "master.manage"
+    model = Team
+    form_class = TeamForm
+    template_name = "master/team_form.html"
+    success_url = reverse_lazy("team_list")
+
+    def form_valid(self, form):
+        self.object = update_team(
+            team=self.object, form=form, actor=self.request.user, request=self.request
+        )
+        messages.success(self.request, _("Team updated."))
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class TeamToggleActiveView(PermissionRequiredMixin, View):
+    permission_required = "master.manage"
+
+    def post(self, request, pk: int):
+        team = get_object_or_404(Team, pk=pk)
+        updated = set_team_active(
+            team=team, is_active=not team.is_active, actor=request.user, request=request
+        )
+        label = _("Team activated.") if updated.is_active else _("Team deactivated.")
+        messages.success(request, label)
+        next_url = request.POST.get("next", "")
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}
+        ):
+            return redirect(next_url)
+        return redirect("team_list")
 
 
 class FunctionalLocationListView(MasterListMixin):

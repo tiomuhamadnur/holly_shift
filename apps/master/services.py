@@ -11,10 +11,12 @@ from .models import (
     Material,
     Personnel,
     Shift,
+    Team,
     Tool,
 )
 
-SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "is_active")
+PERSONNEL_FIELDS = ("code", "name", "type", "position", "phone", "team", "is_active")
+SNAPSHOT_FIELDS = ("code", "name", "type", "position", "phone", "team_id", "is_active")
 FLOC_FIELDS = ("code", "name", "parent", "is_active")
 FLOC_SNAPSHOT_FIELDS = ("code", "name", "parent_id", "is_active")
 EQUIPMENT_FIELDS = ("code", "name", "category", "default_location", "is_active")
@@ -56,6 +58,80 @@ def _shift_snapshot(shift: Shift) -> dict:
         if data[field] is not None:
             data[field] = data[field].isoformat()
     return data
+
+
+def _team_snapshot(team: Team) -> dict:
+    member_ids = sorted(team.members.values_list("pk", flat=True))
+    return {
+        "code": team.code,
+        "name": team.name,
+        "description": team.description,
+        "is_active": team.is_active,
+        "member_ids": member_ids,
+    }
+
+
+def _sync_team_members(team: Team, members) -> None:
+    if members is None:
+        return
+    selected_ids = {p.pk for p in members}
+    # Clear removed members from this team without deleting personnel.
+    Personnel.objects.filter(team=team).exclude(pk__in=selected_ids).update(team=None)
+    if selected_ids:
+        # Enforce 1 personnel = 1 primary team by moving selected rows to this team.
+        Personnel.objects.filter(pk__in=selected_ids).update(team=team)
+
+
+@transaction.atomic
+def create_team(*, form, actor=None, request=None) -> Team:
+    """Create a team and optionally assign its initial members (audited)."""
+    team = form.save()
+    _sync_team_members(team, form.cleaned_data.get("members"))
+    record(
+        actor,
+        AuditLog.Action.CREATE,
+        "Team",
+        team.pk,
+        after=_team_snapshot(team),
+        request=request,
+    )
+    return team
+
+
+@transaction.atomic
+def update_team(*, team: Team, form, actor=None, request=None) -> Team:
+    """Update a team and synchronize its members (audited)."""
+    before = _team_snapshot(team)
+    updated = form.save()
+    _sync_team_members(updated, form.cleaned_data.get("members"))
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Team",
+        updated.pk,
+        before=before,
+        after=_team_snapshot(updated),
+        request=request,
+    )
+    return updated
+
+
+@transaction.atomic
+def set_team_active(*, team: Team, is_active: bool, actor=None, request=None) -> Team:
+    """Soft-deactivate or reactivate a team (audited)."""
+    before = _team_snapshot(team)
+    team.is_active = is_active
+    team.save(update_fields=["is_active", "updated_at"])
+    record(
+        actor,
+        AuditLog.Action.UPDATE,
+        "Team",
+        team.pk,
+        before=before,
+        after=_team_snapshot(team),
+        request=request,
+    )
+    return team
 
 
 def _floc_snapshot(floc: FunctionalLocation) -> dict:
@@ -344,7 +420,7 @@ def set_equipment_active(
 @transaction.atomic
 def create_personnel(*, data: dict, actor=None, request=None) -> Personnel:
     """Create a person and write an audit entry."""
-    personnel = Personnel.objects.create(**{field: data[field] for field in SNAPSHOT_FIELDS})
+    personnel = Personnel.objects.create(**{field: data.get(field) for field in PERSONNEL_FIELDS})
     record(
         actor,
         AuditLog.Action.CREATE,
@@ -361,8 +437,9 @@ def update_personnel(personnel: Personnel, *, data: dict, actor=None, request=No
     """Update a person and write before/after audit values."""
     original = Personnel.objects.get(pk=personnel.pk)
     before = _snapshot(original)
-    for field in SNAPSHOT_FIELDS:
-        setattr(personnel, field, data[field])
+    for field in PERSONNEL_FIELDS:
+        if field in data:
+            setattr(personnel, field, data[field])
     personnel.save()
     record(
         actor,

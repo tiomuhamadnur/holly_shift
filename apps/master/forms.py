@@ -13,6 +13,7 @@ from .models import (
     Material,
     Personnel,
     Shift,
+    Team,
     Tool,
 )
 
@@ -31,13 +32,14 @@ def _active_plus_current(model, current_pk=None, exclude_pk=None):
 class PersonnelForm(forms.ModelForm):
     class Meta:
         model = Personnel
-        fields = ["code", "name", "type", "position", "phone", "is_active"]
+        fields = ["code", "name", "type", "position", "phone", "team", "is_active"]
         labels = {
             "code": _("Code"),
             "name": _("Name"),
             "type": _("Type"),
             "position": _("Position"),
             "phone": _("Phone"),
+            "team": _("Team"),
             "is_active": _("Active"),
         }
         widgets = {
@@ -48,8 +50,57 @@ class PersonnelForm(forms.ModelForm):
             "type": forms.Select(attrs={"class": "select select-bordered w-full"}),
             "position": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
             "phone": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "team": forms.Select(attrs={"class": "select select-bordered w-full"}),
             "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        current_team_id = self.instance.team_id if self.instance and self.instance.pk else None
+        self.fields["team"].queryset = _active_plus_current(Team, current_pk=current_team_id)
+        self.fields["team"].empty_label = _("No team")
+
+
+class TeamForm(forms.ModelForm):
+    members = forms.ModelMultipleChoiceField(
+        queryset=Personnel.objects.none(),
+        required=False,
+        label=_("Members"),
+        widget=forms.SelectMultiple(attrs={"class": "select select-bordered w-full min-h-36"}),
+        help_text=_("Each personnel belongs to one primary team. Reassigning moves them here."),
+    )
+
+    class Meta:
+        model = Team
+        fields = ["code", "name", "description", "is_active"]
+        labels = {
+            "code": _("Code"),
+            "name": _("Name"),
+            "description": _("Description"),
+            "is_active": _("Active"),
+        }
+        widgets = {
+            "code": forms.TextInput(
+                attrs={"class": "input input-bordered w-full", "autocomplete": "off"}
+            ),
+            "name": forms.TextInput(attrs={"class": "input input-bordered w-full"}),
+            "description": forms.Textarea(
+                attrs={"class": "textarea textarea-bordered w-full", "rows": 2}
+            ),
+            "is_active": forms.CheckboxInput(attrs={"class": "checkbox checkbox-primary"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        qs = Personnel.objects.filter(is_active=True).order_by("name", "code")
+        if self.instance and self.instance.pk:
+            qs = Personnel.objects.filter(
+                Q(is_active=True) | Q(team_id=self.instance.pk)
+            ).order_by("name", "code")
+            self.fields["members"].initial = list(
+                self.instance.members.values_list("pk", flat=True)
+            )
+        self.fields["members"].queryset = qs
 
 
 class ShiftForm(forms.ModelForm):

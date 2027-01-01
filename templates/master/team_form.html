@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% if object %}{% trans "Edit team" %}{% else %}{% trans "New team" %}{% endif %} · {% trans "Holly Shift" %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl space-y-4">
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">
+        {% if object %}{% trans "Edit team" %}{% else %}{% trans "New team" %}{% endif %}
+      </h1>
+      <p class="mt-1 text-sm text-base-content/65">
+        {% trans "Each personnel belongs to one primary team. Backup or overtime changes can still be made in Roster." %}
+      </p>
+    </div>
+    <a href="{% url 'team_list' %}" class="btn btn-ghost btn-sm">{% trans "Back" %}</a>
+  </div>
+
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <form method="post" class="card-body space-y-4 p-6">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error text-sm">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="form-control w-full">
+          <span class="label-text mb-1 font-medium">{{ form.code.label }}</span>
+          {{ form.code }}
+          {% if form.code.errors %}<span class="mt-1 text-xs text-error">{{ form.code.errors|join:", " }}</span>{% endif %}
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text mb-1 font-medium">{{ form.name.label }}</span>
+          {{ form.name }}
+          {% if form.name.errors %}<span class="mt-1 text-xs text-error">{{ form.name.errors|join:", " }}</span>{% endif %}
+        </label>
+      </div>
+
+      <label class="form-control w-full">
+        <span class="label-text mb-1 font-medium">{{ form.description.label }}</span>
+        {{ form.description }}
+        {% if form.description.errors %}<span class="mt-1 text-xs text-error">{{ form.description.errors|join:", " }}</span>{% endif %}
+      </label>
+
+      <label class="form-control w-full">
+        <span class="label-text mb-1 font-medium">{{ form.members.label }}</span>
+        {{ form.members }}
+        {% if form.members.help_text %}<span class="mt-1 text-xs text-base-content/60">{{ form.members.help_text }}</span>{% endif %}
+        {% if form.members.errors %}<span class="mt-1 text-xs text-error">{{ form.members.errors|join:", " }}</span>{% endif %}
+      </label>
+
+      <label class="flex cursor-pointer items-center gap-3">
+        {{ form.is_active }}
+        <span class="text-sm font-medium">{{ form.is_active.label }}</span>
+      </label>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <a href="{% url 'team_list' %}" class="btn btn-ghost min-h-11">{% trans "Cancel" %}</a>
+        <button type="submit" class="btn btn-primary min-h-11 rounded-xl">{% trans "Save team" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

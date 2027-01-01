@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django.views import View
 
 from apps.accounts.permissions import PermissionRequiredMixin
-from apps.master.models import Personnel
+from apps.master.models import Personnel, Team
 
 from .excel import (
     export_roster_xlsx,
@@ -26,6 +26,7 @@ from .forms import (
 from .services import (
     RosterConflictError,
     assign_personnel_to_shift,
+    assign_team_to_shift,
     bulk_fill_roster,
     copy_previous_week,
     get_grid_data,
@@ -75,6 +76,7 @@ class RosterGridView(PermissionRequiredMixin, View):
                 or request.user.has_perm_code("roster.edit"),
                 "can_import": request.user.is_superuser
                 or request.user.has_perm_code("roster.import"),
+                "teams": Team.objects.filter(is_active=True).order_by("name", "code"),
             }
         )
         return render(request, self.template_name, context)
@@ -347,6 +349,51 @@ class RosterExportView(PermissionRequiredMixin, View):
             f'attachment; filename="roster-{week_date.isoformat()}.xlsx"'
         )
         return response
+
+
+class RosterTeamAssignView(PermissionRequiredMixin, View):
+    """Assign all active members of a team to a shift across a date range."""
+
+    permission_required = "roster.edit"
+
+    def post(self, request):
+        week_date = parse_date_param(request.POST.get("week_start"))
+        team_id = request.POST.get("team_id")
+        team = get_object_or_404(Team, pk=team_id, is_active=True)
+        shift = (request.POST.get("shift") or "").strip().upper()
+        start_date = parse_date_param(request.POST.get("start_date"), fallback=week_date)
+        end_date = parse_date_param(request.POST.get("end_date"), fallback=start_date)
+        overwrite = request.POST.get("overwrite") == "1"
+
+        try:
+            result = assign_team_to_shift(
+                team=team,
+                shift=shift,
+                start_date=start_date,
+                end_date=end_date,
+                overwrite=overwrite,
+                actor=request.user,
+                request=request,
+            )
+        except ValueError as exc:
+            messages.error(request, str(exc))
+            return _grid_redirect(week_date)
+
+        messages.success(
+            request,
+            _(
+                "Assigned %(team)s (%(members)s active): "
+                "%(created)s created, %(updated)s updated, %(skipped)s skipped."
+            )
+            % {
+                "team": team.name,
+                "members": result["member_count"],
+                "created": result["created"],
+                "updated": result["updated"],
+                "skipped": result["skipped"],
+            },
+        )
+        return _grid_redirect(week_date)
 
 
 class MyScheduleView(LoginRequiredMixin, View):

@@ -491,3 +491,93 @@ def get_my_schedule_data(user, week_start: date) -> dict:
         "days": days,
         "today": today,
     }
+
+
+@transaction.atomic
+def assign_team_to_shift(
+    *,
+    team,
+    shift: str,
+    start_date: date,
+    end_date: date,
+    overwrite: bool = False,
+    actor=None,
+    request=None,
+) -> dict[str, int]:
+    """Copy a team's active members into RosterEntry rows for a date range (snapshot).
+
+    Existing entries are skipped when ``overwrite=False`` so manual backup/overtime
+    adjustments are never silently overwritten.
+    """
+    code = _validate_shift_code(shift, allow_off=True)
+    if end_date < start_date:
+        start_date, end_date = end_date, start_date
+
+    members = list(team.members.filter(is_active=True).order_by("pk"))
+    if not members:
+        return {"created": 0, "updated": 0, "skipped": 0, "member_count": 0}
+
+    target_dates = [
+        start_date + timedelta(days=offset)
+        for offset in range((end_date - start_date).days + 1)
+    ]
+    existing = {
+        (entry.personnel_id, entry.date): entry
+        for entry in RosterEntry.objects.filter(
+            personnel__in=members,
+            date__range=(start_date, end_date),
+        )
+    }
+
+    created = 0
+    updated = 0
+    skipped = 0
+    for person in members:
+        for day in target_dates:
+            current = existing.get((person.pk, day))
+            if current is None:
+                RosterEntry.objects.create(
+                    personnel=person,
+                    date=day,
+                    shift=code,
+                    updated_by=actor,
+                )
+                created += 1
+            elif overwrite:
+                if current.shift != code:
+                    current.shift = code
+                    current.version += 1
+                    current.updated_by = actor
+                    current.save(update_fields=["shift", "version", "updated_by", "updated_at"])
+                    updated += 1
+                else:
+                    skipped += 1
+            else:
+                skipped += 1
+
+    record(
+        actor,
+        "roster.team_assign",
+        "Team",
+        team.pk,
+        after={
+            "team_code": team.code,
+            "shift": code,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "overwrite": overwrite,
+            "created": created,
+            "updated": updated,
+            "skipped": skipped,
+        },
+        request=request,
+    )
+    from apps.dashboard.services import publish_dashboard_event
+
+    publish_dashboard_event("roster", {"team": team.code, "shift": code})
+    return {
+        "created": created,
+        "updated": updated,
+        "skipped": skipped,
+        "member_count": len(members),
+    }

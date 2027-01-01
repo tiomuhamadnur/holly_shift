@@ -65,6 +65,10 @@
             </a>
           {% endif %}
           {% if can_edit %}
+            <button type="button" class="btn btn-primary btn-sm min-h-11 gap-2" data-open-modal="assign-team-modal">
+              <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>
+              {% trans "Assign team" %}
+            </button>
             <button type="button" class="btn btn-outline btn-sm min-h-11 gap-2" data-open-modal="bulk-fill-modal">
               <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
               {% trans "Bulk fill" %}
@@ -192,6 +196,55 @@
         <div class="modal-action">
           <button type="button" class="btn btn-ghost min-h-11" data-close-modal="bulk-fill-modal">{% trans "Cancel" %}</button>
           <button type="submit" class="btn btn-primary min-h-11">{% trans "Apply bulk fill" %}</button>
+        </div>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>{% trans "Close" %}</button></form>
+  </dialog>
+
+  <dialog id="assign-team-modal" class="modal">
+    <div class="modal-box max-w-lg">
+      <h2 class="text-lg font-semibold">{% trans "Assign team to shift" %}</h2>
+      <p class="mt-1 text-sm text-base-content/70">
+        {% trans "Copies active team members into roster entries for the selected date range." %}
+      </p>
+      <form method="post" action="{% url 'roster_team_assign' %}" class="mt-4 space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="week_start" value="{{ week_start|date:'Y-m-d' }}">
+        <label class="form-control w-full">
+          <span class="label-text mb-1 text-sm font-medium">{% trans "Team" %}</span>
+          <select name="team_id" required class="select select-bordered w-full">
+            <option value="">{% trans "Select team..." %}</option>
+            {% for team in teams %}
+              <option value="{{ team.pk }}">{{ team.code }} — {{ team.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text mb-1 text-sm font-medium">{% trans "Shift" %}</span>
+          <select name="shift" required class="select select-bordered w-full">
+            {% for code, label in shift_choices %}
+              <option value="{{ code }}">{{ code }} — {{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="form-control w-full">
+            <span class="label-text mb-1 text-sm font-medium">{% trans "From date" %}</span>
+            <input type="date" name="start_date" value="{{ week_start|date:'Y-m-d' }}" required class="input input-bordered w-full">
+          </label>
+          <label class="form-control w-full">
+            <span class="label-text mb-1 text-sm font-medium">{% trans "To date" %}</span>
+            <input type="date" name="end_date" value="{{ week_end|date:'Y-m-d' }}" required class="input input-bordered w-full">
+          </label>
+        </div>
+        <label class="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" name="overwrite" value="1" class="checkbox checkbox-sm">
+          <span class="text-sm">{% trans "Overwrite existing entries in this range" %}</span>
+        </label>
+        <div class="modal-action">
+          <button type="button" class="btn btn-ghost min-h-11" data-close-modal="assign-team-modal">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn btn-primary min-h-11">{% trans "Assign team" %}</button>
         </div>
       </form>
     </div>

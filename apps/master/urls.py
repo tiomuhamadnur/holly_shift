@@ -15,6 +15,14 @@ urlpatterns = [
         views.PersonnelToggleActiveView.as_view(),
         name="personnel_toggle_active",
     ),
+    path("teams/", views.TeamListView.as_view(), name="team_list"),
+    path("teams/new/", views.TeamCreateView.as_view(), name="team_create"),
+    path("teams/<int:pk>/edit/", views.TeamUpdateView.as_view(), name="team_update"),
+    path(
+        "teams/<int:pk>/toggle-active/",
+        views.TeamToggleActiveView.as_view(),
+        name="team_toggle_active",
+    ),
     path("shifts/", views.ShiftListView.as_view(), name="shift_list"),
     path(
         "shifts/<int:pk>/edit/",

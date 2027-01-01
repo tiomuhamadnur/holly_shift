@@ -193,6 +193,12 @@
                   </a>
                 </li>
                 <li>
+                  <a href="{% url 'team_list' %}" class="nav-link {% if 'team_' in url_name %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#users"></use></svg>
+                    <span>{% trans "Teams" %}</span>
+                  </a>
+                </li>
+                <li>
                   <a href="{% url 'shift_list' %}" class="nav-link {% if url_name == 'shift_list' or url_name == 'shift_update' %}nav-link-active{% endif %}">
                     <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#clock"></use></svg>
                     <span>{% trans "Shifts" %}</span>
