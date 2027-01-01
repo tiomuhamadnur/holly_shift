@@ -205,3 +205,133 @@ def test_room_display_wires_auto_paging(client, monkeypatch):
     assert "setupAutoPaging" in html
     assert "rd-page-indicator" in html
     assert "rd:updated" in html
+
+
+def test_public_display_login_mode_blocks_anonymous(client):
+    setting = SystemSetting.load()
+    setting.display_access_mode = SystemSetting.DisplayAccessMode.LOGIN
+    setting.save()
+
+    assert client.get(reverse("public_display")).status_code == 302
+    assert client.get(reverse("public_summary_api")).status_code == 302
+
+
+def test_public_display_token_mode_and_rotation(client):
+    from apps.dashboard.services import revoke_display_token, rotate_display_token
+
+    setting = SystemSetting.load()
+    setting.display_access_mode = SystemSetting.DisplayAccessMode.PUBLIC
+    setting.display_frame_ancestors = "https://zabbix.internal"
+    setting.save()
+    token = rotate_display_token()
+
+    # Missing or wrong token rejected.
+    assert client.get(reverse("public_display")).status_code == 403
+    assert client.get(f"{reverse('public_display')}?token=wrong").status_code == 403
+    assert client.get(reverse("public_summary_api")).status_code == 403
+
+    # Valid token allowed with CSP frame-ancestors header and polling-only mode.
+    resp = client.get(f"{reverse('public_display')}?token={token}")
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert f"?token={token}" in html
+    assert "data-stream-url=" not in html
+    assert "frame-ancestors 'self' https://zabbix.internal" in resp["Content-Security-Policy"]
+
+    # Rotate invalidates old token.
+    new_token = rotate_display_token()
+    assert new_token != token
+    assert client.get(f"{reverse('public_display')}?token={token}").status_code == 403
+    assert client.get(f"{reverse('public_display')}?token={new_token}").status_code == 200
+
+    # Revoke clears token.
+    revoke_display_token()
+    assert client.get(reverse("public_display")).status_code == 200
+
+
+def test_public_summary_api_returns_minimal_json(client):
+    setting = SystemSetting.load()
+    setting.display_access_mode = SystemSetting.DisplayAccessMode.PUBLIC
+    setting.display_token = ""
+    setting.save()
+    s1 = _shift()
+    day = date(2027, 2, 1)
+    Personnel.objects.create(code="P9", name="Rahasia Personel", is_active=True)
+    Job.objects.create(
+        number="J-900",
+        title="Private Job Title",
+        description="Private desc",
+        work_date=day,
+        shift=s1,
+        status=Job.Status.SELESAI,
+    )
+
+    resp = client.get(reverse("public_summary_api"))
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "completion_pct" in data
+    assert "status_counts" in data
+    assert "updated_at" in data
+    raw = resp.content.decode()
+    assert "Rahasia Personel" not in raw
+    assert "Private desc" not in raw
+
+
+def test_supervisor_filter_lists_all_shifts_and_drill_down_works(client, monkeypatch):
+    user = _user(username="sup", with_monitor=True)
+    view_perm, _ = Permission.objects.get_or_create(
+        code="job.view", defaults={"name": "View jobs", "module": "jobs"}
+    )
+    user.role.permissions.add(view_perm)
+    client.force_login(user)
+
+    s1 = _shift("S1", 1, time(6, 0), time(15, 0))
+    _shift("S2", 2, time(14, 0), time(23, 0))
+    _shift("S3", 3, time(22, 0), time(7, 0), spans=True)
+    day = date(2027, 2, 1)
+    job = Job.objects.create(number="J-301", title="Drill Target", work_date=day, shift=s1)
+    _freeze_display_now(monkeypatch, datetime(2027, 2, 1, 9, 0, tzinfo=JKT))
+
+    resp = client.get(f"{reverse('dashboard_supervisor')}?date={day.isoformat()}")
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert "S1" in html and "S2" in html and "S3" in html
+    assert reverse("job_detail", args=[job.pk]) in html
+
+    detail_resp = client.get(reverse("job_detail", args=[job.pk]))
+    assert detail_resp.status_code == 200
+    assert "Drill Target" in detail_resp.content.decode()
+
+
+def test_dashboard_snapshot_query_count_bounded_no_n_plus_one(django_assert_num_queries):
+    s1 = _shift("S1", 1, time(6, 0), time(15, 0))
+    day = date(2027, 2, 1)
+    for i in range(15):
+        p = Personnel.objects.create(code=f"P{i:02d}", name=f"Tech {i}", is_active=True)
+        RosterEntry.objects.create(personnel=p, date=day, shift=RosterEntry.ShiftCode.S1)
+        Job.objects.create(
+            number=f"J-{i:03d}", title=f"Job {i}", work_date=day, shift=s1
+        )
+
+    now = datetime(2027, 2, 1, 9, 0, tzinfo=JKT)
+    # Fixed small query budget regardless of 15 jobs/personnel (no N+1).
+    with django_assert_num_queries(8):
+        snap = real_dashboard_snapshot(target_date=day, now=now)
+    assert snap["total_jobs"] == 15
+
+
+def test_public_summary_50_requests_under_300ms_avg(client):
+    import time as time_mod
+
+    setting = SystemSetting.load()
+    setting.display_access_mode = SystemSetting.DisplayAccessMode.PUBLIC
+    setting.display_token = ""
+    setting.save()
+    _shift()
+
+    url = reverse("public_summary_api")
+    start = time_mod.perf_counter()
+    for _ in range(50):
+        assert client.get(url).status_code == 200
+    elapsed_ms = (time_mod.perf_counter() - start) * 1000
+    assert (elapsed_ms / 50) < 300

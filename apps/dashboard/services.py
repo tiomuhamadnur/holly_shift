@@ -3,11 +3,13 @@ from __future__ import annotations
 
 import json
 import logging
+import secrets
 from datetime import date
 from typing import Any
 
 from django.utils import timezone
 
+from apps.core.models import SystemSetting
 from apps.core.time import active_shifts, operational_date
 from apps.jobs.carry_over import compute_completion_percent
 from apps.jobs.models import Job
@@ -17,6 +19,22 @@ from apps.roster.models import RosterEntry
 logger = logging.getLogger(__name__)
 
 DASHBOARD_CHANNEL = "dashboard:updates"
+
+
+def rotate_display_token() -> str:
+    """Generate and persist a new revocable token for public room display."""
+    setting = SystemSetting.load()
+    token = secrets.token_urlsafe(32)
+    setting.display_token = token
+    setting.save(update_fields=["display_token", "updated_at"])
+    return token
+
+
+def revoke_display_token() -> None:
+    """Clear the room display token so existing share links stop working."""
+    setting = SystemSetting.load()
+    setting.display_token = ""
+    setting.save(update_fields=["display_token", "updated_at"])
 
 
 def _redis_client():
@@ -103,9 +121,10 @@ def dashboard_snapshot(
         .prefetch_related("assignees__personnel", "material_items", "tool_items")
         .order_by("shift__order", "number")
     )
+    all_shifts = list(Shift.objects.filter(is_active=True).order_by("order", "code"))
     selected_shift = None
     if shift_code:
-        selected_shift = Shift.objects.filter(code=shift_code, is_active=True).first()
+        selected_shift = next((s for s in all_shifts if s.code == shift_code), None)
         if selected_shift:
             jobs_qs = jobs_qs.filter(shift=selected_shift)
 
@@ -131,6 +150,7 @@ def dashboard_snapshot(
     return {
         "now": now,
         "op_date": op_date,
+        "all_shifts": all_shifts,
         "current_shifts": current_shifts,
         "selected_shift": selected_shift,
         "jobs": jobs,

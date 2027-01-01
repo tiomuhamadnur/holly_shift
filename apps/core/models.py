@@ -14,6 +14,10 @@ class SystemSetting(models.Model):
         DARK = "dark", _("Dark")
         LIGHT = "light", _("Light")
 
+    class DisplayAccessMode(models.TextChoices):
+        LOGIN = "login", _("Login required")
+        PUBLIC = "public", _("Public read-only")
+
     class Theme(models.TextChoices):
         LIGHT = "light", _("Light")
         DARK = "dark", _("Dark")
@@ -39,6 +43,13 @@ class SystemSetting(models.Model):
     display_mode = models.CharField(
         max_length=10, choices=DisplayMode.choices, default=DisplayMode.DARK
     )
+    display_access_mode = models.CharField(
+        max_length=10,
+        choices=DisplayAccessMode.choices,
+        default=DisplayAccessMode.LOGIN,
+    )
+    display_token = models.CharField(max_length=64, blank=True, default="")
+    display_frame_ancestors = models.CharField(max_length=255, blank=True, default="")
     default_language = models.CharField(
         max_length=10,
         choices=[("id", "Bahasa Indonesia"), ("en", "English")],

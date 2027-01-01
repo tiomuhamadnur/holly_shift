@@ -38,6 +38,8 @@ def settings_payload(**overrides):
         "retention_action": "archive_delete",
         "dashboard_refresh_seconds": 15,
         "display_mode": "dark",
+        "display_access_mode": "login",
+        "display_frame_ancestors": "",
         "default_language": "id",
         "default_theme": "system",
         "max_photo_kb": 300,

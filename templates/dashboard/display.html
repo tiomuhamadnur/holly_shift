@@ -280,8 +280,8 @@
   <main id="rd-body-container"
         class="rd-main"
         aria-live="polite"
-        data-partial-url="{% url 'dashboard_display_partial' %}"
-        data-stream-url="{% url 'dashboard_stream' %}">
+        data-partial-url="{% url 'dashboard_display_partial' %}{{ display_token_qs }}"
+        {% if display_stream_enabled %}data-stream-url="{% url 'dashboard_stream' %}"{% endif %}>
     {% include "dashboard/_display_body.html" %}
   </main>
 

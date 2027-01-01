@@ -14,6 +14,8 @@ class SystemSettingForm(forms.ModelForm):
             "retention_action",
             "dashboard_refresh_seconds",
             "display_mode",
+            "display_access_mode",
+            "display_frame_ancestors",
             "default_language",
             "default_theme",
             "max_photo_kb",

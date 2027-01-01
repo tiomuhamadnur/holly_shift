@@ -17,7 +17,7 @@
         <span class="label-text text-xs">{% trans "Shift" %}</span>
         <select name="shift" class="select select-bordered select-sm">
           <option value="">{% trans "All shifts" %}</option>
-          {% for s in current_shifts %}
+          {% for s in all_shifts %}
             <option value="{{ s.code }}" {% if selected_shift and selected_shift.code == s.code %}selected{% endif %}>{{ s.code }}</option>
           {% endfor %}
         </select>

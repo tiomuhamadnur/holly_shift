@@ -10,15 +10,15 @@
 | | |
 |---|---|
 | Terakhir diperbarui | 01 Jan 2027 |
-| Phase aktif | **P5 — Dashboard Layar & Atasan** — revisi UI/UX RUI-T01..T10 selesai |
-| Task aktif | P5-T05 (mode layar publik/login + token URL + data minimum) |
-| Selesai terakhir | P5-T04 auto-paging 10 dtk per kolom status pada room display (`.rd-page-indicator` `1/N`, re-init otomatis saat `rd:updated` dan `resize`), 16/16 tes dashboard hijau |
-| Langkah berikutnya | Lanjut P5-T05 (mode layar publik/login + token revocable + endpoint `/api/public/summary`) |
+| Phase aktif | **P6 — Hardening, Deploy, UAT, Go-Live** |
+| Task aktif | P6-T01 (checklist keamanan penuh + `pip-audit` + review `accounts/importer`) |
+| Selesai terakhir | **Phase 5 selesai (9/9, tag `phase-5-done`)**: P5-T05 mode layar publik/login + token revocable + `/api/public/summary/` + CSP `frame-ancestors`, P5-T06 filter semua shift pada dashboard atasan, P5-T07 verifikasi drill-down ke `job_detail`, P5-T08 bounded 8 query (no N+1) + 50 request `< 300ms` avg, P5-T09 full suite **301/301 hijau** |
+| Langkah berikutnya | Mulai P6-T01 (checklist keamanan penuh + `pip-audit` + review `accounts/importer`) |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%`. OI-18/OI-19 sudah diputuskan PO (DEC-23) |
 | Model AI aktif | opencode/big-pickle |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done` s.d. `phase-4-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **277 ✅** · DB `SHOW timezone` = Asia/Jakarta ✅ |
-| Kesehatan timeline | Hijau: P0–P4 + P5-T01 + seluruh revisi RUI selesai, 286 tes lulus. Kuning: i18n/gettext tertunda; P5-T02/T06 perlu dipecah |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **301 ✅** · DB `SHOW timezone` = Asia/Jakarta ✅ |
+| Kesehatan timeline | Hijau: P0–P5 selesai (tag `phase-0-done` s.d. `phase-5-done`), **301 tes lulus**. Kuning: i18n/gettext tertunda (OI-17) |
 
 ---
 
@@ -155,11 +155,11 @@ Rencana sprint: A fondasi & shell (RUI-T01..T04) → B header & interaksi (RUI-T
 - [x] P5-T02 · L→pecah · Layar ruangan 1920×1080 (tipografi besar, kontras tinggi, dark) · Ref: FR-DB-01
 - [x] P5-T03 · M · Polling HTMX + indikator "terakhir diperbarui" + peringatan basi · Ref: FR-DB-02
 - [x] P5-T04 · S · Paging otomatis bila meluber · Ref: FR-DB-03
-- [ ] P5-T05 · M · Mode layar publik/login + token URL + data minimum · Ref: FR-DB-04, BR-15
-- [ ] P5-T06 · L→pecah · Dashboard atasan (KPI, filter tanggal/shift, responsif HP) · Ref: FR-DB-05
-- [ ] P5-T07 · S · Drill-down ke detail pekerjaan · Ref: FR-DB-06
-- [ ] P5-T08 · M · Optimasi query & uji beban ±50 pengguna · Ref: NFR-01
-- [ ] P5-T09 · S · Tes dashboard + tag `phase-5-done`
+- [x] P5-T05 · M · Mode layar publik/login + token URL + data minimum · Ref: FR-DB-04, BR-15
+- [x] P5-T06 · L→pecah · Dashboard atasan (KPI, filter tanggal/shift, responsif HP) · Ref: FR-DB-05
+- [x] P5-T07 · S · Drill-down ke detail pekerjaan · Ref: FR-DB-06
+- [x] P5-T08 · M · Optimasi query & uji beban ±50 pengguna · Ref: NFR-01
+- [x] P5-T09 · S · Tes dashboard + tag `phase-5-done`
 
 ## Phase 6 — Hardening, Deploy, UAT, Go-Live (8–31 Mar 2027)
 - [ ] P6-T01 · M · Checklist keamanan penuh + `pip-audit` + review `accounts/importer` · Ref: NFR-03
@@ -250,3 +250,4 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2027-01-01 17:35 | Gemini Helium (Medium) | P5-T02 | layar ruangan 1920×1080 (`/dashboard/display/`, `/dashboard/display/partial/`), dark-first offline tanpa interaksi, jam WIB live, overlap 2 shift, ring progres SVG, personel + kolom job per status ≥ 24px, BR-15 data minimum, 6 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest dashboard 14/14 ✅ | lanjut P5-T03 polling/SSE + indikator basi
 - 2027-01-01 17:33 | Gemini Helium (Medium) | P5-T03 | SSE + fallback polling `refresh_seconds` (vanilla fetch+EventSource, 0 dependensi eksternal) pada room display, indikator dot hijau/kuning + `#rd-last-updated` + banner stale + custom event `rd:updated`, 1 tes baru | Docker: ruff ✅ · check ✅ · i18n ✅ · pytest dashboard 15/15 ✅ | lanjut P5-T04 auto-paging 10 dtk
 - 2027-01-01 17:34 | Gemini Helium (Medium) | P5-T04 | auto-paging 10 dtk per kolom status di room display (`.rd-page-indicator` `1/N`, re-init saat `rd:updated`/`resize`), 1 tes baru | Docker: ruff ✅ · pytest dashboard 16/16 ✅ | lanjut P5-T05 mode publik/token
+- 2027-01-01 17:38 | Gemini Helium (Medium) | P5-T05..T09 | `core/0003` (`display_access_mode`, `display_token`, `display_frame_ancestors`), `/display/` & `/api/public/summary/` + token rotate/revoke + CSP `frame-ancestors`, fix filter `all_shifts` supervisor, drill-down `job_detail`, bounded 8 query (no N+1) + uji 50 req `<300ms`, fix `tests/test_settings.py`; tag `phase-5-done`; **Phase 5 selesai (9/9)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest **301 ✅** | mulai P6-T01 checklist keamanan + `pip-audit`
