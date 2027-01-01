@@ -64,6 +64,14 @@ def test_team_crud_enforces_one_primary_team_per_personnel(client):
     assert team_a.members.count() == 1
     assert team_b.members.count() == 1
 
+    # Verify CRUD buttons are visible on team list for users with master.manage.
+    list_resp = client.get(reverse("team_list"))
+    assert list_resp.status_code == 200
+    list_html = list_resp.content.decode()
+    assert reverse("team_create") in list_html
+    assert reverse("team_update", args=[team_a.pk]) in list_html
+    assert reverse("team_toggle_active", args=[team_a.pk]) in list_html
+
 
 def test_team_views_enforce_permissions(client):
     plain = _user("plain")

@@ -10,7 +10,7 @@
       <h1 class="text-2xl font-semibold tracking-tight">{% trans "Teams" %}</h1>
       <p class="mt-1 text-sm text-base-content/65">{% trans "Squad templates for fast shift roster assignment." %}</p>
     </div>
-    {% if user_perms.master_manage %}
+    {% if 'master.manage' in user_permission_codes %}
       <a href="{% url 'team_create' %}" class="btn btn-primary btn-sm min-h-11 gap-2 rounded-xl">
         <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
         {% trans "New team" %}
@@ -48,7 +48,7 @@
               {% endif %}
             </td>
             <td class="text-right">
-              {% if user_perms.master_manage %}
+              {% if 'master.manage' in user_permission_codes %}
                 <div class="inline-flex items-center gap-1">
                   <a href="{% url 'team_update' team.pk %}" class="btn btn-ghost btn-xs">{% trans "Edit" %}</a>
                   <form method="post" action="{% url 'team_toggle_active' team.pk %}" class="inline">
