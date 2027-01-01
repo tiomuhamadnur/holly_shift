@@ -121,3 +121,10 @@ def test_datatable_assets_are_self_hosted(client):
     assert "vendor/dataTables.responsive-3.0.6.min.js" in html
     assert "cdn.datatables.net" not in html
     assert "code.jquery.com" not in html
+
+
+def test_datatable_row_parser_wraps_tr_in_table_body():
+    from pathlib import Path
+
+    script = Path("static/js/datatables.js").read_text(encoding="utf-8")
+    assert "<table><tbody>${rowHtml}</tbody></table>" in script

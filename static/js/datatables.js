@@ -5,7 +5,7 @@
   }
 
   function rowToCells(rowHtml) {
-    const doc = new DOMParser().parseFromString(rowHtml, "text/html");
+    const doc = new DOMParser().parseFromString(`<table><tbody>${rowHtml}</tbody></table>`, "text/html");
     const row = doc.querySelector("tr");
     return row ? Array.from(row.children).map((cell) => cell.innerHTML.trim()) : [];
   }
@@ -36,12 +36,21 @@
     cleanPlaceholder(table);
     table.closest(".overflow-x-auto")?.classList.add("datatable-shell");
 
+    const nonOrderableTargets = [];
+    const headerCells = table.tHead?.rows[0]?.cells || [];
+    Array.from(headerCells).forEach((th, index) => {
+      if (th.classList.contains("text-right") || th.dataset.orderable === "false") {
+        nonOrderableTargets.push(index);
+      }
+    });
+
     const config = {
       pageLength: 25,
       lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
       responsive: true,
       autoWidth: false,
       order: [],
+      columnDefs: nonOrderableTargets.length ? [{ orderable: false, targets: nonOrderableTargets }] : [],
       stateSave: false,
       deferRender: true,
       layout: {
@@ -53,13 +62,13 @@
       language: {
         search: "",
         searchPlaceholder: "Search records…",
-        lengthMenu: "_MENU_ per page",
-        info: "Showing _START_ to _END_ of _TOTAL_ entries",
-        infoEmpty: "No entries to show",
-        infoFiltered: "(filtered from _MAX_ total)",
+        lengthMenu: "Show _MENU_",
+        info: "_START_–_END_ of _TOTAL_",
+        infoEmpty: "0 entries",
+        infoFiltered: "(from _MAX_)",
         emptyTable: "No data available",
         zeroRecords: "No matching records found",
-        processing: "Loading data…",
+        processing: "Loading…",
         paginate: { first: "«", last: "»", previous: "‹", next: "›" },
       },
     };
