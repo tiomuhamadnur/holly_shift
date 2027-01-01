@@ -230,6 +230,14 @@
     @apply border-amber-400/50 bg-amber-50 text-amber-700;
   }
 
+  .roster-shift-oh {
+    @apply border-emerald-500/40 bg-emerald-500/12 text-emerald-300;
+  }
+
+  [data-theme="holly-light"] .roster-shift-oh {
+    @apply border-emerald-400/50 bg-emerald-50 text-emerald-700;
+  }
+
   .roster-shift-off {
     @apply border-base-300 bg-base-200/60 text-base-content/50;
   }

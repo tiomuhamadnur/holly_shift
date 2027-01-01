@@ -4,6 +4,7 @@ from . import views
 
 urlpatterns = [
     path("", views.RosterGridView.as_view(), name="roster_grid"),
+    path("calendar/", views.RosterCalendarView.as_view(), name="roster_calendar"),
     path("cell/", views.RosterCellUpdateView.as_view(), name="roster_cell_update"),
     path("bulk/", views.RosterBulkFillView.as_view(), name="roster_bulk_fill"),
     path("team-assign/", views.RosterTeamAssignView.as_view(), name="roster_team_assign"),

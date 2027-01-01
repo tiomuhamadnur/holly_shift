@@ -1,77 +1,74 @@
-{% extends "base.html" %}
-{% load static i18n %}
+{% extends "master/master_list.html" %}
+{% load i18n %}
 
-{% block title %}{% trans "Teams" %} · {% trans "Holly Shift" %}{% endblock %}
+{% block list_actions %}
+  {% if 'master.manage' in user_permission_codes %}
+    <a href="{% url 'team_create' %}" class="btn btn-primary">{% trans "New team" %}</a>
+  {% endif %}
+{% endblock %}
 
-{% block content %}
-<div class="space-y-4">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Teams" %}</h1>
-      <p class="mt-1 text-sm text-base-content/65">{% trans "Squad templates for fast shift roster assignment." %}</p>
-    </div>
-    {% if 'master.manage' in user_permission_codes %}
-      <a href="{% url 'team_create' %}" class="btn btn-primary btn-sm min-h-11 gap-2 rounded-xl">
-        <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#plus"></use></svg>
-        {% trans "New team" %}
-      </a>
-    {% endif %}
-  </div>
+{% block table_head %}
+  <tr>
+    <th>{% trans "Code" %}</th>
+    <th>{% trans "Name" %}</th>
+    <th>{% trans "Active members" %}</th>
+    <th>{% trans "Status" %}</th>
+    <th class="text-right">{% trans "Actions" %}</th>
+  </tr>
+{% endblock %}
 
-  <div class="overflow-x-auto rounded-2xl border border-base-300 bg-base-100 shadow-sm">
-    <table class="table table-zebra w-full" data-no-datatable>
-      <thead>
-        <tr>
-          <th>{% trans "Code" %}</th>
-          <th>{% trans "Name" %}</th>
-          <th class="text-center">{% trans "Active members" %}</th>
-          <th>{% trans "Status" %}</th>
-          <th class="text-right">{% trans "Actions" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for team in team_list %}
-          <tr>
-            <td class="font-mono text-sm font-medium">{{ team.code }}</td>
-            <td>
-              <div class="font-medium">{{ team.name }}</div>
-              {% if team.description %}
-                <div class="text-xs text-base-content/60">{{ team.description|truncatewords:12 }}</div>
-              {% endif %}
-            </td>
-            <td class="text-center font-mono">{{ team.member_count }}</td>
-            <td>
-              {% if team.is_active %}
-                <span class="badge badge-success badge-sm">{% trans "Active" %}</span>
-              {% else %}
-                <span class="badge badge-ghost badge-sm">{% trans "Inactive" %}</span>
-              {% endif %}
-            </td>
-            <td class="text-right">
-              {% if 'master.manage' in user_permission_codes %}
-                <div class="inline-flex items-center gap-1">
-                  <a href="{% url 'team_update' team.pk %}" class="btn btn-ghost btn-xs">{% trans "Edit" %}</a>
-                  <form method="post" action="{% url 'team_toggle_active' team.pk %}" class="inline">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-ghost btn-xs">
-                      {% if team.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
-                    </button>
-                  </form>
-                </div>
-              {% else %}
-                <span class="text-xs text-base-content/50">—</span>
-              {% endif %}
-            </td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="5" class="py-8 text-center text-sm text-base-content/60">
-              {% trans "No teams yet." %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+{% block table_body %}
+  {% for team in team_list %}
+    <tr>
+      <td class="font-mono text-sm">{{ team.code }}</td>
+      <td>
+        <div class="font-medium">{{ team.name }}</div>
+        {% if team.description %}
+          <div class="text-xs text-base-content/60">{{ team.description|truncatewords:12 }}</div>
+        {% endif %}
+      </td>
+      <td>
+        {% if team.active_members %}
+          <div class="flex flex-wrap items-center gap-1">
+            {% for member in team.active_members %}
+              <span class="badge badge-outline badge-sm">{{ member.name }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <span class="text-xs text-base-content/50">—</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if team.is_active %}
+          <span class="badge badge-success">{% trans "Active" %}</span>
+        {% else %}
+          <span class="badge badge-ghost">{% trans "Inactive" %}</span>
+        {% endif %}
+      </td>
+      <td class="text-right">
+        {% if 'master.manage' in user_permission_codes %}
+          <div class="flex flex-wrap justify-end gap-1">
+            <a href="{% url 'team_update' team.pk %}" class="btn btn-ghost btn-sm">
+              {% trans "Edit" %}
+            </a>
+            <form method="post" action="{% url 'team_toggle_active' team.pk %}" class="inline">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-ghost btn-sm">
+                {% if team.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
+              </button>
+            </form>
+          </div>
+        {% else %}
+          <span class="text-xs text-base-content/50">—</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr>
+      <td colspan="5" class="py-8 text-center text-sm text-base-content/60">
+        {% trans "No teams yet." %}
+      </td>
+    </tr>
+  {% endfor %}
 {% endblock %}

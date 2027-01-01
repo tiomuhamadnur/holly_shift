@@ -1,6 +1,6 @@
 """Reusable master-data list and personnel UI (FR-MD-01, FR-MD-08)."""
 from django.contrib import messages
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -171,10 +171,15 @@ class TeamListView(MasterListMixin):
     search_fields = ("code", "name", "description")
 
     def get_queryset(self):
+        active_members_qs = Personnel.objects.filter(is_active=True).order_by("name", "code")
         return (
             super()
             .get_queryset()
             .annotate(member_count=Count("members", filter=Q(members__is_active=True)))
+            .prefetch_related(
+                Prefetch("members", queryset=active_members_qs, to_attr="active_members")
+            )
+            .order_by("name", "code")
         )
 
 

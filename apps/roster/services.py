@@ -367,6 +367,107 @@ def get_shift_board_data(target_date: date) -> dict:
     }
 
 
+def _calendar_shift_selection(shift_codes: list[str] | None) -> tuple[list[Shift], list[str]]:
+    shifts = list(Shift.objects.filter(is_active=True).order_by("order"))
+    valid_codes = [shift.code for shift in shifts]
+    requested = shift_codes or valid_codes
+    selected = [code for code in valid_codes if code in requested]
+    return shifts, selected or valid_codes
+
+
+def _calendar_personnel(query: str, personnel_type: str, team_id: str):
+    personnel = (
+        Personnel.objects.filter(is_active=True)
+        .select_related("team")
+        .order_by("name", "code")
+    )
+    if query:
+        from django.db.models import Q
+
+        personnel = personnel.filter(
+            Q(name__icontains=query)
+            | Q(code__icontains=query)
+            | Q(team__name__icontains=query)
+        )
+    if personnel_type in {choice for choice, _ in Personnel.Type.choices}:
+        personnel = personnel.filter(type=personnel_type)
+    if team_id:
+        personnel = personnel.filter(team_id=team_id) if team_id.isdigit() else personnel.none()
+    return personnel
+
+
+def _calendar_layout(
+    dates: list[date], shifts: list[Shift], selected: list[str], entries
+) -> tuple[list[dict], list[dict]]:
+    by_day_shift = {(day, code): [] for day in dates for code in selected}
+    for entry in entries:
+        by_day_shift[(entry.date, entry.shift)].append(entry.personnel)
+
+    days = []
+    for day in dates:
+        groups = []
+        for shift in shifts:
+            if shift.code not in selected:
+                continue
+            members = by_day_shift[(day, shift.code)]
+            groups.append({"shift": shift, "members": members, "count": len(members)})
+        days.append(
+            {
+                "date": day,
+                "shift_groups": groups,
+                "total": sum(group["count"] for group in groups),
+            }
+        )
+
+    shift_rows = []
+    for shift in shifts:
+        if shift.code not in selected:
+            continue
+        cells = []
+        for day in dates:
+            members = by_day_shift[(day, shift.code)]
+            cells.append({"date": day, "members": members, "count": len(members)})
+        shift_rows.append({"shift": shift, "cells": cells})
+    return days, shift_rows
+
+
+def get_roster_calendar_data(
+    week_start: date,
+    *,
+    shift_codes: list[str] | None = None,
+    query: str = "",
+    personnel_type: str = "",
+    team_id: str = "",
+) -> dict:
+    """Build read-only weekly calendar grouped by shift per day (Mon-Sun)."""
+    monday = week_start_for(week_start)
+    dates = week_dates(monday)
+    shifts, selected = _calendar_shift_selection(shift_codes)
+    personnel = _calendar_personnel(query, personnel_type, team_id)
+    entries = RosterEntry.objects.filter(
+        date__range=(monday, dates[-1]),
+        shift__in=selected,
+        personnel__in=personnel,
+    ).select_related("personnel", "personnel__team")
+    days, shift_rows = _calendar_layout(dates, shifts, selected, entries)
+
+    return {
+        "week_start": monday,
+        "week_end": dates[-1],
+        "prev_week": monday - timedelta(days=7),
+        "next_week": monday + timedelta(days=7),
+        "days": days,
+        "shift_rows": shift_rows,
+        "shifts": shifts,
+        "selected_shifts": selected,
+        "selected_shift_set": set(selected),
+        "personnel_type": personnel_type,
+        "team_id": team_id,
+        "query": query,
+        "type_choices": Personnel.Type.choices,
+    }
+
+
 @transaction.atomic
 def assign_personnel_to_shift(
     personnel: Personnel,

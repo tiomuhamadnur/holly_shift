@@ -31,6 +31,7 @@ from .services import (
     copy_previous_week,
     get_grid_data,
     get_my_schedule_data,
+    get_roster_calendar_data,
     get_shift_board_data,
     parse_date_param,
     remove_personnel_from_shift,
@@ -79,6 +80,29 @@ class RosterGridView(PermissionRequiredMixin, View):
                 "teams": Team.objects.filter(is_active=True).order_by("name", "code"),
             }
         )
+        return render(request, self.template_name, context)
+
+
+class RosterCalendarView(PermissionRequiredMixin, View):
+    """Read-only weekly calendar grouped by shift per day (Mon-Sun)."""
+
+    permission_required = "roster.view"
+    template_name = "roster/calendar.html"
+
+    def get(self, request):
+        week_date = parse_date_param(request.GET.get("week"))
+        shift_codes = request.GET.getlist("shift")
+        query = request.GET.get("q", "").strip()
+        personnel_type = request.GET.get("type", "").strip()
+        team_id = request.GET.get("team", "").strip()
+        context = get_roster_calendar_data(
+            week_date,
+            shift_codes=shift_codes or None,
+            query=query,
+            personnel_type=personnel_type,
+            team_id=team_id,
+        )
+        context["teams"] = Team.objects.filter(is_active=True).order_by("name", "code")
         return render(request, self.template_name, context)
 
 

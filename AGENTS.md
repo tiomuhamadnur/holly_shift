@@ -60,6 +60,7 @@ Run commands inside containers via `make`; do not install packages on the host.
 - Store datetimes timezone-aware (`timestamptz`, never naive). Django and PostgreSQL use Asia/Jakarta (DEC-23) so consumers read WIB without conversion; never shift stored instants on zone changes. Operational day rules: see domain skill.
 - Handle empty, loading, error states on every screen. Mobile-first, accessible.
 - Use HTMX partials for dynamic updates; Alpine only for tiny local interactions.
+- Always render list/index tables using the standard server-side DataTable (`master/master_list.html` / `data-server-side="true"`) for consistency; only opt out with `data-no-datatable` for specialized non-list grids (e.g. the weekly roster matrix).
 - Make scheduler commands idempotent and log what they did.
 - Put settings in env vars / `SystemSetting`; configurable things (retention, refresh interval, display mode) are never hardcoded.
 - Pin dependency versions; record every new dependency as a decision in `PROGRESS.md`.

@@ -151,7 +151,13 @@
                 <li>
                   <a href="{% url 'roster_grid' %}" class="nav-link {% if url_name == 'roster_grid' %}nav-link-active{% endif %}">
                     <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-days"></use></svg>
-                    <span>{% trans "Weekly Roster" %}</span>
+                    <span>{% trans "Roster Planner" %}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'roster_calendar' %}" class="nav-link {% if url_name == 'roster_calendar' %}nav-link-active{% endif %}">
+                    <svg class="size-4 shrink-0" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#calendar-range"></use></svg>
+                    <span>{% trans "Roster Calendar" %}</span>
                   </a>
                 </li>
                 <li>

@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from apps.accounts.models import Permission, Role, User
 from apps.audit.models import AuditLog
-from apps.master.models import Personnel, Shift
+from apps.master.models import Personnel, Shift, Team
 from apps.roster.models import RosterEntry
 from apps.roster.services import (
     RosterConflictError,
@@ -16,6 +16,7 @@ from apps.roster.services import (
     bulk_fill_roster,
     copy_previous_week,
     get_grid_data,
+    get_roster_calendar_data,
     get_shift_board_data,
     parse_date_param,
     remove_personnel_from_shift,
@@ -43,8 +44,17 @@ def _make_user(username: str, *perm_codes: str) -> User:
     )
 
 
-def _make_personnel(code: str, name: str, *, active: bool = True, ptype: str = "ORGANIK"):
-    return Personnel.objects.create(code=code, name=name, type=ptype, is_active=active)
+def _make_personnel(
+    code: str,
+    name: str,
+    *,
+    active: bool = True,
+    ptype: str = "ORGANIK",
+    team: Team | None = None,
+):
+    return Personnel.objects.create(
+        code=code, name=name, type=ptype, is_active=active, team=team
+    )
 
 
 def _seed_shifts():
@@ -223,6 +233,63 @@ class TestRosterServices:
         assert len(data_tad["rows"]) == 1
         assert data_tad["rows"][0]["personnel"].code == "P051"
 
+    def test_roster_calendar_groups_and_filters(self):
+        _seed_shifts()
+        Shift.objects.create(
+            code="OH",
+            name="Office Hour",
+            start_time=time(8, 0),
+            end_time=time(17, 0),
+            order=4,
+        )
+        team_a = Team.objects.create(code="T-A", name="Team Alpha")
+        team_b = Team.objects.create(code="T-B", name="Team Beta")
+        raka = _make_personnel("P052", "Raka", team=team_a)
+        sari = _make_personnel("P053", "Sari", ptype="TAD", team=team_a)
+        bimo = _make_personnel("P054", "Bimo", team=team_b)
+        inactive = _make_personnel("P055", "Nonaktif", active=False, team=team_a)
+        monday = date(2027, 1, 11)
+        RosterEntry.objects.create(personnel=raka, date=monday, shift="S1")
+        RosterEntry.objects.create(personnel=sari, date=monday, shift="S2")
+        RosterEntry.objects.create(personnel=bimo, date=date(2027, 1, 12), shift="OH")
+        RosterEntry.objects.create(personnel=inactive, date=monday, shift="S1")
+
+        data = get_roster_calendar_data(date(2027, 1, 13))
+        assert data["week_start"] == monday
+        assert data["week_end"] == date(2027, 1, 17)
+        assert data["selected_shifts"] == ["S1", "S2", "S3", "OH"]
+        assert [row["shift"].code for row in data["shift_rows"]] == [
+            "S1",
+            "S2",
+            "S3",
+            "OH",
+        ]
+        assert all(len(row["cells"]) == 7 for row in data["shift_rows"])
+        assert data["shift_rows"][0]["cells"][0]["members"] == [raka]
+        monday_groups = {
+            group["shift"].code: group["members"] for group in data["days"][0]["shift_groups"]
+        }
+        assert monday_groups["S1"] == [raka]
+        assert monday_groups["S2"] == [sari]
+        tuesday_oh = next(
+            group for group in data["days"][1]["shift_groups"] if group["shift"].code == "OH"
+        )
+        assert tuesday_oh["members"] == [bimo]
+
+        only_s1 = get_roster_calendar_data(monday, shift_codes=["S1"])
+        assert only_s1["selected_shifts"] == ["S1"]
+        assert len(only_s1["shift_rows"]) == 1
+        assert all(
+            [group["shift"].code for group in day["shift_groups"]] == ["S1"]
+            for day in only_s1["days"]
+        )
+        by_name = get_roster_calendar_data(monday, query="Raka")
+        assert sum(day["total"] for day in by_name["days"]) == 1
+        by_type = get_roster_calendar_data(monday, personnel_type="TAD")
+        assert sum(day["total"] for day in by_type["days"]) == 1
+        by_team = get_roster_calendar_data(monday, team_id=str(team_b.pk))
+        assert sum(day["total"] for day in by_team["days"]) == 1
+
 
 class TestRosterViews:
     def test_permissions_enforced(self, client):
@@ -234,15 +301,18 @@ class TestRosterViews:
         # Anonymous -> redirect to login
         res = client.get(reverse("roster_grid"))
         assert res.status_code == 302
+        assert client.get(reverse("roster_calendar")).status_code == 302
 
         # Authenticated without roster.view -> 403
         client.force_login(none_user)
         assert client.get(reverse("roster_grid")).status_code == 403
+        assert client.get(reverse("roster_calendar")).status_code == 403
         assert client.get(reverse("roster_shift_view")).status_code == 403
 
         # Viewer can read, cannot mutate
         client.force_login(viewer)
         assert client.get(reverse("roster_grid")).status_code == 200
+        assert client.get(reverse("roster_calendar")).status_code == 200
         assert client.get(reverse("roster_shift_view")).status_code == 200
         for name, data in [
             ("roster_cell_update", {"personnel_id": p1.pk, "date": "2027-01-11", "shift": "S1"}),
@@ -350,3 +420,41 @@ class TestRosterViews:
         )
         assert res_remove.status_code == 302
         assert RosterEntry.objects.get(personnel=p2, date=date(2027, 1, 11)).shift == "OFF"
+
+    def test_roster_calendar_view_is_read_only(self, client):
+        _seed_shifts()
+        Shift.objects.create(
+            code="OH",
+            name="Office Hour",
+            start_time=time(8, 0),
+            end_time=time(17, 0),
+            order=4,
+        )
+        person = _make_personnel("P082", "Rani")
+        viewer = _make_user("viewer_calendar", "roster.view")
+        set_roster_cell(person, date(2027, 1, 11), "S1", viewer)
+        client.force_login(viewer)
+
+        response = client.get(reverse("roster_calendar"), {"week": "2027-01-11"})
+        assert response.status_code == 200
+        html = response.content.decode()
+        assert "Roster Calendar" in html
+        assert "Rani" in html
+        assert "Roster Planner" in html
+        assert '<form method="get"' in html
+        assert reverse("roster_cell_update") not in html
+        assert reverse("roster_shift_assign") not in html
+        assert 'name="shift"' in html
+        assert 'id="roster-calendar-grid"' in html
+        assert "data-calendar-members" in html
+        assert "data-calendar-member" in html
+        assert "No one assigned" not in html
+        for shift_code in ("s1", "s2", "s3", "oh"):
+            assert f"roster-shift-{shift_code}" in html
+
+        hidden_s1 = client.get(
+            reverse("roster_calendar"),
+            {"week": "2027-01-11", "shift": ["S2"]},
+        )
+        assert hidden_s1.status_code == 200
+        assert "Rani" not in hidden_s1.content.decode()

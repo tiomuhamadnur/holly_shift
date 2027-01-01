@@ -12,13 +12,13 @@
 | Terakhir diperbarui | 01 Jan 2027 |
 | Phase aktif | **P6 — Hardening, Deploy, UAT, Go-Live** |
 | Task aktif | P6-T01 (checklist keamanan penuh + `pip-audit` + review `accounts/importer`) |
-| Selesai terakhir | Fitur **Team** (sebelum P6-T01): model `Team` + `Personnel.team` FK (`master/0008`, 1 orang = 1 team utama), CRUD `/master/teams/` + nav + audit, tombol/modal **Assign team** di `/roster/` (snapshot copy atomik, default skip, opsi overwrite, audit + publish dashboard), 5 tes baru (`33/33` team/roster/personnel hijau) |
-| Langkah berikutnya | Mulai P6-T01 (checklist keamanan penuh + `pip-audit` + review `accounts/importer`) |
+| Selesai terakhir | Revisi PO: Team memakai DataTable server-side dan menampilkan nama anggota aktif; dummy roster Januari 2027 (5 team/15 personel, pola 4 masuk–2 libur, 3 atau 6 orang per shift) + command `seed_roster_dummy`; `/roster/` menjadi **Roster Planner** (editor) dan `/roster/calendar/` menjadi **Roster Calendar** read-only dalam matriks 7 kolom hari × maksimal 4 baris shift (nama personel vertikal, sel kosong bila tidak ada personel), header hari gradien serta aksen S1 sky/S2 indigo/S3 amber/OH emerald pada shift dan kartu personel, dengan filter minggu, multi-shift S1/S2/S3/OH, team, tipe, dan pencarian |
+| Langkah berikutnya | Review dan commit perubahan revisi yang masih uncommitted, lalu mulai P6-T01 (checklist keamanan penuh + `pip-audit` + review `accounts/importer`) |
 | Blocker | OI-17 (`make`/gettext tidak ada di host, `pytest-cov` belum ada); OneDrive mendehidrasi `.venv\Lib\site-packages\defusedxml` (solusi sementara: tes via Docker); rebuild image Docker terhalang `docker-credential-desktop` tidak ada di `%PATH%`. OI-18/OI-19 sudah diputuskan PO (DEC-23) |
-| Model AI aktif | opencode/big-pickle |
+| Model AI aktif | opencode-go/kimi-k3.1-pro |
 | Branch | `development` (unpushed; `main` = rilis, tag `phase-0-done` s.d. `phase-4-done`) |
-| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **301 ✅** · DB `SHOW timezone` = Asia/Jakarta ✅ |
-| Kesehatan timeline | Hijau: P0–P5 selesai (tag `phase-0-done` s.d. `phase-5-done`), **301 tes lulus**. Kuning: i18n/gettext tertunda (OI-17) |
+| `make check` terakhir | **make tidak tersedia (OI-17)**; ekuivalen via Docker `web`: ruff ✅ · `manage.py check` ✅ · makemigrations --check ✅ · check_i18n ✅ · pytest **308 ✅** |
+| Kesehatan timeline | Hijau: P0–P5 selesai (tag `phase-0-done` s.d. `phase-5-done`), **308 tes lulus**. Kuning: i18n/gettext tertunda (OI-17) |
 
 ---
 
@@ -252,3 +252,6 @@ Format: `YYYY-MM-DD HH:MM | model | task | hasil | make check | langkah berikutn
 - 2027-01-01 17:34 | Gemini Helium (Medium) | P5-T04 | auto-paging 10 dtk per kolom status di room display (`.rd-page-indicator` `1/N`, re-init saat `rd:updated`/`resize`), 1 tes baru | Docker: ruff ✅ · pytest dashboard 16/16 ✅ | lanjut P5-T05 mode publik/token
 - 2027-01-01 17:38 | Gemini Helium (Medium) | P5-T05..T09 | `core/0003` (`display_access_mode`, `display_token`, `display_frame_ancestors`), `/display/` & `/api/public/summary/` + token rotate/revoke + CSP `frame-ancestors`, fix filter `all_shifts` supervisor, drill-down `job_detail`, bounded 8 query (no N+1) + uji 50 req `<300ms`, fix `tests/test_settings.py`; tag `phase-5-done`; **Phase 5 selesai (9/9)** | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest **301 ✅** | mulai P6-T01 checklist keamanan + `pip-audit`
 - 2027-01-01 17:47 | Gemini Helium (Medium) | Team (pra-P6) | model `Team` + `Personnel.team` FK (`master/0008`, 1 orang = 1 team utama), CRUD `/master/teams/` + nav + audit, `assign_team_to_shift` (snapshot copy, skip/overwrite, audit + publish dashboard), modal Assign Team di `/roster/`, 5 tes baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest team/roster/personnel **33/33 ✅** | lanjut P6-T01 checklist keamanan + `pip-audit`
+- 2027-01-01 19:14 | opencode-go/kimi-k3.1-pro | Revisi Team, dummy roster, dan Roster Calendar | Team memakai DataTable + nama anggota aktif; dummy roster Jan 2027 + `seed_roster_dummy`; `/roster/` = Planner (editor), `/roster/calendar/` = Calendar read-only dengan filter minggu/multi-shift/team/tipe/nama; 2 tes kalender baru | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest **308 ✅** | review/commit revisi, lalu P6-T01
+- 2027-01-01 19:29 | opencode-go/kimi-k3.1-pro | Revisi layout Roster Calendar | matriks 7 kolom hari × maksimal 4 baris shift; sel shift selalu tersedia, personel tampil vertikal, sel tanpa personel dibiarkan kosong; CSS Tailwind dibangun ulang | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest **308 ✅** | review/commit revisi, lalu P6-T01
+- 2027-01-01 19:37 | opencode-go/kimi-k3.1-pro | Pewarnaan Roster Calendar | header hari gradien primary/secondary; aksen shift dan kartu personel S1 sky, S2 indigo, S3 amber, OH emerald; tetap vertikal dan sel kosong tanpa personel; CSS Tailwind dibangun ulang | Docker: ruff ✅ · check ✅ · mig ✅ · i18n ✅ · pytest **308 ✅** | review/commit revisi, lalu P6-T01

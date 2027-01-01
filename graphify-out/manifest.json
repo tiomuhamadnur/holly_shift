@@ -1,8 +1,8 @@
 {
   ".opencode/opencode.json": {
-    "mtime": 1798758736.8300657,
-    "seen": 1798799169.2791693,
-    "ast_hash": "99914b932bd37a50b983c5e7c90ae93b",
+    "mtime": 1798801933.8782582,
+    "seen": 1798805699.8199792,
+    "ast_hash": "129c5ac56af577423b04c0aecf36a633",
     "semantic_hash": ""
   },
   "apps/__init__.py": {
@@ -384,9 +384,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "apps/master/models.py": {
-    "mtime": 1798667053.654387,
-    "seen": 1798667108.5025165,
-    "ast_hash": "73f84a64b7bf4b1fe0bb71f076a6f78e",
+    "mtime": 1798800297.43267,
+    "seen": 1798800445.13982,
+    "ast_hash": "ade14e4ae3ce97e58d3abab71b9ed328",
     "semantic_hash": ""
   },
   "apps/roster/__init__.py": {
@@ -660,15 +660,15 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1798755249.0179935,
-    "seen": 1798755561.9284635,
-    "ast_hash": "18d2cd4f79cceaaf04fd80a62f83b371",
+    "mtime": 1798801762.85147,
+    "seen": 1798805699.8209786,
+    "ast_hash": "12ef7df3ac0fa0105219709643aec219",
     "semantic_hash": ""
   },
   "PROGRESS.md": {
-    "mtime": 1798799888.4543793,
-    "seen": 1798799897.4340265,
-    "ast_hash": "26978a9ef7e2403da9ff7f86a6363d06",
+    "mtime": 1798807140.1338718,
+    "seen": 1798807150.7625494,
+    "ast_hash": "5fd48998a5e4a428f5679a38ff4c8172",
     "semantic_hash": ""
   },
   "docker-compose.dev.yml": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "templates/base.html": {
-    "mtime": 1798756188.1451192,
-    "seen": 1798799169.2791693,
-    "ast_hash": "d5138b70ecd0660a0a5cf100a391de3a",
+    "mtime": 1798805016.3357615,
+    "seen": 1798805699.8209786,
+    "ast_hash": "eba3694db714152389ce264804dc678a",
     "semantic_hash": ""
   },
   "templates/core/home.html": {
@@ -822,21 +822,21 @@
     "semantic_hash": ""
   },
   "apps/master/services.py": {
-    "mtime": 1798667053.915425,
-    "seen": 1798667108.5025165,
-    "ast_hash": "4800793a26412d3bc45966c1423e6011",
+    "mtime": 1798800396.453845,
+    "seen": 1798800445.13982,
+    "ast_hash": "e78f4edff1fa1a650d17b167964cb9af",
     "semantic_hash": ""
   },
   "apps/master/urls.py": {
-    "mtime": 1798667054.6620998,
-    "seen": 1798667108.5025165,
-    "ast_hash": "3abbd007b8b69694a0162588af5f1532",
+    "mtime": 1798800307.4171607,
+    "seen": 1798800445.13982,
+    "ast_hash": "6eba502e4440e517db1325c82d5a5cff",
     "semantic_hash": ""
   },
   "apps/master/views.py": {
-    "mtime": 1798756069.909004,
-    "seen": 1798799169.2791693,
-    "ast_hash": "50f4cf9ef834c49f1dc8c03a283cd6dc",
+    "mtime": 1798805554.1626227,
+    "seen": 1798805699.8199792,
+    "ast_hash": "b81499e45d118b368c9793b8dbd89679",
     "semantic_hash": ""
   },
   "tests/test_master_personnel.py": {
@@ -858,9 +858,9 @@
     "semantic_hash": ""
   },
   "apps/master/forms.py": {
-    "mtime": 1798667124.1729023,
-    "seen": 1798667136.8847957,
-    "ast_hash": "73950ea852e027c53a05a1f6bc5046b5",
+    "mtime": 1798801336.710945,
+    "seen": 1798801364.942313,
+    "ast_hash": "9d6908096abc271731b2554c5aa09660",
     "semantic_hash": ""
   },
   "templates/master/personnel_form.html": {
@@ -882,9 +882,9 @@
     "semantic_hash": ""
   },
   "apps/master/management/commands/seed_shifts.py": {
-    "mtime": 1794278810.1087995,
-    "seen": 1798666726.5924277,
-    "ast_hash": "ad1a8421bbd22087163cc709b3e453a7",
+    "mtime": 1798801074.1092975,
+    "seen": 1798801144.1314244,
+    "ast_hash": "eca57a49aea8fdbc5b84f4f12501a86d",
     "semantic_hash": ""
   },
   "apps/master/migrations/0002_shift.py": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "tests/test_master_shifts.py": {
-    "mtime": 1794278837.3357363,
-    "seen": 1798666726.5924277,
-    "ast_hash": "fba714d901d609a3dfc5a204ad4d4333",
+    "mtime": 1798801114.7062478,
+    "seen": 1798801144.1314244,
+    "ast_hash": "ee9b50e127d9626ffbfb9a6402b87801",
     "semantic_hash": ""
   },
   "templates/master/shift_form.html": {
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "apps/roster/excel.py": {
-    "mtime": 1798670801.7183888,
-    "seen": 1798670953.1221488,
-    "ast_hash": "886344dcab6cdc74b3851644812041fa",
+    "mtime": 1798801074.495165,
+    "seen": 1798801144.1314244,
+    "ast_hash": "a9f04fb8dd88149449aba8d4a30c7d72",
     "semantic_hash": ""
   },
   "apps/roster/forms.py": {
@@ -1164,27 +1164,27 @@
     "semantic_hash": ""
   },
   "apps/roster/models.py": {
-    "mtime": 1798670594.049042,
-    "seen": 1798670953.1221488,
-    "ast_hash": "8febf4940a552cd4f4b58614c3f8944e",
+    "mtime": 1798801074.2345896,
+    "seen": 1798801144.1314244,
+    "ast_hash": "973a94be6d03faf257c377fe990fcf41",
     "semantic_hash": ""
   },
   "apps/roster/services.py": {
-    "mtime": 1798670801.905067,
-    "seen": 1798670953.1221488,
-    "ast_hash": "77b18b7b4707d2d1fd6b90538d56f7f2",
+    "mtime": 1798806484.7548847,
+    "seen": 1798806627.949548,
+    "ast_hash": "deae03791e9c3bdf0b8c68d48b65a149",
     "semantic_hash": ""
   },
   "apps/roster/urls.py": {
-    "mtime": 1798670821.5482595,
-    "seen": 1798670953.1221488,
-    "ast_hash": "ad49f6961ea2807f78f75231ef9db702",
+    "mtime": 1798805005.3459103,
+    "seen": 1798805699.8199792,
+    "ast_hash": "1f5d9454c59f6e4a6ea0b77536b481a9",
     "semantic_hash": ""
   },
   "apps/roster/views.py": {
-    "mtime": 1798670821.3041196,
-    "seen": 1798670953.1221488,
-    "ast_hash": "355ec9394d47c19e15c8fb06db3b1ba3",
+    "mtime": 1798804940.6835263,
+    "seen": 1798805699.8199792,
+    "ast_hash": "d6fbb7ecaf84bf8a24feeb8f61a8eb49",
     "semantic_hash": ""
   },
   "static/js/roster.js": {
@@ -1194,15 +1194,15 @@
     "semantic_hash": ""
   },
   "tests/test_roster.py": {
-    "mtime": 1798670713.8511958,
-    "seen": 1798670953.1221488,
-    "ast_hash": "6072ba84a7fe109a2f256b9c36ef14cc",
+    "mtime": 1798807054.4251597,
+    "seen": 1798807150.7625494,
+    "ast_hash": "e0e744648d51c13067389274becc723c",
     "semantic_hash": ""
   },
   "tests/test_roster_excel.py": {
-    "mtime": 1798670879.1545403,
-    "seen": 1798670953.1221488,
-    "ast_hash": "df5f02f7ca95d4abff40dc080bd8d775",
+    "mtime": 1798801115.074809,
+    "seen": 1798801144.1314244,
+    "ast_hash": "38ba126385483137da07751b705434b7",
     "semantic_hash": ""
   },
   "tests/test_roster_my_schedule.py": {
@@ -1212,9 +1212,9 @@
     "semantic_hash": ""
   },
   "templates/roster/grid.html": {
-    "mtime": 1798756193.0670745,
-    "seen": 1798799169.2791693,
-    "ast_hash": "616ee16ed8e8e152adfbc10e66d620c2",
+    "mtime": 1798805443.0055115,
+    "seen": 1798805699.8209786,
+    "ast_hash": "21d9433f106a85e31983deb58c3570d3",
     "semantic_hash": ""
   },
   "templates/roster/import.html": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "templates/roster/shift_view.html": {
-    "mtime": 1798670666.6270638,
-    "seen": 1798670953.1221488,
-    "ast_hash": "89dfc542c3f425b8ddd110658f4d1032",
+    "mtime": 1798805447.734293,
+    "seen": 1798805699.8209786,
+    "ast_hash": "ac0e492cb546fd4f62b55af1739ec08f",
     "semantic_hash": ""
   },
   "apps/jobs/forms.py": {
@@ -1422,9 +1422,9 @@
     "semantic_hash": ""
   },
   "static/js/ui.js": {
-    "mtime": 1798756768.2591825,
-    "seen": 1798799169.2791693,
-    "ast_hash": "509c0c780ed25f9ea269508b749811a8",
+    "mtime": 1798801336.4652467,
+    "seen": 1798801364.942313,
+    "ast_hash": "197203a9626ed470344422466243f1f1",
     "semantic_hash": ""
   },
   "tests/test_ui_revision.py": {
@@ -1503,6 +1503,60 @@
     "mtime": 1798799733.4724188,
     "seen": 1798799897.4333153,
     "ast_hash": "7194bf1cc157d26553306ec1f1ac6cdc",
+    "semantic_hash": ""
+  },
+  "apps/master/migrations/0008_team_personnel_team.py": {
+    "mtime": 1798800356.5322797,
+    "seen": 1798800445.13982,
+    "ast_hash": "94d01a522648601dde093a0cbfdb7fc7",
+    "semantic_hash": ""
+  },
+  "tests/test_team.py": {
+    "mtime": 1798801762.9951777,
+    "seen": 1798805699.8199792,
+    "ast_hash": "5a811058755878738487bc177c4a928a",
+    "semantic_hash": ""
+  },
+  "templates/master/team_form.html": {
+    "mtime": 1798800322.6730447,
+    "seen": 1798800445.13982,
+    "ast_hash": "16b7fd7426d0a0fe941106d6067bd10b",
+    "semantic_hash": ""
+  },
+  "templates/master/team_list.html": {
+    "mtime": 1798801762.7248251,
+    "seen": 1798805699.8209786,
+    "ast_hash": "86b680666832fad13cbbd34bde272af3",
+    "semantic_hash": ""
+  },
+  "apps/roster/migrations/0002_alter_rosterentry_shift.py": {
+    "mtime": 1798801081.7251117,
+    "seen": 1798801144.1314244,
+    "ast_hash": "6ded7f7f2caeb9ba0fb9d2eb34e645d8",
+    "semantic_hash": ""
+  },
+  "apps/roster/management/__init__.py": {
+    "mtime": 1798803929.4967146,
+    "seen": 1798805699.8199792,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "apps/roster/management/commands/__init__.py": {
+    "mtime": 1798803929.497789,
+    "seen": 1798805699.8199792,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "apps/roster/management/commands/seed_roster_dummy.py": {
+    "mtime": 1798805470.3610845,
+    "seen": 1798805699.8199792,
+    "ast_hash": "3cd17a2630e6b86992fc5d62740396a9",
+    "semantic_hash": ""
+  },
+  "templates/roster/calendar.html": {
+    "mtime": 1798807037.2094562,
+    "seen": 1798807150.7625494,
+    "ast_hash": "f5066e332a269b445158c04c0c44b5b9",
     "semantic_hash": ""
   },
   ".opencode/package-lock.json": {
