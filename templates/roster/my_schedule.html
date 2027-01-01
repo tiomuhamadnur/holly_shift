@@ -4,22 +4,43 @@
 {% block title %}{% trans "My Schedule" %} · {% trans "Holly Shift" %}{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-3xl space-y-4">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+<div class="space-y-4">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
     <div>
       <h1 class="text-2xl font-semibold tracking-tight">{% trans "My Schedule" %}</h1>
+      <p class="text-sm text-base-content/70">{% trans "Personal shift roster and assigned jobs." %}</p>
       <p class="font-mono text-sm text-base-content/70">
-        {{ week_start|date:"d M Y" }} &ndash; {{ week_end|date:"d M Y" }}
+        {% if mode == "month" %}
+          {{ month_date|date:"F Y" }}
+        {% elif mode == "day" %}
+          {{ target_date|date:"l, d M Y" }}
+        {% else %}
+          {{ week_start|date:"d M Y" }} &ndash; {{ week_end|date:"d M Y" }}
+        {% endif %}
       </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <a href="{% url 'roster_my_schedule' %}?week={{ prev_week|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Previous week' %}">
+      <div class="join">
+        <a href="{% url 'roster_my_schedule' %}?mode=month&amp;date={{ target_date|date:'Y-m-d' }}" class="btn btn-sm join-item min-h-11 {% if mode == 'month' %}btn-primary{% else %}btn-outline{% endif %}">
+          {% trans "Monthly" %}
+        </a>
+        <a href="{% url 'roster_my_schedule' %}?mode=week&amp;date={{ target_date|date:'Y-m-d' }}" class="btn btn-sm join-item min-h-11 {% if mode == 'week' %}btn-primary{% else %}btn-outline{% endif %}">
+          {% trans "Weekly" %}
+        </a>
+        <a href="{% url 'roster_my_schedule' %}?mode=day&amp;date={{ target_date|date:'Y-m-d' }}" class="btn btn-sm join-item min-h-11 {% if mode == 'day' %}btn-primary{% else %}btn-outline{% endif %}">
+          {% trans "Daily" %}
+        </a>
+      </div>
+
+      <a href="{% url 'roster_my_schedule' %}?mode={{ mode }}&amp;date={{ prev_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Previous period' %}">
         <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-left"></use></svg>
         <span class="hidden sm:inline">{% trans "Prev" %}</span>
       </a>
-      <a href="{% url 'roster_my_schedule' %}" class="btn btn-outline btn-sm min-h-11">{% trans "This week" %}</a>
-      <a href="{% url 'roster_my_schedule' %}?week={{ next_week|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Next week' %}">
+      <a href="{% url 'roster_my_schedule' %}?mode={{ mode }}&amp;date={{ today|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11">
+        {% trans "Today" %}
+      </a>
+      <a href="{% url 'roster_my_schedule' %}?mode={{ mode }}&amp;date={{ next_date|date:'Y-m-d' }}" class="btn btn-outline btn-sm min-h-11 gap-1" aria-label="{% trans 'Next period' %}">
         <span class="hidden sm:inline">{% trans "Next" %}</span>
         <svg class="size-4" aria-hidden="true"><use href="{% static 'icons/lucide.svg' %}#arrow-right"></use></svg>
       </a>
@@ -27,48 +48,215 @@
   </div>
 
   {% if personnel %}
-    <div class="card border border-base-300 bg-base-100 shadow-sm">
-      <div class="card-body p-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="font-semibold">{{ personnel.name }}</div>
-            <div class="font-mono text-xs text-base-content/60">{{ personnel.code }} &middot; {{ personnel.get_type_display }}</div>
+    <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="text-base font-semibold">{{ personnel.name }}</div>
+          <div class="font-mono text-xs text-base-content/60">
+            {{ personnel.code }} &middot; {{ personnel.get_type_display }}{% if personnel.team %} &middot; {{ personnel.team.name }}{% endif %}{% if personnel.position %} &middot; {{ personnel.position }}{% endif %}
           </div>
-          {% if personnel.position %}
-            <span class="badge badge-outline">{{ personnel.position }}</span>
-          {% endif %}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <span class="badge badge-outline gap-1.5 font-mono text-xs">
+            <span class="font-semibold">{{ summary.working_days }}</span> {% trans "working" %}
+          </span>
+          <span class="badge badge-ghost gap-1.5 font-mono text-xs">
+            <span class="font-semibold">{{ summary.off_days }}</span> {% trans "OFF" %}
+          </span>
+          <span class="badge badge-primary badge-outline gap-1.5 font-mono text-xs">
+            <span class="font-semibold">{{ summary.total_jobs }}</span> {% trans "jobs" %}
+          </span>
         </div>
       </div>
     </div>
 
-    <div class="space-y-2">
-      {% for day in days %}
-        <div class="card border {% if day.is_today %}border-primary bg-primary/5{% else %}border-base-300 bg-base-100{% endif %} shadow-sm">
-          <div class="card-body flex-row items-center justify-between p-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-semibold">{{ day.date|date:"l" }}</span>
+    {% if mode == "month" %}
+      <div class="overflow-x-auto rounded-2xl border border-primary/20 bg-base-100 shadow-lg shadow-primary/5">
+        <div id="my-schedule-month-grid" class="grid min-w-[980px] grid-cols-7">
+          {% for dow in month_weeks.0 %}
+            <header class="border-b border-r border-primary/20 bg-linear-to-br from-primary/20 via-secondary/10 to-base-100 px-3 py-2.5">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-primary">{{ dow.date|date:"l" }}</h2>
+            </header>
+          {% endfor %}
+
+          {% for week in month_weeks %}
+            {% for day in week %}
+              <section class="flex min-h-32 flex-col gap-1.5 border-b border-r border-base-300 p-2 {% if day.is_today %}bg-primary/10 ring-1 ring-inset ring-primary/40{% elif day.in_month %}bg-base-100{% else %}bg-base-200/40 opacity-60{% endif %}">
+                <div class="flex items-center justify-between gap-1">
+                  <a href="{% url 'roster_my_schedule' %}?mode=day&amp;date={{ day.date|date:'Y-m-d' }}" class="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 font-mono text-sm font-semibold hover:bg-base-200">
+                    <span>{{ day.date|date:"d" }}</span>
+                    {% if not day.in_month %}
+                      <span class="text-[10px] font-normal text-base-content/60">{{ day.date|date:"M" }}</span>
+                    {% endif %}
+                  </a>
+                  {% if day.is_today %}
+                    <span class="badge badge-primary badge-xs">{% trans "Today" %}</span>
+                  {% endif %}
+                </div>
+
+                <div class="rounded-lg border px-2 py-1 roster-shift-{{ day.shift|lower }}">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-mono text-[11px] font-bold tracking-wide">{{ day.shift }}</span>
+                    {% if day.shift_meta %}
+                      <span class="font-mono text-[10px] opacity-80">{{ day.shift_meta.start_time|time:"H:i" }}&ndash;{{ day.shift_meta.end_time|time:"H:i" }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+
+                {% if day.jobs %}
+                  <ul class="space-y-1">
+                    {% for job in day.jobs %}
+                      <li>
+                        <a href="{% url 'job_detail' job.pk %}" class="block rounded-lg border border-base-300 bg-base-200/40 px-2 py-1 text-[11px] transition hover:border-primary/50 hover:bg-base-200" title="{{ job.number }} · {{ job.title }} ({{ job.get_status_display }})">
+                          <div class="truncate font-medium">{{ job.title }}</div>
+                          <div class="flex items-center justify-between gap-1 font-mono text-[10px] text-base-content/60">
+                            <span>{{ job.shift.code }}</span>
+                            <span>{{ job.get_status_display }}</span>
+                          </div>
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </section>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+
+    {% elif mode == "week" %}
+      <div class="overflow-x-auto rounded-2xl border border-primary/20 bg-base-100 shadow-lg shadow-primary/5">
+        <div id="my-schedule-week-grid" class="grid min-w-[1050px] grid-cols-7">
+          {% for day in days %}
+            <header class="border-b border-r border-primary/20 bg-linear-to-br from-primary/20 via-secondary/10 to-base-100 px-3 py-3 {% if day.is_today %}ring-1 ring-inset ring-primary/50{% endif %}">
+              <div class="flex items-center justify-between gap-1">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-primary">{{ day.date|date:"l" }}</h2>
                 {% if day.is_today %}
                   <span class="badge badge-primary badge-xs">{% trans "Today" %}</span>
                 {% endif %}
               </div>
-              <div class="font-mono text-xs text-base-content/60">{{ day.date|date:"d M Y" }}</div>
-            </div>
+              <a href="{% url 'roster_my_schedule' %}?mode=day&amp;date={{ day.date|date:'Y-m-d' }}" class="mt-0.5 inline-block font-mono text-lg font-semibold tracking-tight hover:text-primary">
+                {{ day.date|date:"d M" }}
+              </a>
+              <div class="mt-1 inline-flex rounded-full bg-base-100/70 px-2 py-0.5 font-mono text-[10px] font-medium text-base-content/70 shadow-sm">
+                {{ day.jobs|length }} {% trans "jobs" %}
+              </div>
+            </header>
+          {% endfor %}
 
-            <div class="text-right">
-              <span class="badge badge-lg font-mono text-sm font-semibold {% if day.shift == 'OFF' %}badge-ghost{% else %}badge-primary{% endif %}">
-                {{ day.shift }}
-              </span>
-              {% if day.shift_meta %}
-                <div class="mt-1 font-mono text-xs text-base-content/70">
-                  {{ day.shift_meta.start_time|time:"H:i" }}&ndash;{{ day.shift_meta.end_time|time:"H:i" }}
+          {% for day in days %}
+            <section class="flex min-h-56 flex-col gap-2 border-b border-r border-base-300 bg-base-200/20 p-2 {% if day.is_today %}bg-primary/5{% endif %}">
+              <div class="rounded-lg border px-2 py-1.5 roster-shift-{{ day.shift|lower }}">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono text-xs font-bold tracking-wide">{{ day.shift }}</span>
+                  {% if day.shift_meta %}
+                    <span class="font-mono text-[10px] opacity-80">{{ day.shift_meta.start_time|time:"H:i" }}&ndash;{{ day.shift_meta.end_time|time:"H:i" }}</span>
+                  {% endif %}
+                </div>
+                {% if day.shift_meta %}
+                  <div class="text-[11px] opacity-75">{{ day.shift_meta.name }}</div>
+                {% endif %}
+              </div>
+
+              {% if day.jobs %}
+                <ul class="space-y-1.5">
+                  {% for job in day.jobs %}
+                    <li>
+                      <a href="{% url 'job_detail' job.pk %}" class="block rounded-lg border border-base-300 bg-base-100 p-2 text-xs shadow-sm transition hover:border-primary/50 hover:shadow">
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="font-mono text-[10px] text-base-content/60">{{ job.number }}</span>
+                          <span class="badge badge-ghost badge-xs">{{ job.get_status_display }}</span>
+                        </div>
+                        <div class="mt-1 font-medium leading-snug">{{ job.title }}</div>
+                        {% if job.equipment or job.functional_location %}
+                          <div class="mt-1 truncate text-[10px] text-base-content/60">
+                            {% if job.equipment %}{{ job.equipment.name }}{% endif %}{% if job.equipment and job.functional_location %} &middot; {% endif %}{% if job.functional_location %}{{ job.functional_location.name }}{% endif %}
+                          </div>
+                        {% endif %}
+                      </a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="py-4 text-center text-xs text-base-content/45">{% trans "No jobs assigned." %}</p>
+              {% endif %}
+            </section>
+          {% endfor %}
+        </div>
+      </div>
+
+    {% elif selected_day %}
+      <div class="space-y-4">
+        <div class="rounded-2xl border border-primary/20 bg-base-100 p-5 shadow-sm">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg font-semibold">{{ selected_day.date|date:"l, d M Y" }}</h2>
+                {% if selected_day.is_today %}
+                  <span class="badge badge-primary badge-xs">{% trans "Today" %}</span>
+                {% endif %}
+              </div>
+              <p class="mt-0.5 text-sm text-base-content/65">
+                {% if selected_day.shift == "OFF" %}
+                  {% trans "Day off — no scheduled shift." %}
+                {% else %}
+                  {{ selected_day.shift_meta.name|default:selected_day.shift }}
+                {% endif %}
+              </p>
+            </div>
+            <div class="rounded-xl border px-4 py-2 text-right roster-shift-{{ selected_day.shift|lower }}">
+              <div class="font-mono text-lg font-bold tracking-wide">{{ selected_day.shift }}</div>
+              {% if selected_day.shift_meta %}
+                <div class="font-mono text-xs opacity-80">
+                  {{ selected_day.shift_meta.start_time|time:"H:i" }}&ndash;{{ selected_day.shift_meta.end_time|time:"H:i" }}
                 </div>
               {% endif %}
             </div>
           </div>
         </div>
-      {% endfor %}
-    </div>
+
+        <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-sm">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-sm font-semibold uppercase tracking-wide text-base-content/75">
+              {% trans "Assigned Jobs" %}
+            </h3>
+            <span class="badge badge-ghost font-mono text-xs">{{ selected_day.jobs|length }}</span>
+          </div>
+
+          {% if selected_day.jobs %}
+            <div class="space-y-2">
+              {% for job in selected_day.jobs %}
+                <a href="{% url 'job_detail' job.pk %}" class="block rounded-xl border border-base-300 bg-base-200/30 p-4 transition hover:border-primary/50 hover:bg-base-200/60">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-xs font-semibold text-primary">{{ job.number }}</span>
+                      <span class="rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold roster-shift-{{ job.shift.code|lower }}">{{ job.shift.code }}</span>
+                    </div>
+                    <span class="badge badge-outline badge-sm">{{ job.get_status_display }}</span>
+                  </div>
+                  <div class="mt-1.5 text-base font-semibold">{{ job.title }}</div>
+                  {% if job.description %}
+                    <p class="mt-1 text-sm text-base-content/70">{{ job.description|truncatechars:140 }}</p>
+                  {% endif %}
+                  {% if job.equipment or job.functional_location %}
+                    <div class="mt-2 flex flex-wrap gap-3 text-xs text-base-content/60">
+                      {% if job.equipment %}<span>{{ job.equipment.name }}</span>{% endif %}
+                      {% if job.functional_location %}<span>{{ job.functional_location.name }}</span>{% endif %}
+                    </div>
+                  {% endif %}
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="py-8 text-center text-sm text-base-content/55">{% trans "No jobs assigned for this day." %}</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <p class="text-xs text-base-content/55">
+      {% trans "Read-only personal view combining your shift roster and assigned jobs." %}
+    </p>
   {% else %}
     <div class="card border border-dashed border-base-300 bg-base-100">
       <div class="card-body items-center py-12 text-center">

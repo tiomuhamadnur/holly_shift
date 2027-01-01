@@ -5,12 +5,13 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.audit.services import record
 from apps.core.images import compress_image
-from apps.master.models import JobTemplate, Material, Personnel, Shift, Tool
+from apps.master.models import JobTemplate, Material, Personnel, Shift, Team, Tool
 from apps.roster.models import RosterEntry
 from apps.roster.services import week_dates, week_start_for
 
@@ -107,6 +108,30 @@ def find_off_roster_personnel(
         ).values_list("personnel_id", flat=True)
     )
     return [person for person in personnel_list if person.pk not in scheduled_ids]
+
+
+def get_on_roster_personnel(work_date: date, shift: Shift) -> list[Personnel]:
+    """Return active personnel rostered on ``(work_date, shift)`` ordered by name."""
+    entries = (
+        RosterEntry.objects.filter(
+            date=work_date,
+            shift=shift.code,
+            personnel__is_active=True,
+        )
+        .select_related("personnel", "personnel__team")
+        .order_by("personnel__name", "personnel__code")
+    )
+    return [entry.personnel for entry in entries]
+
+
+def get_active_teams_with_counts() -> list[Team]:
+    """Return active teams annotated with their active member count."""
+    return list(
+        Team.objects.filter(is_active=True)
+        .annotate(member_count=Count("members", filter=Q(members__is_active=True)))
+        .filter(member_count__gt=0)
+        .order_by("name", "code")
+    )
 
 
 def _copy_template_checklists(job: Job, template: JobTemplate) -> None:

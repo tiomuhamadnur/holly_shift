@@ -42,11 +42,21 @@ class JobForm(forms.Form):
         queryset=Shift.objects.filter(is_active=True).order_by("order"),
     )
     assignees = forms.ModelMultipleChoiceField(
-        queryset=Personnel.objects.filter(is_active=True).order_by("name", "code"),
+        queryset=Personnel.objects.select_related("team")
+        .filter(is_active=True)
+        .order_by("name", "code"),
         widget=forms.CheckboxSelectMultiple,
+        required=False,
         error_messages={"required": _("Assign at least one personnel.")},
     )
+    use_roster = forms.BooleanField(required=False)
     version = forms.IntegerField(widget=forms.HiddenInput, required=False)
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("use_roster") and not cleaned.get("assignees"):
+            self.add_error("assignees", _("Assign at least one personnel."))
+        return cleaned
 
 
 class JobStatusForm(forms.Form):

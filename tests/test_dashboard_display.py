@@ -114,6 +114,75 @@ def test_room_display_shows_both_shifts_during_overlap(client, monkeypatch):
     html = resp.content.decode()
     assert "S1" in html and "S2" in html
     assert "Andi" in html and "Citra" in html
+    assert 'data-shift-card="S1"' in html
+    assert 'data-shift-card="S2"' in html
+    assert html.count('data-shift-active="true"') == 2
+
+
+def test_room_display_shows_all_shifts_and_highlights_only_active_shift(client, monkeypatch):
+    user = _user(with_monitor=True)
+    client.force_login(user)
+    s1 = _shift("S1", 1, time(6, 0), time(15, 0))
+    s2 = _shift("S2", 2, time(14, 0), time(23, 0))
+    s3 = _shift("S3", 3, time(22, 0), time(7, 0), spans=True)
+    day = date(2027, 2, 1)
+
+    p1 = Personnel.objects.create(code="P1", name="Andi Pagi", is_active=True)
+    p2 = Personnel.objects.create(code="P2", name="Budi Sore", is_active=True)
+    p3 = Personnel.objects.create(code="P3", name="Citra Malam", is_active=True)
+    RosterEntry.objects.create(personnel=p1, date=day, shift=RosterEntry.ShiftCode.S1)
+    RosterEntry.objects.create(personnel=p2, date=day, shift=RosterEntry.ShiftCode.S2)
+    RosterEntry.objects.create(personnel=p3, date=day, shift=RosterEntry.ShiftCode.S3)
+
+    Job.objects.create(number="J-S1", title="Morning Task", work_date=day, shift=s1)
+    Job.objects.create(number="J-S2", title="Afternoon Task", work_date=day, shift=s2)
+    Job.objects.create(number="J-S3", title="Night Task", work_date=day, shift=s3)
+
+    _freeze_display_now(monkeypatch, datetime(2027, 2, 1, 9, 0, tzinfo=JKT))
+
+    resp = client.get(reverse("dashboard_display"))
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    # All shifts' rosters and jobs appear
+    assert "Andi Pagi" in html and "Budi Sore" in html and "Citra Malam" in html
+    assert "Morning Task" in html and "Afternoon Task" in html and "Night Task" in html
+    # Only S1 is active at 09:00; S2 and S3 are inactive/standby
+    assert 'data-shift-card="S1"' in html
+    assert 'data-shift-card="S2"' in html
+    assert 'data-shift-card="S3"' in html
+    assert html.count('data-shift-active="true"') == 1
+    assert html.count('data-shift-active="false"') == 2
+    assert "ACTIVE NOW" in html
+    assert "STANDBY" in html
+    assert "rd-accent-s1" in html and "rd-accent-s2" in html and "rd-accent-s3" in html
+    assert 'data-active-count="1"' in html
+    # Top KPI strip is hidden on room display
+    assert "Material &amp; tools" not in html
+    assert "Needs action" not in html
+
+
+def test_room_display_handles_three_active_shifts_and_silent_refresh(client, monkeypatch):
+    user = _user(with_monitor=True)
+    client.force_login(user)
+    _shift("S1", 1, time(6, 0), time(15, 0))
+    _shift("S2", 2, time(14, 0), time(23, 0))
+    _shift("S3", 3, time(22, 0), time(7, 0), spans=True)
+    _shift("OH", 4, time(8, 0), time(17, 0))
+
+    # At 14:30 S1, S2, and OH are all active; only S3 is standby.
+    _freeze_display_now(monkeypatch, datetime(2027, 2, 1, 14, 30, tzinfo=JKT))
+
+    resp = client.get(reverse("dashboard_display"))
+    assert resp.status_code == 200
+    html = resp.content.decode()
+    assert 'data-active-count="3"' in html
+    assert 'data-total-count="4"' in html
+    assert html.count('data-shift-active="true"') == 3
+    assert html.count('data-shift-active="false"') == 1
+    assert "patchDashboardHtml" in html
+    assert "buildRosterPages" in html
+    assert "savedJobPages" in html
+    assert "savedRosterPages" in html
 
 
 def test_room_display_omits_private_reason_details(client, monkeypatch):

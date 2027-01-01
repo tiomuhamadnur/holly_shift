@@ -3,8 +3,9 @@ import base64
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import ListView
@@ -13,7 +14,7 @@ from apps.accounts.permissions import PermissionRequiredMixin
 from apps.audit.services import record
 from apps.core.datatables import ServerSideDataTableMixin
 from apps.master.models import Equipment, FunctionalLocation, JobTemplate, Personnel, Shift
-from apps.roster.services import parse_date_param, today_jakarta
+from apps.roster.services import parse_date_param, today_jakarta, week_start_for
 
 from .carry_over import (
     compute_completion_percent,
@@ -31,6 +32,8 @@ from .services import (
     add_job_tool,
     compute_readiness_percent,
     create_job,
+    get_active_teams_with_counts,
+    get_on_roster_personnel,
     get_planning_data,
     required_permission_for_transition,
     toggle_material_ready,
@@ -68,6 +71,103 @@ class JobPlanningView(PermissionRequiredMixin, View):
         return render(request, self.template_name, context)
 
 
+def _roster_grid_url(work_date) -> str:
+    return f"{reverse('roster_grid')}?week={week_start_for(work_date).isoformat()}"
+
+
+def _form_selected_date_and_shift(form):
+    raw_date = form["work_date"].value()
+    work_date = parse_date_param(str(raw_date)) if raw_date else today_jakarta()
+    raw_shift = form["shift"].value()
+    shift = None
+    if raw_shift not in (None, ""):
+        try:
+            shift = Shift.objects.filter(pk=int(raw_shift), is_active=True).first()
+        except (TypeError, ValueError):
+            shift = None
+    if shift is None:
+        shift = form.fields["shift"].queryset.first()
+    return work_date, shift
+
+
+def _build_job_form_context(form, *, is_edit: bool, job=None, selected_template=None) -> dict:
+    work_date, shift = _form_selected_date_and_shift(form)
+    roster_personnel = (
+        get_on_roster_personnel(work_date, shift) if shift is not None else []
+    )
+    use_roster_val = form["use_roster"].value()
+    return {
+        "form": form,
+        "is_edit": is_edit,
+        "job": job,
+        "selected_template": selected_template,
+        "use_roster": bool(use_roster_val),
+        "roster_personnel": roster_personnel,
+        "roster_url": _roster_grid_url(work_date),
+        "preview_date": work_date,
+        "preview_shift": shift,
+        "teams": get_active_teams_with_counts(),
+    }
+
+
+def _resolve_form_assignees(form) -> list[Personnel] | None:
+    data = form.cleaned_data
+    if data.get("use_roster"):
+        roster_people = get_on_roster_personnel(data["work_date"], data["shift"])
+        if not roster_people:
+            form.add_error(
+                "assignees",
+                _(
+                    "No roster schedule found for this date and shift. "
+                    "Please create a roster first or uncheck "
+                    "'Select all on-roster' to assign manually."
+                ),
+            )
+            return None
+        return roster_people
+    return list(data["assignees"])
+
+
+class JobRosterPreviewView(View):
+    """Return JSON preview of active personnel rostered on (work_date, shift)."""
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": _("Authentication required.")}, status=401)
+        if not (
+            _has_perm(request.user, "job.create")
+            or _has_perm(request.user, "job.edit")
+        ):
+            return JsonResponse({"error": _("Permission denied.")}, status=403)
+
+        work_date = parse_date_param(request.GET.get("work_date"))
+        shift_id = request.GET.get("shift")
+        shift = None
+        if shift_id and shift_id.isdigit():
+            shift = Shift.objects.filter(pk=int(shift_id), is_active=True).first()
+        if shift is None:
+            return JsonResponse({"error": _("Invalid shift.")}, status=400)
+
+        people = get_on_roster_personnel(work_date, shift)
+        return JsonResponse(
+            {
+                "work_date": work_date.isoformat(),
+                "shift_code": shift.code,
+                "shift_name": shift.name,
+                "roster_url": _roster_grid_url(work_date),
+                "personnel": [
+                    {
+                        "id": p.pk,
+                        "name": p.name,
+                        "code": p.code,
+                        "team_name": p.team.name if p.team_id else "",
+                    }
+                    for p in people
+                ],
+            }
+        )
+
+
 class JobCreateView(PermissionRequiredMixin, View):
     """Create a job with optional template prefill (FR-JOB-01, BR-10)."""
 
@@ -75,7 +175,10 @@ class JobCreateView(PermissionRequiredMixin, View):
     template_name = "jobs/job_form.html"
 
     def get(self, request):
-        initial = {"work_date": today_jakarta()}
+        first_shift = Shift.objects.filter(is_active=True).order_by("order").first()
+        initial = {"work_date": today_jakarta(), "use_roster": True}
+        if first_shift is not None:
+            initial["shift"] = first_shift
         template_id = request.GET.get("template")
         selected_template = None
         if template_id and template_id.isdigit():
@@ -93,16 +196,27 @@ class JobCreateView(PermissionRequiredMixin, View):
                     }
                 )
         form = JobForm(initial=initial)
-        return render(
-            request,
-            self.template_name,
-            {"form": form, "is_edit": False, "selected_template": selected_template},
+        context = _build_job_form_context(
+            form, is_edit=False, selected_template=selected_template
         )
+        return render(request, self.template_name, context)
 
     def post(self, request):
         form = JobForm(request.POST)
         if not form.is_valid():
-            return render(request, self.template_name, {"form": form, "is_edit": False})
+            return render(
+                request,
+                self.template_name,
+                _build_job_form_context(form, is_edit=False),
+            )
+
+        assignees = _resolve_form_assignees(form)
+        if assignees is None:
+            return render(
+                request,
+                self.template_name,
+                _build_job_form_context(form, is_edit=False),
+            )
 
         data = form.cleaned_data
         try:
@@ -114,13 +228,17 @@ class JobCreateView(PermissionRequiredMixin, View):
                 functional_location=data["functional_location"],
                 work_date=data["work_date"],
                 shift=data["shift"],
-                assignees=list(data["assignees"]),
+                assignees=assignees,
                 actor=request.user,
                 request=request,
             )
         except ValidationError as exc:
             form.add_error(None, exc)
-            return render(request, self.template_name, {"form": form, "is_edit": False})
+            return render(
+                request,
+                self.template_name,
+                _build_job_form_context(form, is_edit=False),
+            )
 
         messages.success(
             request, _("Job %(number)s created.") % {"number": job.number}
@@ -192,16 +310,33 @@ class JobEditView(PermissionRequiredMixin, View):
                 "work_date": job.work_date,
                 "shift": job.shift_id,
                 "assignees": [a.personnel_id for a in job.assignees.all()],
+                "use_roster": False,
                 "version": job.version,
             }
         )
-        return render(request, self.template_name, {"form": form, "is_edit": True, "job": job})
+        return render(
+            request,
+            self.template_name,
+            _build_job_form_context(form, is_edit=True, job=job),
+        )
 
     def post(self, request, pk: int):
         job = get_object_or_404(Job, pk=pk)
         form = JobForm(request.POST)
         if not form.is_valid():
-            return render(request, self.template_name, {"form": form, "is_edit": True, "job": job})
+            return render(
+                request,
+                self.template_name,
+                _build_job_form_context(form, is_edit=True, job=job),
+            )
+
+        assignees = _resolve_form_assignees(form)
+        if assignees is None:
+            return render(
+                request,
+                self.template_name,
+                _build_job_form_context(form, is_edit=True, job=job),
+            )
 
         data = form.cleaned_data
         try:
@@ -213,14 +348,18 @@ class JobEditView(PermissionRequiredMixin, View):
                 functional_location=data["functional_location"],
                 work_date=data["work_date"],
                 shift=data["shift"],
-                assignees=list(data["assignees"]),
+                assignees=assignees,
                 actor=request.user,
                 expected_version=data.get("version"),
                 request=request,
             )
         except (JobConflictError, ValidationError) as exc:
             messages.warning(request, str(exc))
-            return render(request, self.template_name, {"form": form, "is_edit": True, "job": job})
+            return render(
+                request,
+                self.template_name,
+                _build_job_form_context(form, is_edit=True, job=job),
+            )
 
         messages.success(request, _("Job %(number)s updated.") % {"number": updated.number})
         _warn_off_roster(request, off_roster)

@@ -26,6 +26,16 @@ DISPLAY_STATUS_COLUMNS = (
     (Job.Status.PENDING, "Pending", "status-pending"),
     (Job.Status.BATAL, "Cancelled", "status-batal"),
 )
+DISPLAY_STATUS_META = {
+    code: {"label": label, "css_class": css_class}
+    for code, label, css_class in DISPLAY_STATUS_COLUMNS
+}
+SHIFT_COLOR_KEYS = {
+    "S1": "s1",
+    "S2": "s2",
+    "S3": "s3",
+    "OH": "oh",
+}
 
 
 def _has_monitor_permission(user) -> bool:
@@ -66,6 +76,44 @@ def _apply_frame_ancestors(response: HttpResponse, settings_obj: SystemSetting) 
     return response
 
 
+def _build_display_shift_cards(raw_panels: list[dict]) -> list[dict]:
+    """Enrich shift panels with display labels, color keys, and job status metadata."""
+    cards = []
+    for panel in raw_panels:
+        shift = panel["shift"]
+        status_summary = [
+            {
+                "code": code,
+                "label": label,
+                "css_class": css_class,
+                "count": panel["status_counts"].get(code, 0),
+            }
+            for code, label, css_class in DISPLAY_STATUS_COLUMNS
+        ]
+        display_jobs = [
+            {
+                "number": job.number,
+                "title": job.title,
+                "status": job.status,
+                "status_label": DISPLAY_STATUS_META.get(job.status, {}).get("label", job.status),
+                "status_class": DISPLAY_STATUS_META.get(job.status, {}).get(
+                    "css_class", "status-belum"
+                ),
+                "carry_count": job.carry_count,
+            }
+            for job in panel["jobs"]
+        ]
+        cards.append(
+            {
+                **panel,
+                "color_key": SHIFT_COLOR_KEYS.get(shift.code.upper(), "default"),
+                "status_summary": status_summary,
+                "display_jobs": display_jobs,
+            }
+        )
+    return cards
+
+
 def _display_context(request: HttpRequest, settings_obj: SystemSetting, now=None) -> dict:
     """Build read-only room display context with minimal data (FR-DB-01, BR-15)."""
     now = now or timezone.now()
@@ -83,6 +131,8 @@ def _display_context(request: HttpRequest, settings_obj: SystemSetting, now=None
         }
         for code, label, css_class in DISPLAY_STATUS_COLUMNS
     ]
+    shift_cards = _build_display_shift_cards(snapshot["all_shift_panels"])
+    active_shift_count = sum(1 for card in shift_cards if card["is_active_now"])
     completion = snapshot["completion_pct"]
     ring_circumference = 2 * 3.14159265 * 44
     ring_offset = (
@@ -94,6 +144,8 @@ def _display_context(request: HttpRequest, settings_obj: SystemSetting, now=None
     token_qs = f"?token={quote(token)}" if token else ""
     return {
         **snapshot,
+        "shift_cards": shift_cards,
+        "active_shift_count": active_shift_count,
         "status_columns": status_columns,
         "ring_circumference": round(ring_circumference, 2),
         "ring_offset": ring_offset,

@@ -9,6 +9,7 @@ urlpatterns = [
     path("import/", views.JobImportView.as_view(), name="job_import"),
     path("import/template/", views.JobImportTemplateView.as_view(), name="job_import_template"),
     path("new/", views.JobCreateView.as_view(), name="job_create"),
+    path("roster-preview/", views.JobRosterPreviewView.as_view(), name="job_roster_preview"),
     path("<int:pk>/", views.JobDetailView.as_view(), name="job_detail"),
     path("<int:pk>/edit/", views.JobEditView.as_view(), name="job_edit"),
     path("<int:pk>/status/", views.JobStatusUpdateView.as_view(), name="job_status_update"),

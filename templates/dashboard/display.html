@@ -10,20 +10,20 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/ui.css' %}">
   <style>
-    /* Room display 1920x1080 styles — self-contained so no Tailwind rebuild is needed. */
+    /* Room display 1920x1080 — offline self-hosted, dynamic for 0/1/2/3+ active shifts. */
     .room-display {
-      min-height: 100vh;
+      height: 100vh;
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
-      background: #0b1020;
+      background: #080d1a;
       color: #e6eaf7;
-      font-size: 24px;
-      line-height: 1.35;
+      font-size: 18px;
+      line-height: 1.3;
     }
     html[data-theme="holly-light"] .room-display {
-      background: #f5f7fb;
+      background: #f1f5f9;
       color: #0f172a;
     }
     .rd-drift {
@@ -32,144 +32,547 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(600px circle at 18% 12%, rgba(34, 211, 238, 0.12), transparent 65%),
-        radial-gradient(560px circle at 84% 88%, rgba(139, 92, 246, 0.10), transparent 65%);
+        radial-gradient(640px circle at 16% 10%, rgba(34, 211, 238, 0.12), transparent 65%),
+        radial-gradient(580px circle at 86% 90%, rgba(139, 92, 246, 0.10), transparent 65%);
       animation: rd-burnin-drift 48s ease-in-out infinite alternate;
     }
     @keyframes rd-burnin-drift {
       0% { transform: translate3d(0, 0, 0); }
       100% { transform: translate3d(28px, -18px, 0); }
     }
-    @media (prefers-reduced-motion: reduce) {
-      .rd-drift { animation: none; }
+    @keyframes rd-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
+    @keyframes rd-fade-in {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rd-fade-in { animation: rd-fade-in 260ms ease; }
+    @media (prefers-reduced-motion: reduce) {
+      .rd-drift, .rd-live-dot, .rd-fade-in { animation: none !important; }
+    }
+
     .rd-surface {
-      background: rgba(17, 25, 54, 0.86);
-      border: 1px solid rgba(36, 48, 94, 0.9);
+      background: rgba(15, 22, 46, 0.86);
+      border: 1px solid rgba(42, 56, 102, 0.85);
       border-radius: 16px;
     }
     html[data-theme="holly-light"] .rd-surface {
       background: #ffffff;
-      border-color: #e2e8f4;
+      border-color: #dbe3f0;
     }
+
+    /* Header */
     .rd-header {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      padding: 20px 32px;
-      border-bottom: 1px solid rgba(36, 48, 94, 0.85);
-      background: rgba(11, 16, 32, 0.92);
-      backdrop-filter: blur(8px);
+      gap: 20px;
+      padding: 14px 28px;
+      border-bottom: 1px solid rgba(42, 56, 102, 0.85);
+      background: rgba(8, 13, 26, 0.92);
+      backdrop-filter: blur(10px);
     }
     html[data-theme="holly-light"] .rd-header {
-      background: rgba(255, 255, 255, 0.92);
-      border-bottom-color: #e2e8f4;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom-color: #dbe3f0;
+    }
+    .rd-brand-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .rd-brand-sub { font-size: 14px; color: #8d98bf; }
+    html[data-theme="holly-light"] .rd-brand-sub { color: #64748b; }
+    .rd-header-shifts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .rd-header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid rgba(100, 116, 139, 0.35);
+      background: rgba(30, 41, 74, 0.55);
+      color: #94a3b8;
+      transition: background 250ms ease, border-color 250ms ease, color 250ms ease, box-shadow 250ms ease;
+    }
+    html[data-theme="holly-light"] .rd-header-pill {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+    .rd-header-pill.is-live {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.65);
+      color: #f8fafc;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+    }
+    html[data-theme="holly-light"] .rd-header-pill.is-live {
+      background: #ecfeff;
+      border-color: #06b6d4;
+      color: #0e7490;
+      box-shadow: none;
     }
     .rd-clock {
       font-family: "JetBrains Mono", monospace;
       font-variant-numeric: tabular-nums;
-      font-size: 48px;
-      font-weight: 700;
+      font-size: 42px;
+      font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1;
       color: #22d3ee;
     }
     html[data-theme="holly-light"] .rd-clock { color: #0891b2; }
+
+    /* Main container */
     .rd-main {
       position: relative;
       z-index: 1;
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
-      padding: 24px 32px 28px;
+      padding: 16px 28px 18px;
     }
-    .rd-kpi-grid {
-      display: grid;
-      grid-template-columns: 1.4fr repeat(4, 1fr);
+    .rd-body-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Dynamic shifts board */
+    .rd-shifts-board {
+      flex: 1;
+      min-height: 0;
+      display: flex;
       gap: 16px;
+      align-items: stretch;
     }
-    .rd-kpi-card {
-      padding: 18px 22px;
+    /* 0 active: equal flex columns */
+    .rd-shifts-board[data-active-count="0"] .rd-shift-card { flex: 1 1 0%; }
+    /* 1 active: hero spotlight */
+    .rd-shifts-board[data-active-count="1"] .rd-shift-card.is-active { flex: 2.25 1 0%; }
+    .rd-shifts-board[data-active-count="1"] .rd-shift-card.is-inactive { flex: 1 1 0%; }
+    /* 2 active: balanced overlap */
+    .rd-shifts-board[data-active-count="2"] .rd-shift-card.is-active { flex: 1.75 1 0%; }
+    .rd-shifts-board[data-active-count="2"] .rd-shift-card.is-inactive { flex: 1 1 0%; }
+    /* 3 active (e.g. S1 + S2 + OH): top row 3 equal wide active cards, bottom strip standby */
+    .rd-shifts-board[data-active-count="3"] {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr) minmax(175px, 24vh);
+      gap: 14px;
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-active {
+      grid-row: 1;
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-shift-head {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      border-bottom: none;
+      border-right: 1px solid rgba(42, 56, 102, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    html[data-theme="holly-light"] .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-shift-head {
+      border-right-color: #e2e8f0;
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-status-strip {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 8px 16px;
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-shift-content {
+      grid-column: 2;
+      grid-row: 2;
+      flex-direction: row;
+      min-height: 0;
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-roster-box {
+      width: 40%;
+      border-bottom: none;
+      border-right: 1px solid rgba(42, 56, 102, 0.45);
+      padding: 8px 14px;
+    }
+    html[data-theme="holly-light"] .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-roster-box {
+      border-right-color: #e2e8f0;
+    }
+    .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-jobs-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    /* 4+ active: equal grid */
+    .rd-shifts-board[data-active-count="4"] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* Shift accent palette */
+    .rd-accent-s1 { --sh-rgb: 56, 189, 248; --sh-solid: #38bdf8; --sh-light-bg: #f0f9ff; --sh-light-text: #0369a1; }
+    .rd-accent-s2 { --sh-rgb: 129, 140, 248; --sh-solid: #818cf8; --sh-light-bg: #eef2ff; --sh-light-text: #4338ca; }
+    .rd-accent-s3 { --sh-rgb: 251, 191, 36; --sh-solid: #fbbf24; --sh-light-bg: #fffbeb; --sh-light-text: #b45309; }
+    .rd-accent-oh { --sh-rgb: 52, 211, 153; --sh-solid: #34d399; --sh-light-bg: #ecfdf5; --sh-light-text: #047857; }
+    .rd-accent-default { --sh-rgb: 34, 211, 238; --sh-solid: #22d3ee; --sh-light-bg: #ecfeff; --sh-light-text: #0e7490; }
+
+    /* Shift Card — base */
+    .rd-shift-card {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      overflow: hidden;
+      transition: box-shadow 250ms ease, border-color 250ms ease, opacity 250ms ease;
+    }
+    .rd-shift-content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .rd-jobs-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Inactive shift card */
+    .rd-shift-card.is-inactive {
+      background: rgba(15, 22, 46, 0.72);
+      border: 1px solid rgba(42, 56, 102, 0.78);
+      border-top: 4px solid rgba(var(--sh-rgb), 0.55);
+      opacity: 0.86;
+    }
+    html[data-theme="holly-light"] .rd-shift-card.is-inactive {
+      background: #f8fafc;
+      border-color: #dbe3f0;
+      border-top: 4px solid rgba(var(--sh-rgb), 0.65);
+      opacity: 0.9;
+    }
+
+    /* Active shift card */
+    .rd-shift-card.is-active {
+      background:
+        linear-gradient(180deg, rgba(var(--sh-rgb), 0.20) 0%, rgba(15, 23, 52, 0.96) 24%, rgba(11, 18, 40, 0.98) 100%);
+      border: 2px solid rgba(var(--sh-rgb), 0.92);
+      box-shadow:
+        0 0 0 1px rgba(var(--sh-rgb), 0.30),
+        0 18px 44px rgba(0, 0, 0, 0.42),
+        0 0 36px rgba(var(--sh-rgb), 0.22);
+      opacity: 1;
+    }
+    html[data-theme="holly-light"] .rd-shift-card.is-active {
+      background: linear-gradient(180deg, var(--sh-light-bg) 0%, #ffffff 28%, #ffffff 100%);
+      border: 2.5px solid var(--sh-solid);
+      box-shadow:
+        0 14px 36px rgba(15, 23, 42, 0.12),
+        0 0 0 3px rgba(var(--sh-rgb), 0.16);
+    }
+
+    /* Header inside card */
+    .rd-shift-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(42, 56, 102, 0.65);
+    }
+    .rd-shift-card.is-active .rd-shift-head {
+      padding: 18px 22px 14px;
+      border-bottom-color: rgba(var(--sh-rgb), 0.35);
+    }
+    html[data-theme="holly-light"] .rd-shift-head { border-bottom-color: #e2e8f0; }
+    .rd-shift-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rd-shift-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .rd-shift-code {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      background: rgba(var(--sh-rgb), 0.16);
+      border: 1px solid rgba(var(--sh-rgb), 0.45);
+      color: var(--sh-solid);
+      flex-shrink: 0;
+    }
+    .rd-shift-card.is-active .rd-shift-code {
+      min-width: 56px;
+      height: 56px;
+      font-size: 25px;
+      border-radius: 14px;
+      background: var(--sh-solid);
+      border-color: var(--sh-solid);
+      color: #080d1a;
+      box-shadow: 0 6px 20px rgba(var(--sh-rgb), 0.42);
+    }
+    .rd-shift-name {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rd-shift-card.is-active .rd-shift-name { font-size: 23px; font-weight: 800; }
+    .rd-shift-time { font-size: 13px; color: #8d98bf; }
+    .rd-shift-card.is-active .rd-shift-time { font-size: 16px; color: var(--sh-solid); font-weight: 600; }
+    html[data-theme="holly-light"] .rd-shift-card.is-active .rd-shift-time { color: var(--sh-light-text); }
+    html[data-theme="holly-light"] .rd-shift-time { color: #64748b; }
+
+    .rd-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: var(--sh-solid);
+      color: #080d1a;
+      box-shadow: 0 0 16px rgba(var(--sh-rgb), 0.55);
+      white-space: nowrap;
+    }
+    .rd-live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #080d1a;
+      animation: rd-pulse 1.6s ease-in-out infinite;
+    }
+    .rd-header-pill .rd-live-dot { background: #22d3ee; }
+    html[data-theme="holly-light"] .rd-header-pill .rd-live-dot { background: #0891b2; }
+    .rd-idle-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: rgba(100, 116, 139, 0.18);
+      border: 1px solid rgba(100, 116, 139, 0.35);
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    /* Progress bar */
+    .rd-shift-progress { margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+    .rd-progress-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(141, 152, 191, 0.18);
+      overflow: hidden;
+    }
+    .rd-shift-card.is-active .rd-progress-track { height: 10px; }
+    .rd-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: rgba(var(--sh-rgb), 0.72);
+      transition: width 300ms ease;
+    }
+    .rd-shift-card.is-active .rd-progress-fill {
+      background: linear-gradient(90deg, var(--sh-solid), #e0f2fe);
+      box-shadow: 0 0 12px rgba(var(--sh-rgb), 0.55);
+    }
+    .rd-progress-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .rd-progress-pct { font-size: 14px; font-weight: 700; color: #cbd5e1; }
+    .rd-shift-card.is-active .rd-progress-pct { font-size: 20px; font-weight: 800; color: var(--sh-solid); }
+    html[data-theme="holly-light"] .rd-progress-pct { color: #334155; }
+    html[data-theme="holly-light"] .rd-shift-card.is-active .rd-progress-pct { color: var(--sh-light-text); }
+
+    /* Status chips */
+    .rd-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(42, 56, 102, 0.45);
+    }
+    .rd-shift-card.is-active .rd-status-strip { padding: 10px 22px; gap: 8px; }
+    html[data-theme="holly-light"] .rd-status-strip { border-bottom-color: #e2e8f0; }
+    .rd-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(100, 116, 139, 0.25);
+      background: rgba(30, 41, 74, 0.55);
+      color: #cbd5e1;
+    }
+    .rd-shift-card.is-active .rd-status-chip { font-size: 12px; padding: 4px 10px; }
+    .rd-status-chip.is-zero { opacity: 0.45; }
+    .rd-status-chip-count { font-weight: 800; }
+    .rd-status-chip.status-sedang { border-color: rgba(34, 211, 238, 0.45); color: #22d3ee; }
+    .rd-status-chip.status-selesai { border-color: rgba(52, 211, 153, 0.45); color: #34d399; }
+    .rd-status-chip.status-pending { border-color: rgba(251, 191, 36, 0.45); color: #fbbf24; }
+    .rd-status-chip.status-batal { border-color: rgba(248, 113, 113, 0.45); color: #f87171; }
+    html[data-theme="holly-light"] .rd-status-chip { background: #f1f5f9; color: #334155; }
+    html[data-theme="holly-light"] .rd-status-chip.status-sedang { color: #0e7490; background: #ecfeff; }
+    html[data-theme="holly-light"] .rd-status-chip.status-selesai { color: #047857; background: #ecfdf5; }
+    html[data-theme="holly-light"] .rd-status-chip.status-pending { color: #b45309; background: #fffbeb; }
+    html[data-theme="holly-light"] .rd-status-chip.status-batal { color: #b91c1c; background: #fef2f2; }
+
+    /* Roster section (capped height + auto-paging when many personnel) */
+    .rd-roster-box {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(42, 56, 102, 0.45);
+      flex-shrink: 0;
+    }
+    .rd-shift-card.is-active .rd-roster-box { padding: 12px 22px; }
+    html[data-theme="holly-light"] .rd-roster-box { border-bottom-color: #e2e8f0; }
+    .rd-roster-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 8px;
     }
-    .rd-kpi-label {
-      font-size: 16px;
+    .rd-section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: #8d98bf;
     }
-    html[data-theme="holly-light"] .rd-kpi-label { color: #64748b; }
-    .rd-kpi-value {
-      font-family: "JetBrains Mono", monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 44px;
-      font-weight: 700;
-      line-height: 1.1;
+    .rd-shift-card.is-active .rd-section-label { font-size: 12px; color: var(--sh-solid); }
+    html[data-theme="holly-light"] .rd-shift-card.is-active .rd-section-label { color: var(--sh-light-text); }
+    html[data-theme="holly-light"] .rd-section-label { color: #64748b; }
+    .rd-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      background: rgba(var(--sh-rgb), 0.16);
+      color: var(--sh-solid);
+      font-size: 11px;
+      font-weight: 800;
     }
-    .rd-shift-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .rd-col-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 16px;
-      min-height: 0;
-    }
-    .rd-col {
+    html[data-theme="holly-light"] .rd-count-pill { color: var(--sh-light-text); }
+    .rd-roster-list {
+      margin-top: 8px;
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 116px;
       overflow: hidden;
+      align-content: flex-start;
     }
-    .rd-col-head {
+    .rd-shift-card.is-active .rd-roster-list {
+      max-height: 152px;
+      gap: 7px;
+    }
+    .rd-person-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(var(--sh-rgb), 0.10);
+      border: 1px solid rgba(var(--sh-rgb), 0.28);
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .rd-shift-card.is-active .rd-person-pill {
+      padding: 5px 13px;
+      font-size: 15px;
+      font-weight: 700;
+      background: rgba(var(--sh-rgb), 0.18);
+      border-color: rgba(var(--sh-rgb), 0.55);
+      color: #f8fafc;
+    }
+    html[data-theme="holly-light"] .rd-person-pill {
+      background: var(--sh-light-bg);
+      color: var(--sh-light-text);
+    }
+
+    /* Jobs list & auto-paging */
+    .rd-jobs-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 14px 18px;
-      border-bottom: 1px solid rgba(36, 48, 94, 0.85);
-      font-size: 20px;
-      font-weight: 700;
+      padding: 10px 14px 6px;
+      flex-shrink: 0;
     }
+    .rd-shift-card.is-active .rd-jobs-head { padding: 12px 22px 8px; }
+    .rd-jobs-total { font-size: 13px; font-weight: 700; color: #8d98bf; }
+    .rd-shift-card.is-active .rd-jobs-total { font-size: 15px; color: var(--sh-solid); }
+    html[data-theme="holly-light"] .rd-jobs-total { color: #64748b; }
     .rd-page-indicator {
       font-family: "JetBrains Mono", monospace;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 9999px;
-      background: rgba(139, 92, 246, 0.18);
-      border: 1px solid rgba(139, 92, 246, 0.45);
+      background: rgba(139, 92, 246, 0.22);
+      border: 1px solid rgba(139, 92, 246, 0.5);
       color: #c4b5fd;
+      white-space: nowrap;
     }
-    html[data-theme="holly-light"] .rd-col-head { border-bottom-color: #e2e8f4; }
     .rd-col-body {
-      padding: 14px 16px;
+      flex: 1;
+      min-height: 0;
+      padding: 6px 14px 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
       overflow: hidden;
     }
+    .rd-shift-card.is-active .rd-col-body { padding: 6px 22px 18px; gap: 10px; }
+
     .rd-job-card {
-      padding: 14px 16px;
+      padding: 9px 12px;
       border-radius: 12px;
-      background: rgba(23, 32, 70, 0.9);
-      border: 1px solid rgba(36, 48, 94, 0.85);
+      background: rgba(23, 32, 70, 0.78);
+      border: 1px solid rgba(42, 56, 102, 0.75);
+      border-left: 4px solid #64748b;
     }
+    .rd-shift-card.is-active .rd-job-card {
+      padding: 12px 16px;
+      background: rgba(19, 30, 66, 0.92);
+      border-color: rgba(var(--sh-rgb), 0.28);
+      border-left-width: 5px;
+    }
+    /* Slightly denser spacing when shift has many jobs */
+    .rd-shift-card.is-dense .rd-job-card { padding: 7px 11px; }
+    .rd-shift-card.is-dense.is-active .rd-job-card { padding: 9px 14px; }
+    .rd-shift-card.is-dense.is-active .rd-job-title { font-size: 17px; -webkit-line-clamp: 1; }
     html[data-theme="holly-light"] .rd-job-card {
-      background: #f8fafc;
-      border-color: #e2e8f4;
+      background: #ffffff;
+      border-color: #e2e8f0;
     }
+    .rd-job-sedang { border-left-color: #22d3ee !important; }
+    .rd-job-selesai { border-left-color: #34d399 !important; }
+    .rd-job-pending { border-left-color: #fbbf24 !important; }
+    .rd-job-batal { border-left-color: #f87171 !important; }
+    .rd-job-belum { border-left-color: #64748b !important; }
+
     .rd-job-title {
-      font-size: 24px;
+      font-size: 15px;
       font-weight: 600;
       line-height: 1.25;
       overflow: hidden;
@@ -177,63 +580,93 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
     }
+    .rd-shift-card.is-active .rd-job-title { font-size: 19px; font-weight: 700; }
     .rd-job-meta {
-      margin-top: 6px;
+      margin-top: 5px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      font-size: 16px;
+      gap: 7px;
+      font-size: 12px;
       color: #8d98bf;
     }
+    .rd-shift-card.is-active .rd-job-meta { font-size: 13px; }
     html[data-theme="holly-light"] .rd-job-meta { color: #64748b; }
-    .rd-person-pill {
+    .rd-job-status-pill {
       display: inline-flex;
       align-items: center;
-      padding: 6px 14px;
-      border-radius: 9999px;
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.35);
-      font-size: 20px;
-      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(100, 116, 139, 0.22);
+      color: #cbd5e1;
     }
+    .rd-job-status-pill.status-sedang { background: rgba(34, 211, 238, 0.18); color: #22d3ee; }
+    .rd-job-status-pill.status-selesai { background: rgba(52, 211, 153, 0.18); color: #34d399; }
+    .rd-job-status-pill.status-pending { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
+    .rd-job-status-pill.status-batal { background: rgba(248, 113, 113, 0.18); color: #f87171; }
+    html[data-theme="holly-light"] .rd-job-status-pill { background: #e2e8f0; color: #334155; }
+    html[data-theme="holly-light"] .rd-job-status-pill.status-sedang { background: #cffafe; color: #0e7490; }
+    html[data-theme="holly-light"] .rd-job-status-pill.status-selesai { background: #d1fae5; color: #047857; }
+    html[data-theme="holly-light"] .rd-job-status-pill.status-pending { background: #fef3c7; color: #b45309; }
+    html[data-theme="holly-light"] .rd-job-status-pill.status-batal { background: #fee2e2; color: #b91c1c; }
+
     .rd-carried-pill {
       display: inline-flex;
       align-items: center;
-      padding: 2px 10px;
+      padding: 2px 8px;
       border-radius: 9999px;
       background: rgba(249, 115, 22, 0.18);
       border: 1px solid rgba(249, 115, 22, 0.5);
       color: #fb923c;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
     }
+    .rd-empty-text { font-size: 13px; color: #8d98bf; font-style: italic; }
+    html[data-theme="holly-light"] .rd-empty-text { color: #64748b; }
+
+    /* Footer */
     .rd-footer {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 32px;
-      border-top: 1px solid rgba(36, 48, 94, 0.7);
-      font-size: 16px;
+      padding: 9px 28px;
+      border-top: 1px solid rgba(42, 56, 102, 0.7);
+      font-size: 13px;
       color: #8d98bf;
     }
-    html[data-theme="holly-light"] .rd-footer {
-      border-top-color: #e2e8f4;
-      color: #64748b;
-    }
+    html[data-theme="holly-light"] .rd-footer { border-top-color: #dbe3f0; color: #64748b; }
+
+    /* Responsive fallback */
     @media (max-width: 1400px) {
-      .rd-kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .rd-col-grid { grid-template-columns: repeat(2, 1fr); }
-      .room-display { font-size: 18px; overflow-y: auto; }
-      .rd-job-title { font-size: 20px; }
+      .room-display { height: auto; min-height: 100vh; overflow-y: auto; }
+      .rd-shifts-board,
+      .rd-shifts-board[data-active-count="3"],
+      .rd-shifts-board[data-active-count="4"] {
+        display: flex;
+        flex-direction: column;
+      }
+      .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive {
+        display: flex;
+        flex-direction: column;
+      }
+      .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-shift-content {
+        flex-direction: column;
+      }
+      .rd-shifts-board[data-active-count="3"] .rd-shift-card.is-inactive .rd-roster-box {
+        width: 100%;
+        border-right: none;
+      }
+      .rd-shift-card.is-active,
+      .rd-shift-card.is-inactive { flex: none; width: 100%; }
     }
     @media (max-width: 768px) {
-      .rd-header { flex-direction: column; align-items: flex-start; padding: 16px; }
-      .rd-main { padding: 16px; }
-      .rd-col-grid { grid-template-columns: 1fr; }
-      .rd-clock { font-size: 36px; }
+      .rd-header { flex-direction: column; align-items: flex-start; padding: 14px 16px; }
+      .rd-main { padding: 14px 16px; }
+      .rd-clock { font-size: 32px; }
     }
   </style>
 </head>
@@ -241,39 +674,38 @@
   <div class="rd-drift" aria-hidden="true"></div>
 
   <header class="rd-header">
-    <div style="display:flex;align-items:center;gap:20px;">
-      <svg style="width:40px;height:40px;color:#22d3ee;" aria-hidden="true">
+    <div style="display:flex;align-items:center;gap:16px;">
+      <svg style="width:36px;height:36px;color:#22d3ee;" aria-hidden="true">
         <use href="{% static 'icons/lucide.svg' %}#monitor"></use>
       </svg>
       <div>
-        <div style="font-size:28px;font-weight:700;letter-spacing:-0.01em;">{% trans "Holly Shift" %}</div>
-        <div style="font-size:18px;color:#8d98bf;">
+        <div class="rd-brand-title">{% trans "Holly Shift" %}</div>
+        <div class="rd-brand-sub">
           {% trans "Operational day" %}:
-          <span class="mono-num">{{ op_date|date:"d M Y" }}</span>
+          <span id="rd-op-date" class="mono-num">{{ op_date|date:"d M Y" }}</span>
         </div>
       </div>
     </div>
 
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;">
-      {% for shift in current_shifts %}
-        <span class="rd-person-pill" style="font-weight:700;">
-          <span class="mono-num">{{ shift.code }}</span>&nbsp;{{ shift.name }}
-          <span class="mono-num" style="margin-left:10px;opacity:0.8;font-size:17px;">{{ shift.start_time|time:"H:i" }}–{{ shift.end_time|time:"H:i" }}</span>
+    <div id="rd-header-shifts" class="rd-header-shifts" aria-label="{% trans 'Shifts today' %}">
+      {% for card in shift_cards %}
+        <span class="rd-header-pill {% if card.is_active_now %}is-live{% endif %}" data-header-shift="{{ card.shift.code }}">
+          {% if card.is_active_now %}<span class="rd-live-dot" aria-hidden="true"></span>{% endif %}
+          <span class="mono-num" style="font-weight:800;">{{ card.shift.code }}</span>
+          <span class="mono-num" style="opacity:0.8;">{{ card.shift.start_time|time:"H:i" }}–{{ card.shift.end_time|time:"H:i" }}</span>
         </span>
       {% empty %}
-        <span class="rd-person-pill" style="border-color:rgba(251,191,36,0.5);background:rgba(251,191,36,0.12);color:#fbbf24;">
-          {% trans "No active shift" %}
-        </span>
+        <span class="rd-header-pill">{% trans "No active shift" %}</span>
       {% endfor %}
     </div>
 
     <div style="text-align:right;">
       <div id="rd-live-clock" class="rd-clock">{{ now|date:"H:i:s" }}</div>
-      <div style="font-size:16px;color:#8d98bf;" class="mono-num">WIB (Asia/Jakarta)</div>
+      <div class="rd-brand-sub mono-num">WIB (Asia/Jakarta)</div>
     </div>
   </header>
 
-  <div id="rd-stale-banner" class="hidden" role="alert" style="position:relative;z-index:2;margin:12px 32px 0;padding:12px 20px;border-radius:12px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fbbf24;font-size:20px;font-weight:600;">
+  <div id="rd-stale-banner" class="hidden" role="alert" style="position:relative;z-index:2;margin:10px 28px 0;padding:10px 18px;border-radius:12px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fbbf24;font-size:16px;font-weight:600;">
     {% trans "Data may be stale. Reconnecting..." %}
   </div>
 
@@ -324,15 +756,115 @@
       const streamUrl = container.dataset.streamUrl;
       const refreshSeconds = Math.max(5, Number(document.body.dataset.refreshSeconds) || 15);
       const staleThresholdMs = Math.max(refreshSeconds * 2, 30) * 1000;
+      const autoPageSeconds = Math.max(5, Number(document.body.dataset.autoPageSeconds) || 10);
 
       let lastSuccessMs = Date.now();
       let inFlight = false;
       let es = null;
       let reconnectTimer = null;
+      let lastHtml = "";
+
+      // Preserve current page indexes across silent background updates.
+      const savedJobPages = new Map();
+      const savedRosterPages = new Map();
 
       function setStale(isStale) {
         if (banner) banner.classList.toggle("hidden", !isStale);
         if (statusDot) statusDot.style.background = isStale ? "#fbbf24" : "#34d399";
+      }
+
+      function syncHeaderPills(boardEl) {
+        if (!boardEl) return;
+        boardEl.querySelectorAll("[data-shift-card]").forEach(function (card) {
+          const code = card.dataset.shiftCard;
+          const isActive = card.dataset.shiftActive === "true";
+          const pill = document.querySelector('[data-header-shift="' + code + '"]');
+          if (!pill) return;
+          pill.classList.toggle("is-live", isActive);
+          const existingDot = pill.querySelector(".rd-live-dot");
+          if (isActive && !existingDot) {
+            const dot = document.createElement("span");
+            dot.className = "rd-live-dot";
+            dot.setAttribute("aria-hidden", "true");
+            pill.insertBefore(dot, pill.firstChild);
+          } else if (!isActive && existingDot) {
+            existingDot.remove();
+          }
+        });
+      }
+
+      // Silent DOM patch: update only changed sections without flashing or losing page state.
+      function patchDashboardHtml(html) {
+        const tpl = document.createElement("template");
+        tpl.innerHTML = html.trim();
+        const nextBody = tpl.content.querySelector("#rd-body");
+        const curBody = container.querySelector("#rd-body");
+        if (!nextBody || !curBody) {
+          container.innerHTML = html;
+          return true;
+        }
+        if (nextBody.dataset.updatedAt && lastUpdatedEl) {
+          lastUpdatedEl.textContent = nextBody.dataset.updatedAt;
+        }
+        const curBoard = curBody.querySelector(".rd-shifts-board");
+        const nextBoard = nextBody.querySelector(".rd-shifts-board");
+        if (!curBoard || !nextBoard) {
+          container.innerHTML = html;
+          return true;
+        }
+
+        const curCards = Array.from(curBoard.querySelectorAll("[data-shift-card]"));
+        const nextCards = Array.from(nextBoard.querySelectorAll("[data-shift-card]"));
+        const curCodes = curCards.map((c) => c.dataset.shiftCard).join(",");
+        const nextCodes = nextCards.map((c) => c.dataset.shiftCard).join(",");
+        if (curCodes !== nextCodes) {
+          container.innerHTML = html;
+          syncHeaderPills(container.querySelector(".rd-shifts-board"));
+          return true;
+        }
+
+        let changed = false;
+        if (curBoard.dataset.activeCount !== nextBoard.dataset.activeCount) {
+          curBoard.dataset.activeCount = nextBoard.dataset.activeCount;
+          changed = true;
+        }
+        if (curBoard.dataset.totalCount !== nextBoard.dataset.totalCount) {
+          curBoard.dataset.totalCount = nextBoard.dataset.totalCount;
+          changed = true;
+        }
+
+        curCards.forEach(function (curCard, idx) {
+          const nextCard = nextCards[idx];
+          if (curCard.className !== nextCard.className) {
+            curCard.className = nextCard.className;
+            changed = true;
+          }
+          if (curCard.dataset.shiftActive !== nextCard.dataset.shiftActive) {
+            curCard.dataset.shiftActive = nextCard.dataset.shiftActive;
+            changed = true;
+          }
+          if (curCard.dataset.jobCount !== nextCard.dataset.jobCount) {
+            curCard.dataset.jobCount = nextCard.dataset.jobCount;
+            changed = true;
+          }
+          ["head", "status", "roster", "jobs"].forEach(function (sec) {
+            const cEl = curCard.querySelector('[data-rd-section="' + sec + '"]');
+            const nEl = nextCard.querySelector('[data-rd-section="' + sec + '"]');
+            if (cEl && nEl && cEl.innerHTML !== nEl.innerHTML) {
+              cEl.innerHTML = nEl.innerHTML;
+              changed = true;
+            }
+          });
+          const cTotal = curCard.querySelector(".rd-jobs-total");
+          const nTotal = nextCard.querySelector(".rd-jobs-total");
+          if (cTotal && nTotal && cTotal.innerHTML !== nTotal.innerHTML) {
+            cTotal.innerHTML = nTotal.innerHTML;
+            changed = true;
+          }
+        });
+
+        syncHeaderPills(curBoard);
+        return changed;
       }
 
       async function refreshDisplay() {
@@ -347,14 +879,14 @@
           });
           if (!resp.ok) throw new Error("HTTP " + resp.status);
           const html = await resp.text();
-          container.innerHTML = html;
-          const body = container.querySelector("#rd-body");
-          if (body && body.dataset.updatedAt && lastUpdatedEl) {
-            lastUpdatedEl.textContent = body.dataset.updatedAt;
-          }
           lastSuccessMs = Date.now();
           setStale(false);
-          document.dispatchEvent(new CustomEvent("rd:updated"));
+          if (html === lastHtml) return;
+          lastHtml = html;
+          const didChange = patchDashboardHtml(html);
+          if (didChange) {
+            document.dispatchEvent(new CustomEvent("rd:updated"));
+          }
         } catch (_err) {
           setStale(true);
         } finally {
@@ -386,11 +918,12 @@
         }
       }
 
-      const autoPageSeconds = Math.max(5, Number(document.body.dataset.autoPageSeconds) || 10);
       let pagerTimer = null;
       let columnStates = [];
+      let rosterStates = [];
 
       function buildColumnPages(col) {
+        const key = col.dataset.shiftCard || "";
         const bodyEl = col.querySelector(".rd-col-body");
         const headEl = col.querySelector(".rd-col-head");
         if (!bodyEl || !headEl) return null;
@@ -398,15 +931,17 @@
         let indicator = headEl.querySelector(".rd-page-indicator");
         if (!cards.length) {
           if (indicator) indicator.remove();
+          savedJobPages.delete(key);
           return null;
         }
         cards.forEach((c) => { c.style.display = ""; });
         const availHeight = bodyEl.clientHeight;
         if (!availHeight || bodyEl.scrollHeight <= availHeight + 2) {
           if (indicator) indicator.remove();
+          savedJobPages.delete(key);
           return null;
         }
-        const gap = 12;
+        const gap = col.classList.contains("is-active") ? 10 : 8;
         const pages = [[]];
         let used = 0;
         cards.forEach((card) => {
@@ -423,6 +958,7 @@
         });
         if (pages.length <= 1) {
           if (indicator) indicator.remove();
+          savedJobPages.delete(key);
           return null;
         }
         if (!indicator) {
@@ -430,28 +966,84 @@
           indicator.className = "rd-page-indicator";
           headEl.insertBefore(indicator, headEl.lastElementChild);
         }
-        return { cards, pages, indicator, pageIndex: 0 };
+        const prevIdx = savedJobPages.get(key) || 0;
+        return { key, cards, pages, indicator, pageIndex: prevIdx % pages.length };
       }
 
-      function renderColumnPage(state) {
+      function buildRosterPages(col) {
+        const key = col.dataset.shiftCard || "";
+        const listEl = col.querySelector(".rd-roster-list");
+        const slotEl = col.querySelector(".rd-roster-page-slot");
+        if (!listEl || !slotEl) return null;
+        const pills = Array.from(listEl.querySelectorAll("[data-person-pill]"));
+        slotEl.innerHTML = "";
+        if (!pills.length) {
+          savedRosterPages.delete(key);
+          return null;
+        }
+        pills.forEach((p) => { p.style.display = ""; });
+        const availHeight = listEl.clientHeight;
+        if (!availHeight || listEl.scrollHeight <= availHeight + 2) {
+          savedRosterPages.delete(key);
+          return null;
+        }
+        const listTop = listEl.getBoundingClientRect().top;
+        const pages = [[]];
+        let pageStartOffset = 0;
+        pills.forEach((pill) => {
+          const rect = pill.getBoundingClientRect();
+          const relBottom = rect.bottom - listTop;
+          const relTop = rect.top - listTop;
+          const current = pages[pages.length - 1];
+          if (current.length && relBottom - pageStartOffset > availHeight) {
+            pages.push([pill]);
+            pageStartOffset = relTop;
+          } else {
+            current.push(pill);
+          }
+        });
+        if (pages.length <= 1) {
+          savedRosterPages.delete(key);
+          return null;
+        }
+        const indicator = document.createElement("span");
+        indicator.className = "rd-page-indicator";
+        slotEl.appendChild(indicator);
+        const prevIdx = savedRosterPages.get(key) || 0;
+        return { key, pills, pages, indicator, pageIndex: prevIdx % pages.length };
+      }
+
+      function renderPage(state, itemsKey, savedMap, animate) {
         const visible = new Set(state.pages[state.pageIndex]);
-        state.cards.forEach((card) => {
-          card.style.display = visible.has(card) ? "" : "none";
+        state[itemsKey].forEach((el) => {
+          const show = visible.has(el);
+          el.style.display = show ? "" : "none";
+          if (show && animate) {
+            el.classList.remove("rd-fade-in");
+            void el.offsetWidth;
+            el.classList.add("rd-fade-in");
+          }
         });
         state.indicator.textContent = (state.pageIndex + 1) + "/" + state.pages.length;
+        savedMap.set(state.key, state.pageIndex);
       }
 
       function setupAutoPaging() {
         clearInterval(pagerTimer);
-        columnStates = Array.from(container.querySelectorAll(".rd-col"))
-          .map(buildColumnPages)
-          .filter(Boolean);
-        columnStates.forEach(renderColumnPage);
-        if (!columnStates.length) return;
+        const cols = Array.from(container.querySelectorAll(".rd-col"));
+        columnStates = cols.map(buildColumnPages).filter(Boolean);
+        rosterStates = cols.map(buildRosterPages).filter(Boolean);
+        columnStates.forEach((s) => renderPage(s, "cards", savedJobPages, false));
+        rosterStates.forEach((s) => renderPage(s, "pills", savedRosterPages, false));
+        if (!columnStates.length && !rosterStates.length) return;
         pagerTimer = setInterval(function () {
-          columnStates.forEach(function (state) {
-            state.pageIndex = (state.pageIndex + 1) % state.pages.length;
-            renderColumnPage(state);
+          columnStates.forEach((s) => {
+            s.pageIndex = (s.pageIndex + 1) % s.pages.length;
+            renderPage(s, "cards", savedJobPages, true);
+          });
+          rosterStates.forEach((s) => {
+            s.pageIndex = (s.pageIndex + 1) % s.pages.length;
+            renderPage(s, "pills", savedRosterPages, true);
           });
         }, autoPageSeconds * 1000);
       }

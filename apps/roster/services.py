@@ -569,23 +569,68 @@ def replace_personnel_in_shift(
     return old_entry, new_entry
 
 
-def get_my_schedule_data(user, week_start: date) -> dict:
-    """Build the 7-day personal schedule for a user linked to a Personnel record (FR-RO-06)."""
-    monday = week_start_for(week_start)
-    dates = week_dates(monday)
-    sunday = dates[-1]
-    today = today_jakarta()
-    personnel = getattr(user, "personnel", None)
+def _month_bounds(target_date: date) -> tuple[date, date]:
+    """Return (grid_start, grid_end) Mon-Sun covering the full month of ``target_date``."""
+    first_day = target_date.replace(day=1)
+    next_month = date(target_date.year + (target_date.month // 12), (target_date.month % 12) + 1, 1)
+    last_day = next_month - timedelta(days=1)
+    grid_start = week_start_for(first_day)
+    grid_end = week_start_for(last_day) + timedelta(days=6)
+    return grid_start, grid_end
 
+
+def _shift_month(target_date: date, delta: int) -> date:
+    """Shift ``target_date`` by ``delta`` months, returning the 1st of that month."""
+    month_idx = (target_date.year * 12 + (target_date.month - 1)) + delta
+    return date(month_idx // 12, (month_idx % 12) + 1, 1)
+
+
+def get_my_schedule_data(user, target_date: date, *, mode: str = "week") -> dict:
+    """Build personal schedule (month/week/day) with shifts and assigned jobs (FR-RO-06)."""
+    from apps.jobs.models import Job
+
+    mode = mode if mode in ("month", "week", "day") else "week"
+    today = today_jakarta()
+    monday = week_start_for(target_date)
+    sunday = monday + timedelta(days=6)
+
+    if mode == "month":
+        range_start, range_end = _month_bounds(target_date)
+        prev_date = _shift_month(target_date, -1)
+        next_date = _shift_month(target_date, 1)
+    elif mode == "day":
+        range_start = range_end = target_date
+        prev_date = target_date - timedelta(days=1)
+        next_date = target_date + timedelta(days=1)
+    else:
+        range_start, range_end = monday, sunday
+        prev_date = monday - timedelta(days=7)
+        next_date = monday + timedelta(days=7)
+
+    base_ctx = {
+        "mode": mode,
+        "target_date": target_date,
+        "month_date": target_date.replace(day=1),
+        "prev_date": prev_date,
+        "next_date": next_date,
+        "range_start": range_start,
+        "range_end": range_end,
+        "week_start": monday,
+        "week_end": sunday,
+        "prev_week": monday - timedelta(days=7),
+        "next_week": monday + timedelta(days=7),
+        "today": today,
+    }
+
+    personnel = getattr(user, "personnel", None)
     if personnel is None:
         return {
+            **base_ctx,
             "personnel": None,
-            "week_start": monday,
-            "week_end": sunday,
-            "prev_week": monday - timedelta(days=7),
-            "next_week": monday + timedelta(days=7),
             "days": [],
-            "today": today,
+            "month_weeks": [],
+            "selected_day": None,
+            "summary": {"working_days": 0, "off_days": 0, "total_jobs": 0},
         }
 
     shift_meta = {s.code: s for s in Shift.objects.filter(is_active=True)}
@@ -593,31 +638,64 @@ def get_my_schedule_data(user, week_start: date) -> dict:
         e.date: e
         for e in RosterEntry.objects.filter(
             personnel=personnel,
-            date__range=(monday, sunday),
+            date__range=(range_start, range_end),
         )
     }
+    jobs_by_date: dict[date, list[Job]] = {}
+    assigned_jobs = (
+        Job.objects.filter(
+            assignees__personnel=personnel,
+            work_date__range=(range_start, range_end),
+        )
+        .select_related("shift", "equipment", "functional_location")
+        .distinct()
+        .order_by("work_date", "shift__order", "number")
+    )
+    for job in assigned_jobs:
+        jobs_by_date.setdefault(job.work_date, []).append(job)
 
     days = []
-    for day in dates:
-        entry = entries.get(day)
+    working_days = 0
+    off_days = 0
+    total_jobs = 0
+    cur = range_start
+    while cur <= range_end:
+        entry = entries.get(cur)
         code = entry.shift if entry else RosterEntry.ShiftCode.OFF
+        day_jobs = jobs_by_date.get(cur, [])
+        in_month = cur.month == target_date.month and cur.year == target_date.year
+        if mode != "month" or in_month:
+            if code == RosterEntry.ShiftCode.OFF:
+                off_days += 1
+            else:
+                working_days += 1
+            total_jobs += len(day_jobs)
         days.append(
             {
-                "date": day,
+                "date": cur,
                 "shift": code,
                 "shift_meta": shift_meta.get(code),
-                "is_today": day == today,
+                "is_today": cur == today,
+                "in_month": in_month,
+                "jobs": day_jobs,
             }
         )
+        cur += timedelta(days=1)
+
+    month_weeks = [days[i : i + 7] for i in range(0, len(days), 7)] if mode == "month" else []
+    selected_day = days[0] if mode == "day" and days else None
 
     return {
+        **base_ctx,
         "personnel": personnel,
-        "week_start": monday,
-        "week_end": sunday,
-        "prev_week": monday - timedelta(days=7),
-        "next_week": monday + timedelta(days=7),
         "days": days,
-        "today": today,
+        "month_weeks": month_weeks,
+        "selected_day": selected_day,
+        "summary": {
+            "working_days": working_days,
+            "off_days": off_days,
+            "total_jobs": total_jobs,
+        },
     }
 
 

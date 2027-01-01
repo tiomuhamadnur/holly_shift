@@ -6,18 +6,18 @@
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 8, .css 6, .woff2 6)
 
 ## Summary
-- 1962 nodes · 4459 edges · 170 communities (92 shown, 78 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 231 edges (avg confidence: 0.83)
+- 1962 nodes · 4460 edges · 170 communities (90 shown, 80 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 232 edges (avg confidence: 0.83)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `df23923b`
+- Built from commit: `9cf3db15`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - django_db
-- SystemSetting
+- seed_settings.py
 - User
 - opencode.json
 - test_master_shifts.py
@@ -64,9 +64,9 @@
 - generate_roster_template
 - environment
 - accounts/forms.py
-- .get
+- seed_roster_dummy.py
 - Business Requirements Document (BRD)
-- JobMaterial
+- Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 - compress_image
 - test_master_personnel.py
 - Django conventions
@@ -97,7 +97,7 @@
 - importer/services.py
 - PROGRESS.md — Sumber kebenaran progres proyek
 - View
-- importer/services.py
+- jobs/excel.py
 - master_importers.py
 - exporters.py
 - test_jobs_carry_over.py
@@ -119,6 +119,7 @@
 - .opencode/opencode.json
 - signals.py
 - test_datatables.py
+- accounts/models.py
 - build
 - web
 - ui.js
@@ -127,10 +128,10 @@
 - Holly Shift
 - test_audit.py
 - test_team.py
-- JobToolToggleView
+- dashboard_stream
 - create_material
 - datatables.js
-- dashboard/services.py
+- dashboard_snapshot
 - required_permission_for_transition
 - ImportBatchListView
 
@@ -161,19 +162,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (170 total, 78 thin omitted)
+## Communities (170 total, 80 thin omitted)
 
 ### Community 0 - "django_db"
 Cohesion: 0.08
 Nodes (25): Migration, Migration, Migration, Migration, Migration, Migration, Migration, Migration (+17 more)
 
-### Community 1 - "SystemSetting"
-Cohesion: 0.12
-Nodes (13): Command, SystemSetting, DisplayAccessMode, DisplayMode, Meta, RetentionAction, Theme, revoke_display_token() (+5 more)
-
 ### Community 2 - "User"
-Cohesion: 0.11
-Nodes (13): Theme, User, create_role(), create_user(), delete_role(), ensure_super_admin_floor(), _is_active_super_admin(), reset_user_password() (+5 more)
+Cohesion: 0.12
+Nodes (10): Theme, User, create_role(), create_user(), ensure_super_admin_floor(), _is_active_super_admin(), reset_user_password(), _unique_code() (+2 more)
 
 ### Community 3 - "opencode.json"
 Cohesion: 0.40
@@ -204,8 +201,8 @@ Cohesion: 0.18
 Nodes (8): Command, diff_msgids(), parse_msgids(), _unquote(), test_check_i18n_detects_drift(), test_check_i18n_passes_for_project_locales(), test_diff_msgids_reports_both_directions(), test_parse_msgids_handles_multiline_and_plural()
 
 ### Community 10 - "test_password.py"
-Cohesion: 0.16
-Nodes (4): set_temporary_password(), test_set_temporary_password_hashes_and_flags(), test_set_temporary_password_rejects_weak(), user()
+Cohesion: 0.14
+Nodes (5): set_temporary_password(), test_rejects_disallowed_file_extensions(), test_set_temporary_password_hashes_and_flags(), test_set_temporary_password_rejects_weak(), user()
 
 ### Community 11 - "AGENTS.md — Shift Management System (READ FIRST, EVERY SESSION)"
 Cohesion: 0.11
@@ -224,12 +221,12 @@ Cohesion: 0.14
 Nodes (3): admin_client(), seeded(), test_role_list_requires_login()
 
 ### Community 15 - "test_dashboard_display.py"
-Cohesion: 0.28
-Nodes (15): _freeze_display_now(), _shift(), test_dashboard_snapshot_query_count_bounded_no_n_plus_one(), test_public_summary_50_requests_under_300ms_avg(), test_public_summary_api_returns_minimal_json(), test_room_display_omits_private_reason_details(), test_room_display_partial_returns_body_fragment(), test_room_display_renders_dark_offline_layout() (+7 more)
+Cohesion: 0.16
+Nodes (21): revoke_display_token(), rotate_display_token(), _freeze_display_now(), _shift(), test_dashboard_snapshot_query_count_bounded_no_n_plus_one(), test_public_display_login_mode_blocks_anonymous(), test_public_display_token_mode_and_rotation(), test_public_summary_50_requests_under_300ms_avg() (+13 more)
 
 ### Community 16 - "PermissionRequiredMixin"
-Cohesion: 0.08
-Nodes (13): UserAdmin, RoleForm, Meta, Command, Meta, Permission, Role, permission_groups() (+5 more)
+Cohesion: 0.10
+Nodes (15): UserAdmin, RoleForm, Meta, Meta, Permission, Role, permission_groups(), RoleCreateView (+7 more)
 
 ### Community 17 - "UpdateView"
 Cohesion: 0.14
@@ -248,8 +245,8 @@ Cohesion: 0.21
 Nodes (12): make_role(), make_tool(), manager(), test_create_rejects_duplicate_code(), test_create_requires_manage_permission(), test_create_tool_and_audit(), test_list_and_search(), test_list_denies_without_permission() (+4 more)
 
 ### Community 26 - "jobs/services.py"
-Cohesion: 0.09
-Nodes (25): Job, Meta, Status, JobTool, Meta, _actor_or_none(), add_job_material(), add_job_tool() (+17 more)
+Cohesion: 0.06
+Nodes (29): Attachment, Meta, Job, Meta, Status, JobMaterial, Meta, JobTool (+21 more)
 
 ### Community 35 - "test_master_floc.py"
 Cohesion: 0.16
@@ -260,20 +257,20 @@ Cohesion: 0.13
 Nodes (6): audit_csv_response(), safe_cell(), AuditLogExportView, AuditLogListView, filtered_logs(), _parse_date()
 
 ### Community 53 - "dashboard/views.py"
-Cohesion: 0.11
-Nodes (13): _apply_frame_ancestors(), dashboard_partial(), dashboard_stream(), dashboard_summary_api(), _display_access_check(), _display_context(), _has_monitor_permission(), _parse_date() (+5 more)
+Cohesion: 0.13
+Nodes (12): _apply_frame_ancestors(), dashboard_partial(), dashboard_summary_api(), _display_access_check(), _display_context(), _has_monitor_permission(), _parse_date(), public_summary_api() (+4 more)
 
 ### Community 55 - "importer/views.py"
-Cohesion: 0.11
-Nodes (4): test_authenticated_shell_has_clock_sidebar_dropdown_and_logout_modal(), test_job_status_labels_are_english_only(), test_profile_language_anchor_and_signout_uses_modal(), _user()
+Cohesion: 0.09
+Nodes (13): _job(), _shift(), test_dashboard_summary_api(), test_snapshot_counts_completion_carried_and_readiness(), test_snapshot_empty_scope_completion_none(), test_snapshot_includes_personnel_for_active_shift(), test_supervisor_dashboard_renders(), test_supervisor_dashboard_requires_permission() (+5 more)
 
 ### Community 58 - "Material"
 Cohesion: 0.11
 Nodes (19): PersonnelForm, Meta, JobTemplate, Meta, JobTemplateMaterial, Meta, JobTemplateTool, Meta (+11 more)
 
 ### Community 60 - "generate_roster_template"
-Cohesion: 0.18
-Nodes (4): generate_roster_template(), _make_user(), _make_workbook_bytes(), TestRosterExcel
+Cohesion: 0.20
+Nodes (5): generate_roster_template(), import_roster_xlsx(), _make_user(), _make_workbook_bytes(), TestRosterExcel
 
 ### Community 62 - "environment"
 Cohesion: 0.05
@@ -283,21 +280,17 @@ Nodes (44): context, dockerfile, target, command, condition, environment, health
 Cohesion: 0.12
 Nodes (5): EmailOrUsernameAuthenticationForm, StyledPasswordChangeForm, LoginView, LogoutView, PasswordChangeView
 
-### Community 73 - ".get"
-Cohesion: 0.20
-Nodes (4): JobToolAddForm, _has_perm(), JobToolAddView, PendingBacklogView
-
 ### Community 74 - "Business Requirements Document (BRD)"
 Cohesion: 0.04
 Nodes (46): 10. Model Data (logis), 11. Kebutuhan Non-Fungsional, 12. Kebutuhan UI/UX, 13. Arsitektur & Tech Stack, 14. Strategi Pengujian, 15. Pengembangan dengan opencode (model gratis) & Efisiensi Token, 16. Integrasi, 17. Timeline (ringkas; detail di `PROGRESS.md`) (+38 more)
 
-### Community 75 - "JobMaterial"
-Cohesion: 0.10
-Nodes (10): Attachment, Meta, JobAssignee, Meta, JobMaterial, Meta, JobStatusEvent, Meta (+2 more)
+### Community 75 - "Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)"
+Cohesion: 0.22
+Nodes (5): JobAssignee, Meta, JobStatusEvent, Meta, Session Log (append-only; simpan 20 terakhir, ringkas yang lebih lama)
 
 ### Community 76 - "compress_image"
-Cohesion: 0.14
-Nodes (9): ProfileView, compress_image(), _encode(), _flatten_to_rgb(), image_bytes(), test_compress_rejects_corrupt_payload(), test_compress_rejects_unsupported_format(), test_compress_resizes_and_returns_jpeg() (+1 more)
+Cohesion: 0.23
+Nodes (8): compress_image(), _encode(), _flatten_to_rgb(), image_bytes(), test_compress_rejects_corrupt_payload(), test_compress_rejects_unsupported_format(), test_compress_resizes_and_returns_jpeg(), test_compress_respects_byte_budget()
 
 ### Community 77 - "test_master_personnel.py"
 Cohesion: 0.19
@@ -332,7 +325,7 @@ Cohesion: 0.25
 Nodes (7): Coverage targets, Definition of Done (tests part), Integration tests (few, valuable), Mandatory coverage areas, Rules, Testing standards, Tools
 
 ### Community 85 - "test_roster.py"
-Cohesion: 0.22
+Cohesion: 0.21
 Nodes (6): _make_personnel(), _make_user(), _seed_shifts(), TestRosterModel, TestRosterServices, TestRosterViews
 
 ### Community 86 - "AuditLog"
@@ -344,16 +337,16 @@ Cohesion: 0.21
 Nodes (12): make_material(), make_role(), manager(), test_create_material_and_audit(), test_create_rejects_duplicate_code(), test_create_requires_manage_permission(), test_list_and_search(), test_list_denies_without_permission() (+4 more)
 
 ### Community 93 - "Material"
-Cohesion: 0.12
-Nodes (20): parse_and_validate_workbook(), sanitize_excel_cell(), _make_xlsx(), test_atomic_import_commits_when_valid(), commit(), test_atomic_import_rejects_all_when_one_row_invalid(), commit(), test_collects_all_row_errors_including_choices_and_required() (+12 more)
+Cohesion: 0.10
+Nodes (26): _check_template_version(), generate_template_workbook(), parse_and_validate_workbook(), _populate_instructions_sheet(), run_atomic_import(), sanitize_excel_cell(), TemplateSpec, _make_xlsx() (+18 more)
 
 ### Community 94 - "roster/services.py"
-Cohesion: 0.13
-Nodes (13): RosterEntry, Meta, ShiftCode, assign_personnel_to_shift(), assign_team_to_shift(), bulk_fill_roster(), copy_previous_week(), remove_personnel_from_shift() (+5 more)
+Cohesion: 0.10
+Nodes (22): RosterEntry, Meta, ShiftCode, assign_personnel_to_shift(), assign_team_to_shift(), bulk_fill_roster(), _calendar_layout(), _calendar_personnel() (+14 more)
 
 ### Community 95 - "PermissionRequiredMixin"
 Cohesion: 0.07
-Nodes (17): CopyPreviousWeekForm, RosterBulkFillForm, RosterCellForm, ShiftAssignForm, ShiftRemoveForm, ShiftReplaceForm, _grid_redirect(), MyScheduleView (+9 more)
+Nodes (16): CopyPreviousWeekForm, RosterBulkFillForm, RosterCellForm, ShiftAssignForm, ShiftRemoveForm, ShiftReplaceForm, _grid_redirect(), RosterBulkFillView (+8 more)
 
 ### Community 96 - "master/views.py"
 Cohesion: 0.09
@@ -376,19 +369,19 @@ Cohesion: 0.10
 Nodes (20): record(), Team, Meta, create_equipment(), create_functional_location(), create_job_template(), create_team(), _equipment_snapshot() (+12 more)
 
 ### Community 105 - "dashboard/services.py"
-Cohesion: 0.08
-Nodes (11): _job_slot_snapshot(), reactivate_pending_job(), resolve_ending_shift(), run_carry_over(), update_handover_note(), Command, JobCarryOver, Meta (+3 more)
+Cohesion: 0.07
+Nodes (11): publish_dashboard_event(), _job_slot_snapshot(), reactivate_pending_job(), resolve_ending_shift(), run_carry_over(), update_handover_note(), Command, JobCarryOver (+3 more)
 
 ### Community 106 - "PermissionRequiredMixin"
-Cohesion: 0.05
-Nodes (23): PermissionRequiredMixin, _required_codes(), ImportBatchDetailView, ImportBatchErrorDownloadView, MasterExportView, MasterImportUploadView, MasterImportView, MasterTemplateDownloadView (+15 more)
+Cohesion: 0.04
+Nodes (25): PermissionRequiredMixin, _required_codes(), ImportBatchDetailView, ImportBatchErrorDownloadView, MasterExportView, MasterImportUploadView, MasterImportView, MasterTemplateDownloadView (+17 more)
 
 ### Community 107 - "JobTemplateFormMixin"
 Cohesion: 0.44
 Nodes (3): JobTemplateCreateView, JobTemplateFormMixin, JobTemplateUpdateView
 
 ### Community 108 - "ImportBatch"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (11): ImportBatch, Meta, Status, record_import_batch(), ImportResult, importer_user(), make_role(), test_history_views_require_master_import_permission() (+3 more)
 
 ### Community 109 - "master/forms.py"
@@ -396,12 +389,12 @@ Cohesion: 0.13
 Nodes (15): _active_plus_current(), EquipmentForm, Meta, FunctionalLocationForm, Meta, JobTemplateForm, Meta, JobTemplateMaterialForm (+7 more)
 
 ### Community 110 - "ProfileView"
-Cohesion: 0.19
-Nodes (7): ProfileForm, Meta, settings_payload(), test_invalid_refresh_interval_is_rejected(), test_photo_limit_uses_setting(), test_settings_view_requires_login(), test_update_settings_writes_audit()
+Cohesion: 0.12
+Nodes (8): ProfileForm, Meta, ProfileView, settings_payload(), test_invalid_refresh_interval_is_rejected(), test_photo_limit_uses_setting(), test_settings_view_requires_login(), test_update_settings_writes_audit()
 
 ### Community 111 - "importer/services.py"
-Cohesion: 0.14
-Nodes (13): run_atomic_import(), ColumnSpec, SheetSpec, _commit_job_rows(), import_jobs_xlsx(), _parse_date(), _parse_positive_decimal(), _validate_job_rows() (+5 more)
+Cohesion: 0.12
+Nodes (12): _add_error(), _check_file_envelope(), _is_empty_row(), _measure_file_bytes(), _normalize_header(), _parse_sheet(), ColumnSpec, SheetSpec (+4 more)
 
 ### Community 112 - "PROGRESS.md — Sumber kebenaran progres proyek"
 Cohesion: 0.12
@@ -411,9 +404,9 @@ Nodes (16): CURRENT STATE (tulis ulang setiap sesi), Decision Log (ringkas; leng
 Cohesion: 0.10
 Nodes (10): set_equipment_active(), set_job_template_active(), set_material_active(), set_personnel_active(), EquipmentToggleActiveView, FunctionalLocationToggleActiveView, JobTemplateToggleActiveView, MaterialToggleActiveView (+2 more)
 
-### Community 115 - "importer/services.py"
-Cohesion: 0.14
-Nodes (12): _add_error(), _check_file_envelope(), _check_template_version(), generate_template_workbook(), _is_empty_row(), _measure_file_bytes(), _normalize_header(), _parse_sheet() (+4 more)
+### Community 115 - "jobs/excel.py"
+Cohesion: 0.24
+Nodes (6): _commit_job_rows(), generate_job_template(), import_jobs_xlsx(), _parse_date(), _parse_positive_decimal(), _validate_job_rows()
 
 ### Community 116 - "master_importers.py"
 Cohesion: 0.22
@@ -424,16 +417,16 @@ Cohesion: 0.29
 Nodes (10): _export_equipment(), _export_floc(), export_master_response(), _export_material(), _export_personnel(), _export_shift(), _export_template(), _export_tool() (+2 more)
 
 ### Community 118 - "test_jobs_carry_over.py"
-Cohesion: 0.21
-Nodes (6): search_jobs(), JobSearchView, _make_user(), _seed_shifts_and_masters(), TestCarryOverAndKPIs, TestPendingSearchImportViews
+Cohesion: 0.18
+Nodes (9): compute_completion_percent(), search_jobs(), create_job(), find_off_roster_personnel(), _make_user(), _seed_shifts_and_masters(), test_time_boundary_minutes(), TestCarryOverAndKPIs (+1 more)
 
 ### Community 119 - "settings_views.py"
-Cohesion: 0.20
-Nodes (5): SystemSettingForm, Meta, _snapshot(), update_settings(), SystemSettingView
+Cohesion: 0.13
+Nodes (11): SystemSettingForm, Meta, SystemSetting, DisplayAccessMode, DisplayMode, Meta, RetentionAction, Theme (+3 more)
 
 ### Community 120 - "jobs/views.py"
-Cohesion: 0.06
-Nodes (11): Migration, JobMaterialAddForm, JobStatusForm, Migration, Migration, Equipment, Meta, Personnel (+3 more)
+Cohesion: 0.05
+Nodes (12): Migration, JobMaterialAddForm, JobStatusForm, JobToolAddForm, Migration, Migration, Equipment, Meta (+4 more)
 
 ### Community 122 - "test_ui_catalog.py"
 Cohesion: 0.40
@@ -468,12 +461,12 @@ Cohesion: 0.53
 Nodes (6): healthcheck, interval, retries, test, timeout, healthcheck
 
 ### Community 135 - "Shift"
-Cohesion: 0.11
-Nodes (15): active_shifts(), _load_shifts(), next_shift_slot(), operational_date(), _time_in_shift(), to_jakarta(), Shift, Meta (+7 more)
+Cohesion: 0.13
+Nodes (13): active_shifts(), _load_shifts(), next_shift_slot(), operational_date(), _time_in_shift(), to_jakarta(), Shift, Meta (+5 more)
 
 ### Community 136 - "parse_date_param"
 Cohesion: 0.11
-Nodes (16): get_planning_data(), export_roster_xlsx(), _calendar_layout(), _calendar_personnel(), _calendar_shift_selection(), get_grid_data(), get_my_schedule_data(), get_roster_calendar_data() (+8 more)
+Nodes (10): get_planning_data(), _has_perm(), export_roster_xlsx(), get_my_schedule_data(), parse_date_param(), today_jakarta(), week_dates(), week_start_for() (+2 more)
 
 ### Community 137 - "nginx"
 Cohesion: 0.33
@@ -527,27 +520,27 @@ Nodes (4): create_material(), _material_snapshot(), update_material(), MaterialU
 Cohesion: 0.60
 Nodes (5): cleanPlaceholder(), filterParams(), initDataTables(), initTable(), rowToCells()
 
-### Community 167 - "dashboard/services.py"
-Cohesion: 0.13
-Nodes (17): dashboard_snapshot(), _personnel_by_shift(), publish_dashboard_event(), _readiness_percent(), _redis_client(), _status_counts(), compute_completion_percent(), _job() (+9 more)
+### Community 167 - "dashboard_snapshot"
+Cohesion: 0.40
+Nodes (4): dashboard_snapshot(), _personnel_by_shift(), _readiness_percent(), _status_counts()
 
 ## Knowledge Gaps
-- **78 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **80 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `django_db`, `test_master_shifts.py`, `test_throttle.py`, `test_profile.py`, `Shift`, `test_permissions.py`, `test_users_ui.py`, `test_password.py`, `import_master_workbook`, `test_audit_ui.py`, `test_roles_ui.py`, `test_dashboard_display.py`, `PermissionRequiredMixin`, `test_datatables.py`, `test_auth.py`, `test_accounts.py`, `test_master_tool.py`, `test_roster_my_schedule.py`, `jobs/services.py`, `test_audit.py`, `test_team.py`, `test_master_floc.py`, `dashboard/services.py`, `importer/views.py`, `Material`, `generate_roster_template`, `accounts/forms.py`, `compress_image`, `test_master_personnel.py`, `test_roster.py`, `test_master_material.py`, `roster/services.py`, `user_views.py`, `ImportBatch`, `ProfileView`, `test_jobs_carry_over.py`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `User` connect `User` to `django_db`, `test_master_shifts.py`, `test_throttle.py`, `test_profile.py`, `Shift`, `test_permissions.py`, `test_users_ui.py`, `test_password.py`, `import_master_workbook`, `test_audit_ui.py`, `test_roles_ui.py`, `test_dashboard_display.py`, `PermissionRequiredMixin`, `test_datatables.py`, `accounts/models.py`, `test_auth.py`, `test_accounts.py`, `test_master_tool.py`, `test_roster_my_schedule.py`, `jobs/services.py`, `test_audit.py`, `test_team.py`, `test_master_floc.py`, `importer/views.py`, `Material`, `generate_roster_template`, `accounts/forms.py`, `test_master_personnel.py`, `test_roster.py`, `test_master_material.py`, `roster/services.py`, `user_views.py`, `ImportBatch`, `ProfileView`, `test_jobs_carry_over.py`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `PermissionRequiredMixin` (e.g. with `RoleCreateView` and `RoleDeleteView`) actually correct?**
   _`PermissionRequiredMixin` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `django_db` be split into smaller, more focused modules?**
   _Cohesion score 0.07681365576102418 - nodes in this community are weakly interconnected._
-- **Why does `PermissionRequiredMixin` connect `PermissionRequiredMixin` to `test_permissions.py`, `PermissionRequiredMixin`, `UpdateView`, `MaterialForm`, `JobToolToggleView`, `create_material`, `ImportBatchListView`, `audit/views.py`, `.get`, `JobMaterial`, `PermissionRequiredMixin`, `master/views.py`, `user_views.py`, `JobForm`, `dashboard/services.py`, `JobTemplateFormMixin`, `View`, `test_jobs_carry_over.py`, `settings_views.py`, `jobs/views.py`, `Tool`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Why does `PermissionRequiredMixin` connect `PermissionRequiredMixin` to `parse_date_param`, `test_permissions.py`, `PermissionRequiredMixin`, `UpdateView`, `MaterialForm`, `jobs/services.py`, `create_material`, `ImportBatchListView`, `audit/views.py`, `PermissionRequiredMixin`, `master/views.py`, `user_views.py`, `JobForm`, `dashboard/services.py`, `JobTemplateFormMixin`, `View`, `settings_views.py`, `jobs/views.py`, `Tool`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `User` (e.g. with `UserAdmin` and `UserCreateView`) actually correct?**
   _`User` has 6 INFERRED edges - model-reasoned connections that need verification._
-- **Should `SystemSetting` be split into smaller, more focused modules?**
-  _Cohesion score 0.11594202898550725 - nodes in this community are weakly interconnected._
-- **Why does `record()` connect `record` to `User`, `parse_date_param`, `signals.py`, `UpdateView`, `MaterialForm`, `jobs/services.py`, `test_audit.py`, `create_material`, `accounts/forms.py`, `compress_image`, `AuditLog`, `roster/services.py`, `dashboard/services.py`, `PermissionRequiredMixin`, `ImportBatch`, `importer/services.py`, `View`, `importer/services.py`, `settings_views.py`, `jobs/views.py`, `Tool`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Should `User` be split into smaller, more focused modules?**
+  _Cohesion score 0.12 - nodes in this community are weakly interconnected._
+- **Why does `record()` connect `record` to `User`, `signals.py`, `PermissionRequiredMixin`, `UpdateView`, `MaterialForm`, `jobs/services.py`, `test_audit.py`, `create_material`, `accounts/forms.py`, `AuditLog`, `roster/services.py`, `dashboard/services.py`, `PermissionRequiredMixin`, `ImportBatch`, `ProfileView`, `importer/services.py`, `View`, `test_jobs_carry_over.py`, `settings_views.py`, `jobs/views.py`, `Tool`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._

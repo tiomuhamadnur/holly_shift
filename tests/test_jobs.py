@@ -301,3 +301,81 @@ class TestJobViewsAndPermissions:
         )
         assert res.status_code == 302
         assert Job.objects.filter(title="Created via View").exists()
+
+    def test_on_roster_toggle_defaults_and_auto_assign(self, client):
+        s1, p1, p2, *_rest = _seed_basics()
+        admin = _make_user("admin_roster", "job.view", "job.create", "job.edit")
+        d = date(2027, 2, 10)
+        RosterEntry.objects.create(personnel=p1, date=d, shift="S1")
+
+        client.force_login(admin)
+        # New job defaults to use_roster=True
+        get_new = client.get(reverse("job_create"))
+        assert get_new.status_code == 200
+        assert get_new.context["use_roster"] is True
+
+        # Empty roster when use_roster=on fails cleanly with helpful message
+        res_empty = client.post(
+            reverse("job_create"),
+            {
+                "title": "No Roster Job",
+                "work_date": "2027-02-11",
+                "shift": s1.pk,
+                "use_roster": "on",
+            },
+        )
+        assert res_empty.status_code == 200
+        assert not Job.objects.filter(title="No Roster Job").exists()
+        assert "No roster schedule" in res_empty.content.decode()
+
+        # Rostered date auto-assigns only on-roster personnel (p1, not p2)
+        res_ok = client.post(
+            reverse("job_create"),
+            {
+                "title": "Roster Auto Job",
+                "work_date": d.isoformat(),
+                "shift": s1.pk,
+                "use_roster": "on",
+            },
+        )
+        assert res_ok.status_code == 302
+        job = Job.objects.get(title="Roster Auto Job")
+        assert list(job.assignees.values_list("personnel_id", flat=True)) == [p1.pk]
+
+        # Edit job defaults to use_roster=False (manual mode)
+        get_edit = client.get(reverse("job_edit", args=[job.pk]))
+        assert get_edit.status_code == 200
+        assert get_edit.context["use_roster"] is False
+        assert p2.pk not in list(job.assignees.values_list("personnel_id", flat=True))
+
+    def test_roster_preview_and_team_quick_select(self, client):
+        from apps.master.models import Team
+
+        s1, p1, *_rest = _seed_basics()
+        tech = _make_user("tech_preview", "job.view")
+        admin = _make_user("admin_preview", "job.view", "job.create", "job.edit")
+        team = Team.objects.create(code="TM-A", name="Team Alpha")
+        p1.team = team
+        p1.save(update_fields=["team"])
+        d = date(2027, 2, 12)
+        RosterEntry.objects.create(personnel=p1, date=d, shift="S1")
+
+        # Unauthenticated -> 401; tech without create/edit -> 403
+        url = f"{reverse('job_roster_preview')}?work_date={d.isoformat()}&shift={s1.pk}"
+        assert client.get(url).status_code == 401
+        client.force_login(tech)
+        assert client.get(url).status_code == 403
+
+        # Admin gets JSON preview with on-roster personnel and roster_url
+        client.force_login(admin)
+        resp = client.get(url)
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["shift_code"] == "S1"
+        assert [p["id"] for p in payload["personnel"]] == [p1.pk]
+        assert "week=" in payload["roster_url"]
+
+        # Job form renders Team Alpha in quick-select and data-team-id on row
+        form_page = client.get(reverse("job_create")).content.decode()
+        assert "Team Alpha (1)" in form_page
+        assert f'data-team-id="{team.pk}"' in form_page

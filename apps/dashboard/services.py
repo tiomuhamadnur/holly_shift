@@ -130,22 +130,25 @@ def dashboard_snapshot(
 
     jobs = list(jobs_qs)
     counts = _status_counts(jobs)
-    active_codes = [s.code for s in current_shifts]
-    personnel_map = _personnel_by_shift(op_date, active_codes)
+    all_shift_codes = [s.code for s in all_shifts]
+    active_shift_ids = {s.pk for s in current_shifts}
+    personnel_map = _personnel_by_shift(op_date, all_shift_codes)
 
-    shift_panels = []
-    for shift in current_shifts:
+    def _build_panel(shift: Shift) -> dict[str, Any]:
         shift_jobs = [j for j in jobs if j.shift_id == shift.pk]
-        shift_panels.append(
-            {
-                "shift": shift,
-                "personnel": personnel_map.get(shift.code, []),
-                "jobs": shift_jobs,
-                "status_counts": _status_counts(shift_jobs),
-                "completion_pct": compute_completion_percent(shift_jobs),
-                "carried_count": sum(1 for j in shift_jobs if j.carry_count > 0),
-            }
-        )
+        return {
+            "shift": shift,
+            "is_active_now": shift.pk in active_shift_ids,
+            "personnel": personnel_map.get(shift.code, []),
+            "jobs": shift_jobs,
+            "total_jobs": len(shift_jobs),
+            "status_counts": _status_counts(shift_jobs),
+            "completion_pct": compute_completion_percent(shift_jobs),
+            "carried_count": sum(1 for j in shift_jobs if j.carry_count > 0),
+        }
+
+    all_shift_panels = [_build_panel(shift) for shift in all_shifts]
+    shift_panels = [panel for panel in all_shift_panels if panel["is_active_now"]]
 
     return {
         "now": now,
@@ -155,6 +158,7 @@ def dashboard_snapshot(
         "selected_shift": selected_shift,
         "jobs": jobs,
         "shift_panels": shift_panels,
+        "all_shift_panels": all_shift_panels,
         "status_counts": counts,
         "total_jobs": len(jobs),
         "done_count": counts.get(Job.Status.SELESAI, 0),

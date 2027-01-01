@@ -1,116 +1,120 @@
 {% load i18n %}
-<div id="rd-body" data-op-date="{{ op_date|date:'Y-m-d' }}" data-updated-at="{{ now|date:'H:i:s' }}" style="display:flex;flex-direction:column;gap:20px;flex:1;min-height:0;">
-  <!-- KPI row -->
-  <section class="rd-kpi-grid" aria-label="{% trans 'Shift metrics' %}">
-    <div class="rd-surface rd-kpi-card">
-      <div>
-        <div class="rd-kpi-label">{% trans "Completion" %}</div>
-        <div class="rd-kpi-value" style="color:#34d399;">
-          {% if completion_pct is not None %}{{ completion_pct }}%{% else %}—{% endif %}
-        </div>
-        <div style="font-size:17px;color:#8d98bf;" class="mono-num">
-          {{ done_count }} / {{ total_jobs }} {% trans "jobs" %}
-        </div>
-      </div>
-      <svg viewBox="0 0 100 100" style="width:92px;height:92px;flex-shrink:0;" aria-hidden="true">
-        <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(141,152,191,0.22)" stroke-width="10"></circle>
-        <circle cx="50" cy="50" r="44" fill="none" stroke="#34d399" stroke-width="10"
-                stroke-linecap="round"
-                stroke-dasharray="{{ ring_circumference }}"
-                stroke-dashoffset="{{ ring_offset }}"
-                transform="rotate(-90 50 50)"></circle>
-      </svg>
-    </div>
+<div id="rd-body"
+     data-op-date="{{ op_date|date:'Y-m-d' }}"
+     data-updated-at="{{ now|date:'H:i:s' }}"
+     class="rd-body-wrap">
+  <!-- All shifts board: dynamic layout adapts to 0 / 1 / 2 / 3+ active shifts -->
+  <section class="rd-shifts-board"
+           data-active-count="{{ active_shift_count }}"
+           data-total-count="{{ shift_cards|length }}"
+           aria-label="{% trans 'All shifts today' %}">
+    {% for card in shift_cards %}
+      <article class="rd-shift-card rd-col {% if card.is_active_now %}is-active{% else %}is-inactive{% endif %} {% if card.total_jobs > 6 %}is-dense{% endif %} rd-accent-{{ card.color_key }}"
+               data-shift-card="{{ card.shift.code }}"
+               data-shift-active="{% if card.is_active_now %}true{% else %}false{% endif %}"
+               data-job-count="{{ card.total_jobs }}">
+        <!-- Card header -->
+        <div class="rd-shift-head" data-rd-section="head">
+          <div class="rd-shift-title-row">
+            <div class="rd-shift-id">
+              <span class="rd-shift-code mono-num">{{ card.shift.code }}</span>
+              <div style="min-width:0;">
+                <div class="rd-shift-name">{{ card.shift.name }}</div>
+                <div class="rd-shift-time mono-num">
+                  {{ card.shift.start_time|time:"H:i" }}–{{ card.shift.end_time|time:"H:i" }}
+                </div>
+              </div>
+            </div>
+            <div class="rd-shift-badges">
+              {% if card.is_active_now %}
+                <span class="rd-live-badge">
+                  <span class="rd-live-dot" aria-hidden="true"></span>
+                  {% trans "ACTIVE NOW" %}
+                </span>
+              {% else %}
+                <span class="rd-idle-badge">{% trans "STANDBY" %}</span>
+              {% endif %}
+            </div>
+          </div>
 
-    <div class="rd-surface rd-kpi-card">
-      <div>
-        <div class="rd-kpi-label">{% trans "In Progress" %}</div>
-        <div class="rd-kpi-value" style="color:#22d3ee;">{{ in_progress_count }}</div>
-        <div style="font-size:17px;color:#8d98bf;">{% trans "Active jobs" %}</div>
-      </div>
-    </div>
-
-    <div class="rd-surface rd-kpi-card">
-      <div>
-        <div class="rd-kpi-label">{% trans "Terbawa" %}</div>
-        <div class="rd-kpi-value" style="color:#fb923c;">{{ carried_count }}</div>
-        <div style="font-size:17px;color:#8d98bf;">{% trans "Carried over" %}</div>
-      </div>
-    </div>
-
-    <div class="rd-surface rd-kpi-card">
-      <div>
-        <div class="rd-kpi-label">{% trans "Pending" %}</div>
-        <div class="rd-kpi-value" style="color:#fbbf24;">{{ pending_count }}</div>
-        <div style="font-size:17px;color:#8d98bf;">{% trans "Needs action" %}</div>
-      </div>
-    </div>
-
-    <div class="rd-surface rd-kpi-card">
-      <div>
-        <div class="rd-kpi-label">{% trans "Readiness" %}</div>
-        <div class="rd-kpi-value" style="color:#60a5fa;">
-          {% if readiness_pct is not None %}{{ readiness_pct }}%{% else %}—{% endif %}
-        </div>
-        <div style="font-size:17px;color:#8d98bf;">{% trans "Material & tools" %}</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Active shift personnel panels (two columns during overlap) -->
-  <section class="rd-shift-grid" aria-label="{% trans 'Active shift personnel' %}">
-    {% for panel in shift_panels %}
-      <div class="rd-surface" style="padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <span style="font-size:22px;font-weight:700;">
-            <span class="mono-num">{{ panel.shift.code }}</span>
-            <span style="color:#8d98bf;font-weight:500;">{{ panel.shift.name }}</span>
-          </span>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            {% for person in panel.personnel %}
-              <span class="rd-person-pill">{{ person.name }}</span>
-            {% empty %}
-              <span style="font-size:18px;color:#8d98bf;">{% trans "No personnel assigned." %}</span>
-            {% endfor %}
+          <div class="rd-shift-progress">
+            <div class="rd-progress-track">
+              <div class="rd-progress-fill" style="width:{% if card.completion_pct is not None %}{{ card.completion_pct }}{% else %}0{% endif %}%;"></div>
+            </div>
+            <div class="rd-progress-meta mono-num">
+              <span class="rd-progress-pct">
+                {% if card.completion_pct is not None %}{{ card.completion_pct }}%{% else %}—{% endif %}
+              </span>
+              {% if card.carried_count > 0 %}
+                <span class="rd-carried-pill">{% trans "Terbawa" %} ×{{ card.carried_count }}</span>
+              {% endif %}
+            </div>
           </div>
         </div>
-        <div class="mono-num" style="font-size:18px;color:#8d98bf;">
-          {% if panel.completion_pct is not None %}{{ panel.completion_pct }}%{% else %}—{% endif %}
-          · {{ panel.carried_count }} {% trans "Terbawa" %}
-        </div>
-      </div>
-    {% empty %}
-      <div class="rd-surface" style="padding:18px 22px;font-size:22px;color:#8d98bf;">
-        {% trans "No active shift right now." %}
-      </div>
-    {% endfor %}
-  </section>
 
-  <!-- Job columns by status (minimal data per BR-15: title, number, status) -->
-  <section class="rd-col-grid" aria-label="{% trans 'Jobs by status' %}">
-    {% for col in status_columns %}
-      <div class="rd-surface rd-col" data-status-column="{{ col.code }}">
-        <div class="rd-col-head">
-          <span>{{ col.label }}</span>
-          <span class="mono-num" style="font-size:24px;color:#22d3ee;">{{ col.count }}</span>
-        </div>
-        <div class="rd-col-body">
-          {% for job in col.jobs %}
-            <article class="rd-job-card" data-job-card>
-              <div class="rd-job-title">{{ job.title }}</div>
-              <div class="rd-job-meta">
-                <span class="mono-num">{{ job.number }}</span>
-                <span>·</span>
-                <span class="mono-num">{{ job.shift.code }}</span>
-                {% if job.carry_count > 0 %}
-                  <span class="rd-carried-pill">{% trans "Terbawa" %} ×{{ job.carry_count }}</span>
-                {% endif %}
-              </div>
-            </article>
-          {% empty %}
-            <div style="font-size:18px;color:#8d98bf;padding:8px 0;">—</div>
+        <!-- Mini status counts -->
+        <div class="rd-status-strip" data-rd-section="status">
+          {% for st in card.status_summary %}
+            <span class="rd-status-chip {{ st.css_class }} {% if st.count == 0 %}is-zero{% endif %}">
+              <span class="rd-status-chip-label">{{ st.label }}</span>
+              <span class="rd-status-chip-count mono-num">{{ st.count }}</span>
+            </span>
           {% endfor %}
         </div>
+
+        <!-- Content wrapper (flex row in standby-bottom strip when 3 active shifts) -->
+        <div class="rd-shift-content">
+          <!-- Roster personnel (auto-paged when overflowing) -->
+          <div class="rd-roster-box" data-roster-col>
+            <div class="rd-roster-head">
+              <span class="rd-section-label">
+                {% trans "Roster" %}
+                <span class="rd-count-pill mono-num">{{ card.personnel|length }}</span>
+              </span>
+              <span class="rd-roster-page-slot"></span>
+            </div>
+            <div class="rd-roster-list" data-rd-section="roster">
+              {% for person in card.personnel %}
+                <span class="rd-person-pill" data-person-pill>{{ person.name }}</span>
+              {% empty %}
+                <span class="rd-empty-text">{% trans "No personnel assigned." %}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Jobs list (auto-paged when overflowing) -->
+          <div class="rd-jobs-wrap">
+            <div class="rd-col-head rd-jobs-head">
+              <span class="rd-section-label">
+                {% trans "Jobs" %}
+                <span class="rd-count-pill mono-num">{{ card.total_jobs }}</span>
+              </span>
+              <span class="rd-jobs-total mono-num">
+                {{ card.status_counts.SELESAI|default:0 }}/{{ card.total_jobs }}
+              </span>
+            </div>
+            <div class="rd-col-body" data-rd-section="jobs">
+              {% for job in card.display_jobs %}
+                <div class="rd-job-card rd-job-{{ job.status|lower }}" data-job-card>
+                  <div class="rd-job-title">{{ job.title }}</div>
+                  <div class="rd-job-meta">
+                    <span class="mono-num">{{ job.number }}</span>
+                    <span class="rd-job-status-pill {{ job.status_class }}">{{ job.status_label }}</span>
+                    {% if job.carry_count > 0 %}
+                      <span class="rd-carried-pill">{% trans "Terbawa" %} ×{{ job.carry_count }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              {% empty %}
+                <div class="rd-empty-text" style="padding:8px 0;">{% trans "No jobs scheduled." %}</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rd-surface" style="padding:24px;font-size:22px;color:#8d98bf;width:100%;text-align:center;">
+        {% trans "No active shifts configured." %}
       </div>
     {% endfor %}
   </section>

@@ -428,11 +428,16 @@ class RosterTeamAssignView(PermissionRequiredMixin, View):
 
 
 class MyScheduleView(LoginRequiredMixin, View):
-    """Personal weekly schedule for the logged-in user's linked personnel (FR-RO-06)."""
+    """Personal schedule calendar (month/week/day) with shifts and assigned jobs (FR-RO-06)."""
 
     template_name = "roster/my_schedule.html"
 
     def get(self, request):
-        week_date = parse_date_param(request.GET.get("week"))
-        context = get_my_schedule_data(request.user, week_date)
+        mode = request.GET.get("mode", "").strip().lower()
+        week_param = request.GET.get("week")
+        date_param = request.GET.get("date")
+        if mode not in ("month", "week", "day"):
+            mode = "week" if week_param else "month"
+        target_date = parse_date_param(date_param or week_param)
+        context = get_my_schedule_data(request.user, target_date, mode=mode)
         return render(request, self.template_name, context)
